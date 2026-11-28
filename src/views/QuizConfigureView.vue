@@ -36,6 +36,7 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
     matchingCount,
     examReplayCounts,
     examReplayAvailability,
+    includeDisabledValues,
     canStart,
     startQuiz,
   } = useQuizConfiguration(certCode, cert, pool)
@@ -121,7 +122,7 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
           <div class="filter-wrapper">
             <ThemeFilter v-for="(values, group) in cert.themes" :key="`include-${group}`" :label="group"
               :values="values" :model-value="includeGroups[group]" :match-choice="true"
-              :disabled-values="excludeGroups[group]?.values ?? []"
+              :disabled-values="includeDisabledValues[group] ?? []"
               @update:model-value="includeGroups[group] = $event" />
           </div>
 

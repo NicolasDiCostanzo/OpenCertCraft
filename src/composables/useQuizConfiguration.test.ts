@@ -160,3 +160,22 @@ describe('useQuizConfiguration timer', () => {
     },
   )
 })
+
+describe('useQuizConfiguration in preparation mode', () => {
+  it('marks include values impossible when no compatible question carries them', () => {
+    const config = setup()
+    config.replayMode.value = 'wrong'
+
+    expect(config.includeDisabledValues.value.services).toContain('s3')
+    expect(config.includeDisabledValues.value.services).not.toContain('lambda')
+  })
+
+  it('keeps individually-present values possible when the combination matches nothing', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['lambda', 's3'], match: 'all' }
+
+    expect(config.matchingCount.value).toBe(0)
+    expect(config.includeDisabledValues.value.services).not.toContain('lambda')
+    expect(config.includeDisabledValues.value.services).not.toContain('s3')
+  })
+})

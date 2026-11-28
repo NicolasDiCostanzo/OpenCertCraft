@@ -92,6 +92,57 @@ export function useQuizConfiguration(
     ) as Record<ReplayMode, boolean>
   })
 
+  const poolFor = (include: Record<string, ThemeGroupFilter>): Question[] =>
+    filterByReplay(
+      filterByTopics(
+        filterByThemes(pool.value, include, includeMatchMode.value, excludeGroups),
+        selectedTopics.value,
+      ),
+      replayMode.value,
+      progressStore.byExamCode[certCode.value] ?? {},
+    )
+
+  const includeDisabledValues = computed(() => {
+    const result: Record<string, string[]> = {}
+    const currentCount = matchingCount.value
+    for (const group of Object.keys(includeGroups)) {
+      const selected = includeGroups[group].values
+      const disabled: string[] = []
+      const otherInclude = { ...includeGroups }
+      delete otherInclude[group]
+      const compatible = poolFor(otherInclude)
+      const compatiblePresent = new Set(
+        compatible.flatMap((question) => question.themes?.[group] ?? []),
+      )
+      const poolPresent = new Set(
+        pool.value.flatMap((question) => question.themes?.[group] ?? []),
+      )
+      for (const value of cert.value?.themes[group] ?? []) {
+        if (selected.includes(value)) continue
+        if (excludeGroups[group]?.values.includes(value)) {
+          disabled.push(value)
+          continue
+        }
+        if (poolPresent.has(value) && !compatiblePresent.has(value)) {
+          disabled.push(value)
+          continue
+        }
+        if (currentCount > 0) {
+          const hypothetical = {
+            ...otherInclude,
+            [group]: {
+              values: [...selected, value],
+              match: includeGroups[group].match,
+            },
+          }
+          if (poolFor(hypothetical).length === 0) disabled.push(value)
+        }
+      }
+      result[group] = disabled
+    }
+    return result
+  })
+
   watch([mode, examReplayAvailability], () => {
     if (mode.value === 'exam' && !examReplayAvailability.value[replayMode.value]) {
       replayMode.value = 'all'
@@ -153,6 +204,7 @@ export function useQuizConfiguration(
     matchingCount,
     examReplayCounts,
     examReplayAvailability,
+    includeDisabledValues,
     canStart,
     startQuiz,
   }

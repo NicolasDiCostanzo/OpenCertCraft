@@ -88,11 +88,35 @@ describe('QuizConfigureView', () => {
   })
 
   it('disables exclude checkboxes for values selected in include', async () => {
-    await wrapper.find('.include-section').findAll('input[type="checkbox"]')[0].setValue(true)
+    const byLabel = (section: string, label: string) =>
+      wrapper.find(`.${section}`).findAll('input[type="checkbox"]').find((input) => {
+        const parent = input.element.closest('.filter-option')
+        return parent?.textContent === label
+      })!
 
-    const excludeCheckboxes = wrapper.find('.exclude-section').findAll('input[type="checkbox"]')
-    expect(excludeCheckboxes[0].attributes('disabled')).toBeDefined()
-    expect(excludeCheckboxes[1].attributes('disabled')).toBeUndefined()
+    await byLabel('include-section', 'lambda').setValue(true)
+
+    expect(byLabel('exclude-section', 'lambda').attributes('disabled')).toBeDefined()
+    expect(byLabel('exclude-section', 's3').attributes('disabled')).toBeUndefined()
+  })
+
+  it('disables include values that would leave zero matches and renders them last', async () => {
+    const byLabel = (section: string, label: string) =>
+      wrapper.find(`.${section}`).findAll('input[type="checkbox"]').find((input) => {
+        const parent = input.element.closest('.filter-option')
+        return parent?.textContent === label
+      })!
+
+    await wrapper.find('.topics-section').findAll('input[type="checkbox"]')[1].setValue(true)
+
+    const servicesGroup = wrapper.find('.include-section').findAll('.filter-group')[0]
+    const labels = servicesGroup
+      .findAll('input[type="checkbox"]')
+      .map((input) => input.element.closest('.filter-option')!.textContent!)
+
+    expect(labels).toEqual(['lambda', 's3'])
+    expect(byLabel('include-section', 's3').attributes('disabled')).toBeDefined()
+    expect(byLabel('include-section', 'lambda').attributes('disabled')).toBeUndefined()
   })
 
   it('keeps the filter questions card folded by default', async () => {    const filters = wrapper.find('details.filters-card')

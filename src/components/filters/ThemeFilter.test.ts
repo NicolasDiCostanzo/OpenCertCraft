@@ -63,9 +63,32 @@ describe('ThemeFilter', () => {
       },
     })
 
-    const checkboxes = wrapper.findAll('input[type="checkbox"]')
-    expect(checkboxes[0].attributes('disabled')).toBeDefined()
-    expect(checkboxes[1].attributes('disabled')).toBeUndefined()
+    const byLabel = (label: string) =>
+      wrapper.findAll('input[type="checkbox"]').find((input) => {
+        const parent = input.element.closest('.filter-option')
+        return parent?.textContent === label
+      })!
+
+    expect(byLabel('lambda').attributes('disabled')).toBeDefined()
+    expect(byLabel('s3').attributes('disabled')).toBeUndefined()
+  })
+
+  it('renders disabled values after enabled ones', () => {
+    wrapper?.unmount()
+    wrapper = mount(ThemeFilter, {
+      props: {
+        label: 'services',
+        values: ['lambda', 's3', 'sns'],
+        modelValue: base,
+        matchChoice: false,
+        disabledValues: ['s3'],
+      },
+    })
+
+    const labels = wrapper
+      .findAll('.filter-option > span')
+      .map((span) => span.text())
+    expect(labels).toEqual(['lambda', 'sns', 's3'])
   })
 
   it('checks the All checkbox by default when allOption is set', () => {
