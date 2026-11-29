@@ -143,6 +143,47 @@ export function useQuizConfiguration(
     return result
   })
 
+  // Theme-only pool (no replay filter), reused to compute replay- and topic-
+  // disabled values without mutating the active replay mode.
+  const themeFilteredPool = computed(() =>
+    filterByThemes(pool.value, includeGroups, includeMatchMode.value, excludeGroups),
+  )
+
+  // Replay modes that would leave zero matches given the current theme/topic/
+  // exclude filters. The currently selected mode is never disabled so the user
+  // can always switch away from a zero-match state.
+  const prepReplayDisabled = computed(() => {
+    const result: Record<ReplayMode, boolean> = Object.fromEntries(
+      replayModes.map((replay) => [replay, false]),
+    ) as Record<ReplayMode, boolean>
+    if (mode.value !== 'preparation') return result
+    const base = filterByTopics(themeFilteredPool.value, selectedTopics.value)
+    const progress = progressStore.byExamCode[certCode.value] ?? {}
+    for (const replay of replayModes) {
+      if (replay === replayMode.value) continue
+      result[replay] = filterByReplay(base, replay, progress).length === 0
+    }
+    return result
+  })
+
+  // Topics that would leave zero matches if they were the only topic selected,
+  // given the current theme/replay/exclude filters. A selected topic is never
+  // disabled so the user can always uncheck it to recover.
+  const topicDisabledValues = computed(() => {
+    const result: string[] = []
+    const progress = progressStore.byExamCode[certCode.value] ?? {}
+    for (const topic of availableTopics.value) {
+      if (selectedTopics.value.includes(topic)) continue
+      const count = filterByReplay(
+        filterByTopics(themeFilteredPool.value, [topic]),
+        replayMode.value,
+        progress,
+      ).length
+      if (count === 0) result.push(topic)
+    }
+    return result
+  })
+
   watch([mode, examReplayAvailability], () => {
     if (mode.value === 'exam' && !examReplayAvailability.value[replayMode.value]) {
       replayMode.value = 'all'
@@ -205,6 +246,8 @@ export function useQuizConfiguration(
     examReplayCounts,
     examReplayAvailability,
     includeDisabledValues,
+    prepReplayDisabled,
+    topicDisabledValues,
     canStart,
     startQuiz,
   }

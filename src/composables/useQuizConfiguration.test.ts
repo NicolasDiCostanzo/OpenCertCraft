@@ -178,4 +178,22 @@ describe('useQuizConfiguration in preparation mode', () => {
     expect(config.includeDisabledValues.value.services).not.toContain('lambda')
     expect(config.includeDisabledValues.value.services).not.toContain('s3')
   })
+
+  it('disables replay modes that would leave zero matches', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['s3'], match: 'any' }
+
+    expect(config.prepReplayDisabled.value.wrong).toBe(true)
+    expect(config.prepReplayDisabled.value.flagged).toBe(false)
+    expect(config.prepReplayDisabled.value.unattempted).toBe(false)
+    expect(config.prepReplayDisabled.value.all).toBe(false)
+  })
+
+  it('disables topics that would leave zero matches', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['lambda'], match: 'all' }
+
+    expect(config.topicDisabledValues.value).toContain('Deployment')
+    expect(config.topicDisabledValues.value).not.toContain('Security')
+  })
 })

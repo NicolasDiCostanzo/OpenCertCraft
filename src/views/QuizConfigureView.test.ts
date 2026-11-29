@@ -156,10 +156,16 @@ describe('QuizConfigureView', () => {
   })
 
   it.each([
-    { mode: 'wrong', expected: 'No question matches' },
-    { mode: 'flagged', expected: 'No question matches' },
-    { mode: 'unattempted', expected: '2 questions match' },
-  ] as { mode: string; expected: string }[])('replay mode $mode previews $expected', async ({ mode, expected }) => {    const radios = wrapper.findAll('input[name="replay-mode"]')
+    { mode: 'all', expected: '2 questions match' },
+    { mode: 'wrong', expected: '1 question match' },
+    { mode: 'flagged', expected: '1 question match' },
+    { mode: 'unattempted', expected: '1 question match' },
+  ] as { mode: string; expected: string }[])('replay mode $mode previews $expected', async ({ mode, expected }) => {
+    const progressStore = useUserProgressStore()
+    progressStore.recordAnswer('FIX-001', 'q1', false)
+    progressStore.toggleFlag('FIX-001', 'q2')
+    await wrapper.vm.$nextTick()
+    const radios = wrapper.findAll('input[name="replay-mode"]')
     const index = ['all', 'wrong', 'flagged', 'unattempted'].indexOf(mode)
 
     await radios[index].setValue(true)
@@ -244,6 +250,15 @@ describe('QuizConfigureView', () => {
     await wrapper.find('.btn--primary').trigger('click')
 
     expect(quizSessionStore.currentSession?.flags).toContain('q1')
+  })
+
+  it('disables replay modes that would leave zero matches', () => {
+    const radios = wrapper.findAll('input[name="replay-mode"]')
+    // order: all, wrong, flagged, unattempted
+    expect(radios[0].attributes('disabled')).toBeUndefined() // all (selected, has matches)
+    expect(radios[1].attributes('disabled')).toBeDefined() // wrong → 0 matches
+    expect(radios[2].attributes('disabled')).toBeDefined() // flagged → 0 matches
+    expect(radios[3].attributes('disabled')).toBeUndefined() // unattempted → 2 matches
   })
 
   it('offers only the replay modes that can fill the exam when Exam is selected', async () => {

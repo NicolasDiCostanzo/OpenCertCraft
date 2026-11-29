@@ -37,6 +37,8 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
     examReplayCounts,
     examReplayAvailability,
     includeDisabledValues,
+    prepReplayDisabled,
+    topicDisabledValues,
     canStart,
     startQuiz,
   } = useQuizConfiguration(certCode, cert, pool)
@@ -66,12 +68,23 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
 
   const replayOptions = computed(() =>
     replayChoices.map((choice) => {
-      if (!isExam.value || examReplayAvailability.value[choice.value]) return choice
-      return {
-        ...choice,
-        disabled: true,
-        description: texts.examReplayUnavailable(cert.value?.exam.totalQuestions ?? 0, examReplayCounts.value[choice.value]),
+      if (isExam.value) {
+        if (!examReplayAvailability.value[choice.value]) {
+          return {
+            ...choice,
+            disabled: true,
+            description: texts.examReplayUnavailable(
+              cert.value?.exam.totalQuestions ?? 0,
+              examReplayCounts.value[choice.value],
+            ),
+          }
+        }
+        return choice
       }
+      if (prepReplayDisabled.value[choice.value]) {
+        return { ...choice, disabled: true }
+      }
+      return choice
     }),
   )
 
@@ -107,7 +120,8 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
         <div class="filter-col topics-section">
           <h3 class="col-heading">{{ texts.topicsLabel }}</h3>
           <ThemeFilter :values="availableTopics" :model-value="{ values: selectedTopics, match: 'any' }"
-            :match-choice="false" :all-option="true" @update:model-value="selectedTopics = $event.values" />
+            :match-choice="false" :all-option="true" :disabled-values="topicDisabledValues"
+            @update:model-value="selectedTopics = $event.values" />
         </div>
 
         <details class="filter-col include-section">
