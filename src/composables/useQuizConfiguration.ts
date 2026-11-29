@@ -92,15 +92,21 @@ export function useQuizConfiguration(
     ) as Record<ReplayMode, boolean>
   })
 
-  const poolFor = (include: Record<string, ThemeGroupFilter>): Question[] =>
+  const poolWith = (
+    include: Record<string, ThemeGroupFilter>,
+    exclude: Record<string, ThemeGroupFilter>,
+  ): Question[] =>
     filterByReplay(
       filterByTopics(
-        filterByThemes(pool.value, include, includeMatchMode.value, excludeGroups),
+        filterByThemes(pool.value, include, includeMatchMode.value, exclude),
         selectedTopics.value,
       ),
       replayMode.value,
       progressStore.byExamCode[certCode.value] ?? {},
     )
+
+  const poolFor = (include: Record<string, ThemeGroupFilter>): Question[] =>
+    poolWith(include, excludeGroups)
 
   const includeDisabledValues = computed(() => {
     const result: Record<string, string[]> = {}
@@ -136,6 +142,47 @@ export function useQuizConfiguration(
             },
           }
           if (poolFor(hypothetical).length === 0) disabled.push(value)
+        }
+      }
+      result[group] = disabled
+    }
+    return result
+  })
+
+  const excludeDisabledValues = computed(() => {
+    const result: Record<string, string[]> = {}
+    const currentCount = matchingCount.value
+    for (const group of Object.keys(excludeGroups)) {
+      const selected = excludeGroups[group].values
+      const disabled: string[] = []
+      const otherExclude = { ...excludeGroups }
+      delete otherExclude[group]
+      const compatible = poolWith(includeGroups, otherExclude)
+      const compatiblePresent = new Set(
+        compatible.flatMap((question) => question.themes?.[group] ?? []),
+      )
+      const poolPresent = new Set(
+        pool.value.flatMap((question) => question.themes?.[group] ?? []),
+      )
+      for (const value of cert.value?.themes[group] ?? []) {
+        if (selected.includes(value)) continue
+        if (includeGroups[group]?.values.includes(value)) {
+          disabled.push(value)
+          continue
+        }
+        if (poolPresent.has(value) && !compatiblePresent.has(value)) {
+          disabled.push(value)
+          continue
+        }
+        if (currentCount > 0) {
+          const hypothetical = {
+            ...otherExclude,
+            [group]: {
+              values: [...selected, value],
+              match: excludeGroups[group].match,
+            },
+          }
+          if (poolWith(includeGroups, hypothetical).length === 0) disabled.push(value)
         }
       }
       result[group] = disabled
@@ -246,6 +293,7 @@ export function useQuizConfiguration(
     examReplayCounts,
     examReplayAvailability,
     includeDisabledValues,
+    excludeDisabledValues,
     prepReplayDisabled,
     topicDisabledValues,
     canStart,

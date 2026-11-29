@@ -37,6 +37,7 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
     examReplayCounts,
     examReplayAvailability,
     includeDisabledValues,
+    excludeDisabledValues,
     prepReplayDisabled,
     topicDisabledValues,
     canStart,
@@ -147,7 +148,7 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
           <div class="filter-wrapper">
             <ThemeFilter v-for="(values, group) in cert.themes" :key="`exclude-${group}`" :label="group"
               :values="values" :model-value="excludeGroups[group] ?? { values: [], match: 'any' }"
-              :match-choice="false" :disabled-values="includeGroups[group]?.values ?? []"
+              :match-choice="false" :disabled-values="excludeDisabledValues[group] ?? []"
               @update:model-value="excludeGroups[group] = $event" />
           </div>
         </details>

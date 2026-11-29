@@ -196,4 +196,25 @@ describe('useQuizConfiguration in preparation mode', () => {
     expect(config.topicDisabledValues.value).toContain('Deployment')
     expect(config.topicDisabledValues.value).not.toContain('Security')
   })
+
+  it('disables exclude values already selected in include', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['lambda'], match: 'any' }
+
+    expect(config.excludeDisabledValues.value.services).toContain('lambda')
+  })
+
+  it('disables exclude values no compatible question carries', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['lambda'], match: 'any' }
+
+    expect(config.excludeDisabledValues.value.services).toContain('s3')
+  })
+
+  it('leaves exclude values enabled when nothing is included', () => {
+    const config = setup()
+
+    expect(config.excludeDisabledValues.value.services).not.toContain('lambda')
+    expect(config.excludeDisabledValues.value.services).not.toContain('s3')
+  })
 })
