@@ -12,12 +12,14 @@ const props = defineProps<{
   passingPercent: number
   showReviewButton?: boolean
   hasFlaggedQuestions?: boolean
+  hasWrongQuestions?: boolean
 }>()
 
 const emit = defineEmits<{
   reviewTopic: [topic: string]
   reviewTheme: [group: string, value: string]
   reviewFlagged: []
+  reviewWrong: []
 }>()
 
 const openThemeGroups = ref<Record<string, boolean>>({})
@@ -100,14 +102,12 @@ const visibleThemeGroups = computed(() =>
     </div>
   </section>
 
-  <section v-if="showReviewButton" class="breakdown">
-    <PrimaryButton
-      size="sm"
-      class="flagged-review-btn"
-      :disabled="!hasFlaggedQuestions"
-      @click="emit('reviewFlagged')"
-    >
+  <section v-if="showReviewButton" class="review-buttons">
+    <PrimaryButton size="sm" class="flagged-review-btn" :disabled="!hasFlaggedQuestions" @click="emit('reviewFlagged')">
       {{ texts.reviewFlagged }}
+    </PrimaryButton>
+    <PrimaryButton size="sm" class="wrong-review-btn" :disabled="!hasWrongQuestions" @click="emit('reviewWrong')">
+      {{ texts.reviewWrong }}
     </PrimaryButton>
   </section>
 </template>
@@ -185,12 +185,6 @@ const visibleThemeGroups = computed(() =>
   padding: 8px;
 }
 
-.breakdown__fraction,
-.breakdown__percent {
-  color: var(--text);
-  font-size: 14px;
-  text-align: left;
-}
 
 .breakdown__title {
   font-size: 18px;
@@ -198,22 +192,6 @@ const visibleThemeGroups = computed(() =>
   margin: 0 0 12px;
 }
 
-.breakdown__section-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 8px 0;
-  margin: 0 0 12px;
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--border);
-  cursor: pointer;
-}
-
-.breakdown__section-toggle .breakdown__title {
-  margin: 0;
-}
 
 .breakdown__section-content {
   padding-top: 4px;
@@ -250,5 +228,13 @@ const visibleThemeGroups = computed(() =>
 
 .breakdown__chevron--open {
   transform: rotate(180deg);
+}
+
+.review-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-content: center;
+  margin: 12px;
 }
 </style>

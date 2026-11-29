@@ -44,6 +44,7 @@ const themeGroups = computed(() => Object.keys(cert.value?.themes ?? {}))
 const themeBreakdown = computed(() => breakdownByThemeAllTime(entries.value, themeGroups.value, cert.value?.questions ?? []))
 
 const hasFlaggedQuestions = computed(() => progressStore.hasFlagged(props.certCode))
+const hasWrongQuestions = computed(() => progressStore.hasWrong(props.certCode))
 
 const passingPercent = computed(() => {
   const ps = cert.value?.exam.passingScore
@@ -103,6 +104,10 @@ function reviewTheme(group: string, value: string) {
 function reviewFlagged() {
   router.push({ name: 'flagged-review', params: { certCode: props.certCode } })
 }
+
+function reviewWrong() {
+  router.push({ name: 'wrong-review', params: { certCode: props.certCode } })
+}
 </script>
 
 <template>
@@ -151,16 +156,18 @@ function reviewFlagged() {
     </details>
 
     <ReviewBreakdown
-      v-if="entries.length > 0 || hasFlaggedQuestions"
+      v-if="entries.length > 0 || hasFlaggedQuestions || hasWrongQuestions"
       :topic-breakdown="topicBreakdown"
       :theme-breakdown="themeBreakdown"
       :theme-groups="themeGroups"
       :passing-percent="passingPercent"
       :show-review-button="true"
       :has-flagged-questions="hasFlaggedQuestions"
+      :has-wrong-questions="hasWrongQuestions"
       @review-topic="reviewTopic"
       @review-theme="reviewTheme"
       @review-flagged="reviewFlagged"
+      @review-wrong="reviewWrong"
     />
 
     <section class="history-section">

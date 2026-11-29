@@ -26,6 +26,7 @@ const entries = computed(() => historyStore.byCertCode(props.certCode))
 
 const isTopicReview = computed(() => route.name === 'topic-review')
 const isFlaggedReview = computed(() => route.name === 'flagged-review')
+const isWrongReview = computed(() => route.name === 'wrong-review')
 const filterValue = computed(() => props.topic ?? props.themeValue ?? '')
 const themeGroup = computed(() => props.themeGroup ?? '')
 
@@ -34,13 +35,17 @@ const questions = computed((): Question[] => {
   const result: Question[] = []
   const source: Question[] = isFlaggedReview.value
     ? cert.value?.questions ?? []
-    : entries.value.flatMap((entry) => resolveQuestions(props.certCode, entry.questionIds))
+    : isWrongReview.value
+      ? cert.value?.questions ?? []
+      : entries.value.flatMap((entry) => resolveQuestions(props.certCode, entry.questionIds))
   for (const q of source) {
     const matches = isFlaggedReview.value
       ? progressStore.isFlagged(props.certCode, q.id)
-      : isTopicReview.value
-        ? q.topic === filterValue.value
-        : (q.themes?.[themeGroup.value] ?? []).includes(filterValue.value)
+      : isWrongReview.value
+        ? progressStore.isWrong(props.certCode, q.id)
+        : isTopicReview.value
+          ? q.topic === filterValue.value
+          : (q.themes?.[themeGroup.value] ?? []).includes(filterValue.value)
     if (matches && !seen.has(q.id)) {
       seen.add(q.id)
       result.push(q)
@@ -64,17 +69,21 @@ const answers = computed((): Record<string, QuestionAnswer> => {
 const title = computed(() =>
   isFlaggedReview.value
     ? texts.flaggedReviewTitle
-    : isTopicReview.value
-      ? texts.topicReviewTitle(filterValue.value)
-      : texts.themeReviewTitle(themeGroup.value, filterValue.value),
+    : isWrongReview.value
+      ? texts.reviewWrongTitle
+      : isTopicReview.value
+        ? texts.topicReviewTitle(filterValue.value)
+        : texts.themeReviewTitle(themeGroup.value, filterValue.value),
 )
 
 const questionsTitle = computed(() =>
   isFlaggedReview.value
     ? texts.flaggedQuestions
-    : isTopicReview.value
-      ? texts.questionsForTopic(filterValue.value)
-      : texts.questionsForTheme(filterValue.value),
+    : isWrongReview.value
+      ? texts.reviewWrong
+      : isTopicReview.value
+        ? texts.questionsForTopic(filterValue.value)
+        : texts.questionsForTheme(filterValue.value),
 )
 </script>
 

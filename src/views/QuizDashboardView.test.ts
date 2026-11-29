@@ -215,4 +215,32 @@ describe('QuizDashboardView', () => {
     expect(pushSpy).toHaveBeenCalledWith({ name: 'flagged-review', params: { certCode: 'TEST' } })
     pushSpy.mockRestore()
   })
+
+  it('shows the wrong review button when a question is wrong without any quiz history', async () => {
+    useUserProgressStore().byExamCode['TEST'] = {
+      q1: { questionId: 'q1', attempts: 1, timesCorrect: 0, timesWrong: 1, flagged: false, lastSeenAt: 1 },
+    }
+
+    await router.push('/certs/TEST')
+    const wrapper = mount(QuizDashboardView, { global: { plugins: [pinia, router] }, props: { certCode: 'TEST' } })
+
+    const button = wrapper.find('.wrong-review-btn')
+    expect(button.exists()).toBe(true)
+    expect(button.attributes('disabled')).toBeUndefined()
+  })
+
+  it('navigates to the wrong review route when ReviewBreakdown emits reviewWrong', async () => {
+    useUserProgressStore().byExamCode['TEST'] = {
+      q1: { questionId: 'q1', attempts: 1, timesCorrect: 0, timesWrong: 1, flagged: false, lastSeenAt: 1 },
+    }
+
+    await router.push('/certs/TEST')
+    const wrapper = mount(QuizDashboardView, { global: { plugins: [pinia, router] }, props: { certCode: 'TEST' } })
+    const pushSpy = vi.spyOn(router, 'push').mockResolvedValue(undefined)
+
+    await wrapper.findComponent({ name: 'ReviewBreakdown' }).vm.$emit('reviewWrong')
+
+    expect(pushSpy).toHaveBeenCalledWith({ name: 'wrong-review', params: { certCode: 'TEST' } })
+    pushSpy.mockRestore()
+  })
 })
