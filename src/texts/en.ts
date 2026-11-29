@@ -29,6 +29,7 @@ export const texts = {
     'topic-review': 'Question review',
     'theme-review': 'Question review',
     'flagged-review': 'Flagged questions',
+    'wrong-review': 'Wrong questions',
     'not-found': 'Page not found',
   } as Record<string, string>,
   headerBrand: appName,
