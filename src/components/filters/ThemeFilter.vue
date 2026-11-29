@@ -14,11 +14,13 @@ const props = defineProps<{
   disabledValues?: string[]
   labelClass?: string
   allOption?: boolean
+  sortDisabledLast?: boolean
 }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: ThemeGroupFilter] }>()
 
 const orderedValues = computed(() => {
+  if (!props.sortDisabledLast) return props.values
   const disabled = new Set(props.disabledValues ?? [])
   const enabled = props.values.filter((value) => !disabled.has(value))
   const disabledList = props.values.filter((value) => disabled.has(value))

@@ -82,6 +82,7 @@ describe('ThemeFilter', () => {
         modelValue: base,
         matchChoice: false,
         disabledValues: ['s3'],
+        sortDisabledLast: true,
       },
     })
 
@@ -89,6 +90,24 @@ describe('ThemeFilter', () => {
       .findAll('.filter-option > span')
       .map((span) => span.text())
     expect(labels).toEqual(['lambda', 'sns', 's3'])
+  })
+
+  it('keeps declaration order when sortDisabledLast is not set', () => {
+    wrapper?.unmount()
+    wrapper = mount(ThemeFilter, {
+      props: {
+        label: 'services',
+        values: ['lambda', 's3', 'sns'],
+        modelValue: base,
+        matchChoice: false,
+        disabledValues: ['s3'],
+      },
+    })
+
+    const labels = wrapper
+      .findAll('.filter-option > span')
+      .map((span) => span.text())
+    expect(labels).toEqual(['lambda', 's3', 'sns'])
   })
 
   it('checks the All checkbox by default when allOption is set', () => {
