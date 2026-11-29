@@ -1,14 +1,14 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import Card from '../components/ui/BaseCard.vue'
 import ExamFacts from '../components/cert/ExamFacts.vue'
 import ChoiceGroup from '../components/filters/ChoiceGroup.vue'
 import CountPicker from '../components/filters/CountPicker.vue'
 import FilterOption from '../components/filters/FilterOption.vue'
-import PrimaryButton from '../components/ui/PrimaryButton.vue'
-import TimerPicker from '../components/filters/TimerPicker.vue'
 import ThemeFilter from '../components/filters/ThemeFilter.vue'
+import TimerPicker from '../components/filters/TimerPicker.vue'
+import Card from '../components/ui/BaseCard.vue'
+import PrimaryButton from '../components/ui/PrimaryButton.vue'
 import { useQuizConfiguration } from '../composables/useQuizConfiguration'
 import { useQuizLoader } from '../composables/useQuizLoader'
 import { texts } from '../texts/en'
@@ -32,10 +32,13 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
     excludeGroups,
     selectedTopics,
     availableTopics,
-    selectedGroupCount,
     matchingCount,
     examReplayCounts,
     examReplayAvailability,
+    includeDisabledValues,
+    excludeDisabledValues,
+    prepReplayDisabled,
+    topicDisabledValues,
     canStart,
     startQuiz,
   } = useQuizConfiguration(certCode, cert, pool)
@@ -65,12 +68,23 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
 
   const replayOptions = computed(() =>
     replayChoices.map((choice) => {
-      if (!isExam.value || examReplayAvailability.value[choice.value]) return choice
-      return {
-        ...choice,
-        disabled: true,
-        description: texts.examReplayUnavailable(cert.value?.exam.totalQuestions ?? 0, examReplayCounts.value[choice.value]),
+      if (isExam.value) {
+        if (!examReplayAvailability.value[choice.value]) {
+          return {
+            ...choice,
+            disabled: true,
+            description: texts.examReplayUnavailable(
+              cert.value?.exam.totalQuestions ?? 0,
+              examReplayCounts.value[choice.value],
+            ),
+          }
+        }
+        return choice
       }
+      if (prepReplayDisabled.value[choice.value]) {
+        return { ...choice, disabled: true }
+      }
+      return choice
     }),
   )
 
@@ -106,22 +120,23 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
         <div class="filter-col topics-section">
           <h3 class="col-heading">{{ texts.topicsLabel }}</h3>
           <ThemeFilter :values="availableTopics" :model-value="{ values: selectedTopics, match: 'any' }"
-            :match-choice="false" :all-option="true" @update:model-value="selectedTopics = $event.values" />
+            :match-choice="false" :all-option="true" :disabled-values="topicDisabledValues"
+            @update:model-value="selectedTopics = $event.values" />
         </div>
 
         <details class="filter-col include-section">
           <summary class="col-heading">{{ texts.includeLabel }}</summary>
-          <div class="match-row" :class="{ 'match-row--disabled': selectedGroupCount < 2 }" role="radiogroup"
+          <div class="match-row" role="radiogroup"
             :aria-label="texts.matchGroupsLabel">
             <FilterOption v-for="option in matchGroupsOptions" :key="option.value" class="pill" :text="option.label">
-              <input type="radio" name="include-match" :disabled="selectedGroupCount < 2"
+              <input type="radio" name="include-match"
                 :checked="includeMatchMode === option.value" @change="includeMatchMode = option.value" />
             </FilterOption>
           </div>
           <div class="filter-wrapper">
             <ThemeFilter v-for="(values, group) in cert.themes" :key="`include-${group}`" :label="group"
               :values="values" :model-value="includeGroups[group]" :match-choice="true"
-              :disabled-values="excludeGroups[group]?.values ?? []"
+              :disabled-values="includeDisabledValues[group] ?? []" :sort-disabled-last="true"
               @update:model-value="includeGroups[group] = $event" />
           </div>
 
@@ -132,7 +147,7 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
           <div class="filter-wrapper">
             <ThemeFilter v-for="(values, group) in cert.themes" :key="`exclude-${group}`" :label="group"
               :values="values" :model-value="excludeGroups[group] ?? { values: [], match: 'any' }"
-              :match-choice="false" :disabled-values="includeGroups[group]?.values ?? []"
+              :match-choice="false" :disabled-values="excludeDisabledValues[group] ?? []" :sort-disabled-last="true"
               @update:model-value="excludeGroups[group] = $event" />
           </div>
         </details>
@@ -281,14 +296,6 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
     align-items: center;
     flex-wrap: nowrap;
     gap: 8px;
-  }
-
-  .match-row--disabled {
-    opacity: 0.5;
-  }
-
-  .match-row--disabled .pill {
-    cursor: not-allowed;
   }
 
   .pill {

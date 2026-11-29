@@ -88,11 +88,35 @@ describe('QuizConfigureView', () => {
   })
 
   it('disables exclude checkboxes for values selected in include', async () => {
-    await wrapper.find('.include-section').findAll('input[type="checkbox"]')[0].setValue(true)
+    const byLabel = (section: string, label: string) =>
+      wrapper.find(`.${section}`).findAll('input[type="checkbox"]').find((input) => {
+        const parent = input.element.closest('.filter-option')
+        return parent?.textContent === label
+      })!
 
-    const excludeCheckboxes = wrapper.find('.exclude-section').findAll('input[type="checkbox"]')
-    expect(excludeCheckboxes[0].attributes('disabled')).toBeDefined()
-    expect(excludeCheckboxes[1].attributes('disabled')).toBeUndefined()
+    await byLabel('include-section', 'lambda').setValue(true)
+
+    expect(byLabel('exclude-section', 'lambda').attributes('disabled')).toBeDefined()
+    expect(byLabel('exclude-section', 's3').attributes('disabled')).toBeUndefined()
+  })
+
+  it('disables include values that would leave zero matches and renders them last', async () => {
+    const byLabel = (section: string, label: string) =>
+      wrapper.find(`.${section}`).findAll('input[type="checkbox"]').find((input) => {
+        const parent = input.element.closest('.filter-option')
+        return parent?.textContent === label
+      })!
+
+    await wrapper.find('.topics-section').findAll('input[type="checkbox"]')[1].setValue(true)
+
+    const servicesGroup = wrapper.find('.include-section').findAll('.filter-group')[0]
+    const labels = servicesGroup
+      .findAll('input[type="checkbox"]')
+      .map((input) => input.element.closest('.filter-option')!.textContent!)
+
+    expect(labels).toEqual(['lambda', 's3'])
+    expect(byLabel('include-section', 's3').attributes('disabled')).toBeDefined()
+    expect(byLabel('include-section', 'lambda').attributes('disabled')).toBeUndefined()
   })
 
   it('keeps the filter questions card folded by default', async () => {    const filters = wrapper.find('details.filters-card')
@@ -132,10 +156,16 @@ describe('QuizConfigureView', () => {
   })
 
   it.each([
-    { mode: 'wrong', expected: 'No question matches' },
-    { mode: 'flagged', expected: 'No question matches' },
-    { mode: 'unattempted', expected: '2 questions match' },
-  ] as { mode: string; expected: string }[])('replay mode $mode previews $expected', async ({ mode, expected }) => {    const radios = wrapper.findAll('input[name="replay-mode"]')
+    { mode: 'all', expected: '2 questions match' },
+    { mode: 'wrong', expected: '1 question match' },
+    { mode: 'flagged', expected: '1 question match' },
+    { mode: 'unattempted', expected: '1 question match' },
+  ] as { mode: string; expected: string }[])('replay mode $mode previews $expected', async ({ mode, expected }) => {
+    const progressStore = useUserProgressStore()
+    progressStore.recordAnswer('FIX-001', 'q1', false)
+    progressStore.toggleFlag('FIX-001', 'q2')
+    await wrapper.vm.$nextTick()
+    const radios = wrapper.findAll('input[name="replay-mode"]')
     const index = ['all', 'wrong', 'flagged', 'unattempted'].indexOf(mode)
 
     await radios[index].setValue(true)
@@ -220,6 +250,15 @@ describe('QuizConfigureView', () => {
     await wrapper.find('.btn--primary').trigger('click')
 
     expect(quizSessionStore.currentSession?.flags).toContain('q1')
+  })
+
+  it('disables replay modes that would leave zero matches', () => {
+    const radios = wrapper.findAll('input[name="replay-mode"]')
+    // order: all, wrong, flagged, unattempted
+    expect(radios[0].attributes('disabled')).toBeUndefined() // all (selected, has matches)
+    expect(radios[1].attributes('disabled')).toBeDefined() // wrong → 0 matches
+    expect(radios[2].attributes('disabled')).toBeDefined() // flagged → 0 matches
+    expect(radios[3].attributes('disabled')).toBeUndefined() // unattempted → 2 matches
   })
 
   it('offers only the replay modes that can fill the exam when Exam is selected', async () => {

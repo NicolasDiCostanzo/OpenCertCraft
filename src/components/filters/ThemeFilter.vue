@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue';
+import { computed, useId } from 'vue';
 import { texts } from '../../texts/en';
 import type { ThemeGroupFilter } from '../../types';
 import FilterOption from './FilterOption.vue';
@@ -14,9 +14,18 @@ const props = defineProps<{
   disabledValues?: string[]
   labelClass?: string
   allOption?: boolean
+  sortDisabledLast?: boolean
 }>()
 
 const emit = defineEmits<{ 'update:modelValue': [value: ThemeGroupFilter] }>()
+
+const orderedValues = computed(() => {
+  if (!props.sortDisabledLast) return props.values
+  const disabled = new Set(props.disabledValues ?? [])
+  const enabled = props.values.filter((value) => !disabled.has(value))
+  const disabledList = props.values.filter((value) => disabled.has(value))
+  return [...enabled, ...disabledList]
+})
 
 function toggle(value: string, checked: boolean) {
   const values = checked
@@ -63,7 +72,7 @@ function selectAll() {
           @change="selectAll()"
         />
       </FilterOption>
-      <FilterOption v-for="value in values" :key="value" :text="value">
+      <FilterOption v-for="value in orderedValues" :key="value" :text="value">
         <input
           type="checkbox"
           :checked="modelValue.values.includes(value)"

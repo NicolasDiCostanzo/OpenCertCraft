@@ -160,3 +160,61 @@ describe('useQuizConfiguration timer', () => {
     },
   )
 })
+
+describe('useQuizConfiguration in preparation mode', () => {
+  it('marks include values impossible when no compatible question carries them', () => {
+    const config = setup()
+    config.replayMode.value = 'wrong'
+
+    expect(config.includeDisabledValues.value.services).toContain('s3')
+    expect(config.includeDisabledValues.value.services).not.toContain('lambda')
+  })
+
+  it('keeps individually-present values possible when the combination matches nothing', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['lambda', 's3'], match: 'all' }
+
+    expect(config.matchingCount.value).toBe(0)
+    expect(config.includeDisabledValues.value.services).not.toContain('lambda')
+    expect(config.includeDisabledValues.value.services).not.toContain('s3')
+  })
+
+  it('disables replay modes that would leave zero matches', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['s3'], match: 'any' }
+
+    expect(config.prepReplayDisabled.value.wrong).toBe(true)
+    expect(config.prepReplayDisabled.value.flagged).toBe(false)
+    expect(config.prepReplayDisabled.value.unattempted).toBe(false)
+    expect(config.prepReplayDisabled.value.all).toBe(false)
+  })
+
+  it('disables topics that would leave zero matches', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['lambda'], match: 'all' }
+
+    expect(config.topicDisabledValues.value).toContain('Deployment')
+    expect(config.topicDisabledValues.value).not.toContain('Security')
+  })
+
+  it('disables exclude values already selected in include', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['lambda'], match: 'any' }
+
+    expect(config.excludeDisabledValues.value.services).toContain('lambda')
+  })
+
+  it('disables exclude values no compatible question carries', () => {
+    const config = setup()
+    config.includeGroups.services = { values: ['lambda'], match: 'any' }
+
+    expect(config.excludeDisabledValues.value.services).toContain('s3')
+  })
+
+  it('leaves exclude values enabled when nothing is included', () => {
+    const config = setup()
+
+    expect(config.excludeDisabledValues.value.services).not.toContain('lambda')
+    expect(config.excludeDisabledValues.value.services).not.toContain('s3')
+  })
+})
