@@ -111,12 +111,13 @@ export function useQuizConfiguration(
   const includeDisabledValues = computed(() => {
     const result: Record<string, string[]> = {}
     const currentCount = matchingCount.value
+    const orMode = includeMatchMode.value === 'or'
     for (const group of Object.keys(includeGroups)) {
       const selected = includeGroups[group].values
       const disabled: string[] = []
       const otherInclude = { ...includeGroups }
       delete otherInclude[group]
-      const compatible = poolFor(otherInclude)
+      const compatible = orMode ? poolWith({}, excludeGroups) : poolFor(otherInclude)
       const compatiblePresent = new Set(
         compatible.flatMap((question) => question.themes?.[group] ?? []),
       )

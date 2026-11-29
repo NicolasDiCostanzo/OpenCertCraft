@@ -1,14 +1,14 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import Card from '../components/ui/BaseCard.vue'
 import ExamFacts from '../components/cert/ExamFacts.vue'
 import ChoiceGroup from '../components/filters/ChoiceGroup.vue'
 import CountPicker from '../components/filters/CountPicker.vue'
 import FilterOption from '../components/filters/FilterOption.vue'
-import PrimaryButton from '../components/ui/PrimaryButton.vue'
-import TimerPicker from '../components/filters/TimerPicker.vue'
 import ThemeFilter from '../components/filters/ThemeFilter.vue'
+import TimerPicker from '../components/filters/TimerPicker.vue'
+import Card from '../components/ui/BaseCard.vue'
+import PrimaryButton from '../components/ui/PrimaryButton.vue'
 import { useQuizConfiguration } from '../composables/useQuizConfiguration'
 import { useQuizLoader } from '../composables/useQuizLoader'
 import { texts } from '../texts/en'
@@ -32,7 +32,6 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
     excludeGroups,
     selectedTopics,
     availableTopics,
-    selectedGroupCount,
     matchingCount,
     examReplayCounts,
     examReplayAvailability,
@@ -127,10 +126,10 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
 
         <details class="filter-col include-section">
           <summary class="col-heading">{{ texts.includeLabel }}</summary>
-          <div class="match-row" :class="{ 'match-row--disabled': selectedGroupCount < 2 }" role="radiogroup"
+          <div class="match-row" role="radiogroup"
             :aria-label="texts.matchGroupsLabel">
             <FilterOption v-for="option in matchGroupsOptions" :key="option.value" class="pill" :text="option.label">
-              <input type="radio" name="include-match" :disabled="selectedGroupCount < 2"
+              <input type="radio" name="include-match"
                 :checked="includeMatchMode === option.value" @change="includeMatchMode = option.value" />
             </FilterOption>
           </div>
@@ -297,14 +296,6 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
     align-items: center;
     flex-wrap: nowrap;
     gap: 8px;
-  }
-
-  .match-row--disabled {
-    opacity: 0.5;
-  }
-
-  .match-row--disabled .pill {
-    cursor: not-allowed;
   }
 
   .pill {
