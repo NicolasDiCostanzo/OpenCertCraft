@@ -107,6 +107,7 @@ function goBack() {
       :answer="selectedAnswer"
       :theme-groups="themeGroups"
       :flagged="selectedQuestionFlagged"
+      :cert-name="cert?.exam.name"
       @toggle-flag="toggleFlag"
     />
 
