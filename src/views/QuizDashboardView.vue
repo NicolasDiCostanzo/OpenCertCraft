@@ -384,9 +384,4 @@ function reviewWrong() {
   align-items: center;
   justify-content: space-between;
 }
-
-.dashboard__footer {
-  display: flex;
-  justify-content: center;
-}
 </style>
