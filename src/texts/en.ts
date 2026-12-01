@@ -111,7 +111,7 @@ export const texts = {
   }) => {
     const sections: [string, string][] = [
       ['Correct Answer', 'Identify the correct answer and explain WHY it is correct in 2-3 sentences.'],
-      ...(explainMistake
+      ...(explainMistake && pickedAnswer
         ? [['Why My Answer Is Wrong', `Focus particularly on my selected answer (${pickedAnswer}). Explain why it is wrong, what misconception it reflects, and what key detail I overlooked. Be direct and concise.`] as [string, string]]
         : []),
       ['Other Options', 'Briefly explain why the remaining incorrect options are wrong. One short sentence per option.'],
