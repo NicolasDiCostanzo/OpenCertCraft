@@ -70,6 +70,16 @@ withDefaults(defineProps<{
   font-size: 14px;
 }
 
+@media (max-width: 500px) {
+  .btn--md {
+    padding: 6px 12px;
+  }
+
+  .btn--lg {
+    padding: 8px 14px;
+  }
+}
+
 .btn--block {
   width: 100%;
 }

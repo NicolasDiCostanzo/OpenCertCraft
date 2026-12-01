@@ -103,11 +103,11 @@ const visibleThemeGroups = computed(() =>
   </section>
 
   <section v-if="showReviewButton" class="review-buttons">
-    <PrimaryButton size="sm" class="flagged-review-btn" :disabled="!hasFlaggedQuestions" @click="emit('reviewFlagged')">
-      {{ texts.reviewFlagged }}
+    <PrimaryButton ghost size="sm" class="flagged-review-btn" :disabled="!hasFlaggedQuestions" @click="emit('reviewFlagged')">
+      {{ texts.flaggedOnly }}
     </PrimaryButton>
-    <PrimaryButton size="sm" class="wrong-review-btn" :disabled="!hasWrongQuestions" @click="emit('reviewWrong')">
-      {{ texts.reviewWrong }}
+    <PrimaryButton ghost size="sm" class="wrong-review-btn" :disabled="!hasWrongQuestions" @click="emit('reviewWrong')">
+      {{ texts.wrongOnly }}
     </PrimaryButton>
   </section>
 </template>
@@ -145,7 +145,7 @@ const visibleThemeGroups = computed(() =>
   }
 
   .breakdown__row--with-button {
-    grid-template-columns: 40px 1fr auto;
+    grid-template-columns: minmax(64px, auto) 1fr auto;
     grid-template-areas:
       'label label label'
       'fraction bar button';
@@ -236,5 +236,15 @@ const visibleThemeGroups = computed(() =>
   justify-content: center;
   align-content: center;
   margin: 12px;
+}
+
+@media (max-width: 500px) {
+  .review-buttons {
+    margin-bottom: 24px;
+  }
+
+  .review-buttons > button {
+    flex: 1;
+  }
 }
 </style>

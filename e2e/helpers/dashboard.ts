@@ -22,7 +22,7 @@ export async function signOut(page: Page): Promise<void> {
 }
 
 export async function expectFlaggedReviewEnabled(page: Page, enabled: boolean): Promise<void> {
-  const button = page.getByRole('button', { name: texts.reviewFlagged, exact: true })
+  const button = page.getByRole('button', { name: texts.flaggedOnly, exact: true })
   if (enabled) {
     await expect(button).toBeEnabled()
   } else {
@@ -31,7 +31,7 @@ export async function expectFlaggedReviewEnabled(page: Page, enabled: boolean): 
 }
 
 export async function openFlaggedReviewOnly(page: Page): Promise<void> {
-  await page.getByRole('button', { name: texts.reviewFlagged, exact: true }).click()
+  await page.getByRole('button', { name: texts.flaggedOnly, exact: true }).click()
 }
 
 export async function expectSingleHistoryEntry(
