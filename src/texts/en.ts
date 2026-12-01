@@ -112,7 +112,7 @@ export const texts = {
     const sections: [string, string][] = [
       ['Correct Answer', 'Identify the correct answer and explain WHY it is correct in 2-3 sentences.'],
       ...(explainMistake
-        ? [['Why My Answer Is Wrong', `Focus particularly on my selected answer (${pickedAnswer}). Explain why it is wrong, what misconception it reflects, and what key detail I overlooked. Be direct and concise.`] as [string, string]]
+        ? [['Why My Answer Is Wrong', `Focus particularly on my selected answer (${pickedAnswer}) but also quickly explain why other options are wrong. Say which of my selected options are wrong and why, which correct options I missed, and what misconception or key detail I overlooked. Be direct and concise.`] as [string, string]]
         : []),
       ['Other Options', 'Briefly explain why the remaining incorrect options are wrong. One short sentence per option.'],
       ['Exam Takeaway', 'Give me the essential concept or rule to remember for the exam in 1-2 sentences.'],

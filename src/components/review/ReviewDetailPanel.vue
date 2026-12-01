@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import { texts } from '../../texts/en';
 import type { Question, QuestionAnswer } from '../../types';
 import { buildExplainUrl } from '../../utils/explainPrompt';
+import IconFlag from '../icons/IconFlag.vue';
+import IconSparkles from '../icons/IconSparkles.vue';
 import QuestionOptionsList from '../quiz/QuestionOptionsList.vue';
 import Badge from '../ui/BaseBadge.vue';
 import Card from '../ui/BaseCard.vue';
@@ -71,9 +73,10 @@ const emit = defineEmits<{
           rel="noopener noreferrer"
           class="detail-panel__explain-link"
         >
+          <IconSparkles width="16" height="16" />
           {{ texts.explainWithAi }}
         </a>
-        <SecondaryButton size="md" @click="emit('toggle-flag', question.id)">
+        <SecondaryButton size="md" :icon="IconFlag" @click="emit('toggle-flag', question.id)">
           {{ flagged ? texts.unflag : texts.flag }}
         </SecondaryButton>
       </div>
@@ -130,10 +133,14 @@ const emit = defineEmits<{
 .detail-panel__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
 }
 
 .detail-panel__explain-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 16px;
   font-size: 14px;
   color: var(--text);
