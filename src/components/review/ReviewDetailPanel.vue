@@ -1,31 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { texts } from '../../texts/en';
 import type { Question, QuestionAnswer } from '../../types';
-import { buildExplainUrl } from '../../utils/explainPrompt';
-import IconFlag from '../icons/IconFlag.vue';
-import IconSparkles from '../icons/IconSparkles.vue';
-import QuestionOptionsList from '../quiz/QuestionOptionsList.vue';
 import Badge from '../ui/BaseBadge.vue';
 import Card from '../ui/BaseCard.vue';
 import RichText from '../ui/RichText.vue';
+import QuestionOptionsList from '../quiz/QuestionOptionsList.vue';
 import SecondaryButton from '../ui/SecondaryButton.vue';
 
-const props = defineProps<{
+defineProps<{
   question: Question | null
   answer: QuestionAnswer | null
   themeGroups: string[]
   flagged: boolean
-  certName: string | undefined
 }>()
-
-const explainUrl = computed(() =>
-  props.question ? buildExplainUrl(props.question, props.answer, props.certName) : '',
-)
 
 const emit = defineEmits<{
   'toggle-flag': [questionId: string]
 }>()
+
 </script>
 
 <template>
@@ -66,20 +58,9 @@ const emit = defineEmits<{
         <strong>{{ texts.explanation }}:</strong>
         <RichText :text="question.explanation" />
       </div>
-      <div class="detail-panel__actions">
-        <a
-          :href="explainUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="detail-panel__explain-link"
-        >
-          <IconSparkles width="16" height="16" />
-          {{ texts.explainWithAi }}
-        </a>
-        <SecondaryButton size="md" :icon="IconFlag" @click="emit('toggle-flag', question.id)">
-          {{ flagged ? texts.unflag : texts.flag }}
-        </SecondaryButton>
-      </div>
+      <SecondaryButton size="md" @click="emit('toggle-flag', question.id)">
+        {{ flagged ? texts.unflag : texts.flag }}
+      </SecondaryButton>
     </div>
   </Card>
 </template>
@@ -128,31 +109,5 @@ const emit = defineEmits<{
   font-size: 14px;
   line-height: 1.5;
   margin-bottom: 16px;
-}
-
-.detail-panel__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.detail-panel__explain-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  font-size: 14px;
-  color: var(--text);
-  text-decoration: none;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.detail-panel__explain-link:hover,
-.detail-panel__explain-link:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 </style>

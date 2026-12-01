@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import type { Component } from 'vue'
-
 withDefaults(defineProps<{
   type?: 'button' | 'submit' | 'reset'
-  icon?: Component
   disabled?: boolean
   size?: 'sm' | 'md' | 'lg'
   danger?: boolean
@@ -19,9 +16,8 @@ withDefaults(defineProps<{
     :type="type"
     :disabled="disabled"
     class="btn btn--secondary"
-    :class="[`btn--${size}`, { 'btn--danger': danger, 'btn--block': block, 'btn--icon': icon }]"
+    :class="[`btn--${size}`, { 'btn--danger': danger, 'btn--block': block }]"
   >
-    <component :is="icon" v-if="icon" class="btn__icon" />
     <slot />
   </button>
 </template>
@@ -40,19 +36,6 @@ withDefaults(defineProps<{
 .btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.btn--icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.btn__icon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
 }
 
 .btn--sm {
