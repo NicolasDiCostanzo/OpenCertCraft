@@ -100,6 +100,65 @@ export const texts = {
   correct: 'Correct',
   incorrect: 'Incorrect',
   explanation: 'Explanation',
+  explainWithAi: 'Explain with AI',
+  explanationPrompt: ({ question, options, correctAnswer, pickedAnswer, explainMistake, certName }: {
+    question: string
+    options: string
+    correctAnswer: string
+    pickedAnswer: string
+    explainMistake: boolean
+    certName?: string
+  }) => {
+    const sections: [string, string][] = [
+      ['Correct Answer', 'Identify the correct answer and explain WHY it is correct in 2-3 sentences.'],
+      ...(explainMistake
+        ? [['Why My Answer Is Wrong', `Focus particularly on my selected answer (${pickedAnswer}). Explain why it is wrong, what misconception it reflects, and what key detail I overlooked. Be direct and concise.`] as [string, string]]
+        : []),
+      ['Other Options', 'Briefly explain why the remaining incorrect options are wrong. One short sentence per option.'],
+      ['Exam Takeaway', 'Give me the essential concept or rule to remember for the exam in 1-2 sentences.'],
+    ]
+    const structure = sections.map(([title, body], i) => `### ${i + 1}. ${title}\n${body}`).join('\n\n')
+    return `
+Act as an experienced ${certName || "IT"} certification instructor.
+
+Explain the following exam question to help me understand the correct answer and learn from my mistakes.
+
+## Question
+${question}
+
+## Answer Options
+${options}
+
+## My Selected Answer
+${pickedAnswer || "No answer selected"}
+
+## Correct Answer
+${correctAnswer}
+
+## Instructions
+
+Structure your explanation using these sections:
+
+${structure}
+
+## STRICT LENGTH AND STYLE RULES
+- Maximum 150 words for the entire explanation (excluding the question and answer options).
+- Be SHORT, direct, and precise.
+- Prioritize the reasoning behind the correct answer and why my selected answer is wrong.
+- Focus exclusively on the crucial exam concepts.
+- Do not provide lengthy introductions or conclusions.
+- Do not repeat information across sections.
+- No lengthy workflows, step-by-step breakdowns, or unnecessary examples.
+- No tables.
+- Avoid explaining basic concepts unless necessary to understand the answer.
+- Use simple language while preserving technical accuracy.
+- Every sentence must provide meaningful learning value.
+
+Think of this as a concise exam revision note, NOT a textbook explanation.
+
+The objective is to understand the mistake, grasp the key concept, and remember what matters for the certification exam.
+`
+  },
   topic: 'Topic',
   yourAnswer: 'Your answer',
   correctAnswer: 'Correct answer',
@@ -122,7 +181,7 @@ export const texts = {
   correctAnswers: 'Correct answers',
   quizHistory: 'Quiz history',
   noQuizzesTaken: 'No quizzes taken yet.',
-  completedIn: (duration: string) => `Completed in ${duration}`,
+  completedIn: (duration: string) => `Completed in ${duration} `,
   review: 'Review',
   reviewFlagged: 'Review flagged questions only',
   reviewWrong: 'Review wrong questions only',
@@ -136,8 +195,8 @@ export const texts = {
   quizNotFoundTitle: 'Quiz not found',
   quizNotFoundMessage: 'This quiz is no longer in your history. It may have been deleted or reset.',
   noQuestionsFoundMessage: 'No questions found for this topic or theme.',
-  topicReviewTitle: (topic: string) => `Topic: ${topic}`,
-  themeReviewTitle: (theme: string, value: string) => `${theme}: ${value}`,
+  topicReviewTitle: (topic: string) => `Topic: ${topic} `,
+  themeReviewTitle: (theme: string, value: string) => `${theme}: ${value} `,
   flaggedReviewTitle: 'Flagged questions',
   reviewWrongTitle: 'Wrong questions',
   questionsForTopic: (topic: string) => `Questions for topic "${topic}"`,
@@ -149,7 +208,7 @@ export const texts = {
   examsIncluded: (n: number) => `${n} certifications available`,
   collapseAllLabel: 'Collapse all',
   expandAllLabel: 'Expand all',
-  familyCertCount: (n: number) => `${n} certification${n === 1 ? '' : 's'}`,
+  familyCertCount: (n: number) => `${n} certification${n === 1 ? '' : 's'} `,
   welcomeEyebrowPoints: ['100% free', 'No account required', 'Tailor practice tests to the topics you need'],
   welcomeIntroTitle: 'Free certification practice tests and mock exams',
   welcomeHowItWorksTitle: 'How it works',

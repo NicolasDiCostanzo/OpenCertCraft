@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { texts } from '../../texts/en';
 import type { Question, QuestionAnswer } from '../../types';
+import { buildExplainUrl } from '../../utils/explainPrompt';
+import QuestionOptionsList from '../quiz/QuestionOptionsList.vue';
 import Badge from '../ui/BaseBadge.vue';
 import Card from '../ui/BaseCard.vue';
 import RichText from '../ui/RichText.vue';
-import QuestionOptionsList from '../quiz/QuestionOptionsList.vue';
 import SecondaryButton from '../ui/SecondaryButton.vue';
 
 defineProps<{
@@ -12,12 +13,12 @@ defineProps<{
   answer: QuestionAnswer | null
   themeGroups: string[]
   flagged: boolean
+  certName: string | undefined
 }>()
 
 const emit = defineEmits<{
   'toggle-flag': [questionId: string]
 }>()
-
 </script>
 
 <template>
@@ -57,6 +58,16 @@ const emit = defineEmits<{
       <div v-if="question.explanation" class="detail-panel__explanation">
         <strong>{{ texts.explanation }}:</strong>
         <RichText :text="question.explanation" />
+      </div>
+      <div v-if="answer" class="ai-explain-link">
+        <a
+          :href="buildExplainUrl(question, answer, certName)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ai-explain-link__btn"
+        >
+          {{ texts.explainWithAi }}
+        </a>
       </div>
       <SecondaryButton size="md" @click="emit('toggle-flag', question.id)">
         {{ flagged ? texts.unflag : texts.flag }}
