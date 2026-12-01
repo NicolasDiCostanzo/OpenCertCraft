@@ -56,6 +56,23 @@ withDefaults(defineProps<{
   font-size: 16px;
 }
 
+@media (max-width: 500px) {
+  .btn--sm {
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+
+  .btn--md {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .btn--lg {
+    padding: 10px 18px;
+    font-size: 15px;
+  }
+}
+
 .btn--pill {
   border-radius: var(--radius-pill);
 }
