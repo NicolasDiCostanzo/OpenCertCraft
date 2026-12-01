@@ -180,11 +180,6 @@ h1 {
   gap: 8px;
 }
 
-.cert-family__heart {
-  width: 18px;
-  height: 18px;
-}
-
 .cert-family__count {
   margin-left: auto;
   font-size: 14px;

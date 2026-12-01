@@ -92,8 +92,7 @@ import { texts } from '../texts/en';
     max-width: 38ch;
   }
 
-  .welcome :deep(.available-exams),
-  .welcome :deep(.welcome-steps) {
+  .welcome :deep(.available-exams) {
     align-self: stretch;
     width: 100%;
   }
@@ -121,7 +120,6 @@ import { texts } from '../texts/en';
     }
 
     .welcome :deep(.available-exams),
-    .welcome :deep(.welcome-steps),
     .welcome__start {
       max-width: 100%;
     }
