@@ -37,4 +37,26 @@ describe('userPreferences store', () => {
 
     expect(useUserPreferencesStore().dark).toBe(false)
   })
+
+  it('defaults the history page size to 10', () => {
+    expect(useUserPreferencesStore().historyPageSize).toBe(10)
+  })
+
+  it.each([5, 25, 50, 100, 'all'] as const)('restores the persisted history page size %s into a fresh Pinia instance', async (size) => {
+    useUserPreferencesStore().setHistoryPageSize(size)
+    await nextTick()
+
+    createTestPinia()
+
+    expect(useUserPreferencesStore().historyPageSize).toBe(size)
+  })
+
+  it('keeps the default page size when restoring preferences saved before it existed', () => {
+    localStorage.setItem('userPreferences', JSON.stringify({ dark: false }))
+
+    createTestPinia()
+
+    expect(useUserPreferencesStore().dark).toBe(false)
+    expect(useUserPreferencesStore().historyPageSize).toBe(10)
+  })
 })
