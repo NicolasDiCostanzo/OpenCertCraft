@@ -57,6 +57,7 @@ const completedIn = computed(() => {
     <div class="entry-info">
       <span class="entry-mode">{{ entry.mode === 'exam' ? texts.modeExam : texts.modePreparation }}</span>
       <span class="entry-date">{{ formatDate(entry.finishedAt) }}</span>
+      <span class="entry-count">{{ texts.questionsCount(entry.result.totalAnswered) }}</span>
       <span v-if="completedIn" class="entry-duration">{{ texts.completedIn(completedIn) }}</span>
       <span class="entry-score" :class="entry.result.passed ? 'score--passed' : 'score--failed'">
         {{ Math.round(entry.result.percentCorrect) }}%
@@ -97,6 +98,7 @@ const completedIn = computed(() => {
 }
 
 .entry-date,
+.entry-count,
 .entry-duration {
   color: var(--text);
   font-size: 13px;

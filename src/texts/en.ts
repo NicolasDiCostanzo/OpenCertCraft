@@ -182,6 +182,7 @@ The objective is to understand the mistake, grasp the key concept, and remember 
   quizHistory: 'Quiz history',
   noQuizzesTaken: 'No quizzes taken yet.',
   completedIn: (duration: string) => `Completed in ${duration} `,
+  questionsCount: (count: number) => `${count} question${count === 1 ? '' : 's'}`,
   review: 'Review',
   flaggedOnly: 'Review flagged only',
   wrongOnly: 'Review wrong only',

@@ -25,6 +25,13 @@ describe('QuizHistoryItem', () => {
     expect(wrapper.text()).toContain(texts.completedIn('5 min'))
   })
 
+  it.each([1, 5, 30])('shows the question count from result.totalAnswered: %i', (totalAnswered) => {
+    const wrapper = mount(QuizHistoryItem, {
+      props: { entry: makeEntry({ result: { percentCorrect: 0, passed: false, timesCorrect: 0, totalAnswered } }) },
+    })
+    expect(wrapper.text()).toContain(texts.questionsCount(totalAnswered))
+  })
+
   it('hides the completion duration when the timestamps are inconsistent', () => {
     const wrapper = mount(QuizHistoryItem, {
       props: { entry: makeEntry({ startedAt: 2000, finishedAt: 1000 }) },
