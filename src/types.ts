@@ -95,6 +95,7 @@ export interface RemoteSyncPayload {
 
 export type QuizMode = 'preparation' | 'exam'
 export type AccountMode = 'account' | 'local'
+export type HistoryPageSize = 5 | 10 | 25 | 50 | 100 | 'all'
 export type ReplayMode = 'all' | 'wrong' | 'flagged' | 'unattempted'
 export type ThemeMatchMode = 'and' | 'or'
 type ThemeGroupMatch = 'any' | 'all'
