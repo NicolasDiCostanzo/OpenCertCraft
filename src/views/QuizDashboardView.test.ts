@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useUserProgressStore } from '../stores/userProgress'
+import { texts } from '../texts/en'
+import type { QuizHistoryEntry, QuizMode } from '../types'
+import { makeMergeEntry } from '../utils/fixtures/historyEntries.fixture'
 import QuizDashboardView from './QuizDashboardView.vue'
 
 const defaultQuestions = [
@@ -242,5 +245,180 @@ describe('QuizDashboardView', () => {
 
     expect(pushSpy).toHaveBeenCalledWith({ name: 'wrong-review', params: { certCode: 'TEST' } })
     pushSpy.mockRestore()
+  })
+})
+
+const mergeBank = [
+  defaultQuestions[0],
+  { id: 'q2', question: 'Q2?', options: ['A', 'B'], answers: 'A', topic: 'Security', themes: { services: ['lambda'] } },
+]
+
+type AnswerSpec = Parameters<typeof makeMergeEntry>[3]
+
+function historyFor(id: string, finishedAt: number, answered: AnswerSpec, mode: QuizMode = 'preparation'): QuizHistoryEntry {
+  return { ...makeMergeEntry(id, finishedAt - 1000, finishedAt, answered), certCode: 'TEST', mode }
+}
+
+async function mountDashboard() {
+  await router.push('/certs/TEST')
+  return mount(QuizDashboardView, { global: { plugins: [pinia, router] }, props: { certCode: 'TEST' } })
+}
+
+type Wrapper = Awaited<ReturnType<typeof mountDashboard>>
+
+function checkbox(wrapper: Wrapper, id: string) {
+  const item = wrapper.findAllComponents({ name: 'QuizHistoryItem' }).find((c) => c.props('entry').id === id)
+  return item!.get('input.entry-select')
+}
+
+describe('QuizDashboardView merging history', () => {
+  beforeEach(() => {
+    pushLocalData.mockClear()
+    bank.questions = mergeBank
+    bank.examExtras = {}
+    useUserProgressStore().byExamCode = {}
+    useQuizHistoryStore().entries = []
+  })
+
+  it.each([
+    { name: 'no entries', modes: [], expected: false },
+    { name: 'one preparation entry', modes: ['preparation'], expected: false },
+    { name: 'one preparation and one exam entry', modes: ['preparation', 'exam'], expected: false },
+    { name: 'two preparation entries', modes: ['preparation', 'preparation'], expected: true },
+    { name: 'two preparation entries and an exam entry', modes: ['preparation', 'preparation', 'exam'], expected: true },
+  ] as { name: string; modes: QuizMode[]; expected: boolean }[])('offers merging: $name -> $expected', async ({ modes, expected }) => {
+    useQuizHistoryStore().entries = modes.map((mode, i) => historyFor(`h${i}`, (i + 1) * 1000, { q1: [true, 1] }, mode))
+
+    const wrapper = await mountDashboard()
+
+    expect(wrapper.find('.merge-btn').exists()).toBe(expected)
+  })
+
+  it('lets only preparation entries be selected in select mode', async () => {
+    useQuizHistoryStore().entries = [
+      historyFor('p1', 1000, { q1: [true, 1] }),
+      historyFor('p2', 2000, { q2: [true, 1] }),
+      historyFor('x1', 3000, { q1: [true, 1] }, 'exam'),
+    ]
+    const wrapper = await mountDashboard()
+    expect(wrapper.find('input.entry-select').exists()).toBe(false)
+
+    await wrapper.get('.merge-btn').trigger('click')
+
+    expect(wrapper.findAll('input.entry-select')).toHaveLength(2)
+  })
+
+  it('enables the merge action only once at least two entries are selected', async () => {
+    useQuizHistoryStore().entries = [historyFor('p1', 1000, { q1: [true, 1] }), historyFor('p2', 2000, { q2: [true, 1] })]
+    const wrapper = await mountDashboard()
+    await wrapper.get('.merge-btn').trigger('click')
+    const isDisabled = () => wrapper.get('.merge-confirm-btn').attributes('disabled') !== undefined
+    expect(isDisabled()).toBe(true)
+
+    await checkbox(wrapper, 'p1').setValue(true)
+    expect(isDisabled()).toBe(true)
+
+    await checkbox(wrapper, 'p2').setValue(true)
+    expect(isDisabled()).toBe(false)
+  })
+
+  it.each([
+    { name: 'no shared question', second: { q2: [true, 5] }, overlap: 0 },
+    { name: 'one shared question', second: { q1: [true, 5], q2: [true, 6] }, overlap: 1 },
+  ] as { name: string; second: AnswerSpec; overlap: number }[])('confirmation reports the overlap: $name', async ({ second, overlap }) => {
+    useQuizHistoryStore().entries = [historyFor('p1', 1000, { q1: [false, 1] }), historyFor('p2', 2000, second)]
+    const wrapper = await mountDashboard()
+    await wrapper.get('.merge-btn').trigger('click')
+    await checkbox(wrapper, 'p1').setValue(true)
+    await checkbox(wrapper, 'p2').setValue(true)
+
+    await wrapper.get('.merge-confirm-btn').trigger('click')
+
+    expect(wrapper.findComponent({ name: 'ConfirmModal' }).props('message')).toBe(texts.mergeQuizzesMessage(2, overlap))
+  })
+
+  it('replaces the selected entries with one merged entry, leaves the others, leaves select mode and syncs', async () => {
+    const historyStore = useQuizHistoryStore()
+    historyStore.entries = [
+      historyFor('p1', 1000, { q1: [false, 100] }),
+      historyFor('p2', 2000, { q1: [true, 1500], q2: [true, 1600] }),
+      historyFor('p3', 3000, { q2: [false, 2500] }),
+    ]
+    const wrapper = await mountDashboard()
+    await wrapper.get('.merge-btn').trigger('click')
+    await checkbox(wrapper, 'p1').setValue(true)
+    await checkbox(wrapper, 'p2').setValue(true)
+    await wrapper.get('.merge-confirm-btn').trigger('click')
+
+    wrapper.findComponent({ name: 'ConfirmModal' }).vm.$emit('confirm')
+    await wrapper.vm.$nextTick()
+
+    expect(historyStore.entries).toHaveLength(2)
+    expect(historyStore.entries.some((e) => e.id === 'p3')).toBe(true)
+    const merged = historyStore.entries.find((e) => e.id !== 'p3')!
+    expect(merged).toMatchObject({
+      certCode: 'TEST',
+      mode: 'preparation',
+      questionIds: ['q1', 'q2'],
+      result: { timesCorrect: 2, totalAnswered: 2 },
+    })
+    expect(pushLocalData).toHaveBeenCalledOnce()
+    expect(wrapper.find('input.entry-select').exists()).toBe(false)
+    expect(wrapper.findComponent({ name: 'ConfirmModal' }).exists()).toBe(false)
+  })
+
+  it.each([
+    { name: 'one selected entry is deleted', deleted: ['p2'], remaining: 1 },
+    { name: 'every selected entry is deleted', deleted: ['p1', 'p2'], remaining: 0 },
+  ])('keeps the merge unavailable when $name while selecting', async ({ deleted, remaining }) => {
+    useQuizHistoryStore().entries = [
+      historyFor('p1', 1000, { q1: [true, 1] }),
+      historyFor('p2', 2000, { q2: [true, 1] }),
+      historyFor('p3', 3000, { q1: [true, 2] }),
+    ]
+    const wrapper = await mountDashboard()
+    await wrapper.get('.merge-btn').trigger('click')
+    await checkbox(wrapper, 'p1').setValue(true)
+    await checkbox(wrapper, 'p2').setValue(true)
+
+    for (const id of deleted) {
+      wrapper.findComponent({ name: 'QuizHistoryList' }).vm.$emit('request-delete', id)
+      await wrapper.vm.$nextTick()
+      wrapper.findComponent({ name: 'ConfirmModal' }).vm.$emit('confirm')
+      await wrapper.vm.$nextTick()
+    }
+
+    const button = wrapper.get('.merge-confirm-btn')
+    expect(button.attributes('disabled')).toBeDefined()
+    expect(button.text()).toContain(texts.mergeSelected(remaining))
+  })
+
+  it('keeps every entry and does not sync when the merge is cancelled', async () => {
+    const historyStore = useQuizHistoryStore()
+    historyStore.entries = [historyFor('p1', 1000, { q1: [true, 1] }), historyFor('p2', 2000, { q2: [true, 1] })]
+    const wrapper = await mountDashboard()
+    await wrapper.get('.merge-btn').trigger('click')
+    await checkbox(wrapper, 'p1').setValue(true)
+    await checkbox(wrapper, 'p2').setValue(true)
+    await wrapper.get('.merge-confirm-btn').trigger('click')
+
+    wrapper.findComponent({ name: 'ConfirmModal' }).vm.$emit('cancel')
+    await wrapper.vm.$nextTick()
+
+    expect(historyStore.entries.map((e) => e.id).sort()).toEqual(['p1', 'p2'])
+    expect(pushLocalData).not.toHaveBeenCalled()
+  })
+
+  it('leaves select mode without merging when selection is cancelled', async () => {
+    const historyStore = useQuizHistoryStore()
+    historyStore.entries = [historyFor('p1', 1000, { q1: [true, 1] }), historyFor('p2', 2000, { q2: [true, 1] })]
+    const wrapper = await mountDashboard()
+    await wrapper.get('.merge-btn').trigger('click')
+    await checkbox(wrapper, 'p1').setValue(true)
+
+    await wrapper.get('.merge-cancel-btn').trigger('click')
+
+    expect(wrapper.find('input.entry-select').exists()).toBe(false)
+    expect(historyStore.entries).toHaveLength(2)
   })
 })

@@ -37,6 +37,11 @@ export const useQuizHistoryStore = defineStore('quizHistory', {
       if (index >= 0) this.entries.splice(index, 1)
     },
 
+    replaceWithMerged(ids: string[], merged: QuizHistoryEntry) {
+      this.entries = this.entries.filter((e) => !ids.includes(e.id))
+      this.entries.push(merged)
+    },
+
     resetByCertCode(certCode: string) {
       this.entries = this.entries.filter((e) => e.certCode !== certCode)
     },

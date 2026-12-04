@@ -25,11 +25,36 @@ describe('QuizHistoryItem', () => {
     expect(wrapper.text()).toContain(texts.completedIn('5 min'))
   })
 
+  it.each([1, 5, 30])('shows the question count from result.totalAnswered: %i', (totalAnswered) => {
+    const wrapper = mount(QuizHistoryItem, {
+      props: { entry: makeEntry({ result: { percentCorrect: 0, passed: false, timesCorrect: 0, totalAnswered } }) },
+    })
+    expect(wrapper.text()).toContain(texts.questionsCount(totalAnswered))
+  })
+
   it('hides the completion duration when the timestamps are inconsistent', () => {
     const wrapper = mount(QuizHistoryItem, {
       props: { entry: makeEntry({ startedAt: 2000, finishedAt: 1000 }) },
     })
     expect(wrapper.find('.entry-duration').exists()).toBe(false)
+  })
+
+  it('names the selection checkbox after the entry details it sits next to', () => {
+    const wrapper = mount(QuizHistoryItem, {
+      props: {
+        entry: makeEntry({
+          mode: 'preparation',
+          result: { percentCorrect: 67, passed: false, timesCorrect: 2, totalAnswered: 3 },
+        }),
+        selecting: true,
+      },
+    })
+
+    const labelId = wrapper.get('input.entry-select').attributes('aria-labelledby')
+    const label = wrapper.get(`[id="${labelId}"]`)
+
+    expect(label.text()).toContain(texts.questionsCount(3))
+    expect(label.text()).toContain('67%')
   })
 
   it('emits requestDelete with the entry id', async () => {

@@ -1,18 +1,23 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import Card from '../ui/BaseCard.vue'
-import SecondaryButton from '../ui/SecondaryButton.vue'
+import { computed, useId } from 'vue'
 import { texts } from '../../texts/en'
 import type { QuizHistoryEntry } from '../../types'
+import Card from '../ui/BaseCard.vue'
+import SecondaryButton from '../ui/SecondaryButton.vue'
 
 const props = defineProps<{
   entry: QuizHistoryEntry
+  selecting?: boolean
+  selected?: boolean
 }>()
 
 const emit = defineEmits<{
   review: []
   requestDelete: [id: string]
+  toggleSelect: []
 }>()
+
+const infoId = useId()
 
 function formatDate(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString(undefined, {
@@ -43,9 +48,18 @@ const completedIn = computed(() => {
 
 <template>
   <Card padding="sm" radius="lg" class="entry">
-    <div class="entry-info">
+    <input
+      v-if="selecting && entry.mode === 'preparation'"
+      type="checkbox"
+      class="entry-select"
+      :checked="selected"
+      :aria-labelledby="infoId"
+      @change="emit('toggleSelect')"
+    />
+    <div :id="infoId" class="entry-info">
       <span class="entry-mode">{{ entry.mode === 'exam' ? texts.modeExam : texts.modePreparation }}</span>
       <span class="entry-date">{{ formatDate(entry.finishedAt) }}</span>
+      <span class="entry-count">{{ texts.questionsCount(entry.result.totalAnswered) }}</span>
       <span v-if="completedIn" class="entry-duration">{{ texts.completedIn(completedIn) }}</span>
       <span class="entry-score" :class="entry.result.passed ? 'score--passed' : 'score--failed'">
         {{ Math.round(entry.result.percentCorrect) }}%
@@ -65,6 +79,13 @@ const completedIn = computed(() => {
   gap: 16px;
 }
 
+.entry-select {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
 .entry-info {
   display: flex;
   align-items: center;
@@ -79,6 +100,7 @@ const completedIn = computed(() => {
 }
 
 .entry-date,
+.entry-count,
 .entry-duration {
   color: var(--text);
   font-size: 13px;

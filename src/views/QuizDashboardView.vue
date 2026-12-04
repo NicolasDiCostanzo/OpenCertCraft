@@ -6,6 +6,7 @@ import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useUserProgressStore } from '../stores/userProgress'
 import { texts } from '../texts/en'
 import { passingScorePercent } from '../utils/examDisplay'
+import { countOverlappingQuestions, mergeHistoryEntries } from '../utils/mergeHistory'
 import { pickSampleQuestions, SAMPLE_QUESTION_COUNT } from '../utils/sampleQuestions'
 import { breakdownByThemeAllTime, breakdownByTopicAllTime } from '../utils/scoreBreakdown'
 
@@ -65,6 +66,35 @@ const relatedCerts = computed(() => {
 const deleteTargetId = ref<string | null>(null)
 const showResetModal = ref(false)
 
+const selecting = ref(false)
+const selectedIds = ref<string[]>([])
+const showMergeModal = ref(false)
+
+const canMerge = computed(() => entries.value.filter((e) => e.mode === 'preparation').length >= 2)
+const selectedEntries = computed(() => entries.value.filter((e) => selectedIds.value.includes(e.id)))
+const mergeOverlap = computed(() => countOverlappingQuestions(selectedEntries.value))
+
+function toggleSelect(id: string) {
+  selectedIds.value = selectedIds.value.includes(id)
+    ? selectedIds.value.filter((selectedId) => selectedId !== id)
+    : [...selectedIds.value, id]
+}
+
+function stopSelecting() {
+  selecting.value = false
+  selectedIds.value = []
+  showMergeModal.value = false
+}
+
+function confirmMerge() {
+  const sources = selectedEntries.value
+  if (!cert.value || sources.length < 2) return
+  const merged = mergeHistoryEntries(sources, cert.value.questions, cert.value.exam, crypto.randomUUID())
+  historyStore.replaceWithMerged(sources.map((e) => e.id), merged)
+  stopSelecting()
+  void pushLocalData()
+}
+
 function requestDelete(id: string) {
   deleteTargetId.value = id
 }
@@ -72,6 +102,7 @@ function requestDelete(id: string) {
 function confirmDelete() {
   if (deleteTargetId.value) {
     historyStore.deleteById(deleteTargetId.value)
+    selectedIds.value = selectedIds.value.filter((id) => id !== deleteTargetId.value)
     deleteTargetId.value = null
     void pushLocalData()
   }
@@ -176,16 +207,43 @@ function reviewWrong() {
     <section class="history-section">
       <div class="history-header">
         <h2 v-if="entries.length > 0">{{ texts.quizHistory }}</h2>
-        <SecondaryButton
-          v-if="entries.length > 0"
-          size="sm"
-          danger
-          @click="showResetModal = true"
-        >
-          {{ texts.resetAll }}
-        </SecondaryButton>
+        <div class="history-actions">
+          <template v-if="selecting">
+            <SecondaryButton
+              size="sm"
+              class="merge-confirm-btn"
+              :disabled="selectedEntries.length < 2"
+              @click="showMergeModal = true"
+            >
+              {{ texts.mergeSelected(selectedEntries.length) }}
+            </SecondaryButton>
+            <SecondaryButton size="sm" class="merge-cancel-btn" @click="stopSelecting">
+              {{ texts.cancel }}
+            </SecondaryButton>
+          </template>
+          <template v-else>
+            <SecondaryButton v-if="canMerge" size="sm" class="merge-btn" @click="selecting = true">
+              {{ texts.mergeQuizzes }}
+            </SecondaryButton>
+            <SecondaryButton
+              v-if="entries.length > 0"
+              size="sm"
+              danger
+              @click="showResetModal = true"
+            >
+              {{ texts.resetAll }}
+            </SecondaryButton>
+          </template>
+        </div>
       </div>
-      <QuizHistoryList :entries="entries" @request-delete="requestDelete" @review="reviewEntry" />
+      <QuizHistoryList
+        :entries="entries"
+        :selecting="selecting"
+        :selected-ids="selectedIds"
+        @request-delete="requestDelete"
+        @review="reviewEntry"
+        @toggle-select="toggleSelect"
+      />
     </section>
 
     <section v-if="relatedCerts.length > 0" class="related">
@@ -207,6 +265,16 @@ function reviewWrong() {
       :cancel-label="texts.cancel"
       @confirm="confirmDelete"
       @cancel="deleteTargetId = null"
+    />
+
+    <ConfirmModal
+      v-if="showMergeModal"
+      :title="texts.mergeQuizzesTitle"
+      :message="texts.mergeQuizzesMessage(selectedEntries.length, mergeOverlap)"
+      :confirm-label="texts.mergeQuizzes"
+      :cancel-label="texts.cancel"
+      @confirm="confirmMerge"
+      @cancel="showMergeModal = false"
     />
 
     <ConfirmModal
@@ -383,5 +451,10 @@ function reviewWrong() {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.history-actions {
+  display: flex;
+  gap: 8px;
 }
 </style>

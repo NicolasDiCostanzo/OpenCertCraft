@@ -182,6 +182,7 @@ The objective is to understand the mistake, grasp the key concept, and remember 
   quizHistory: 'Quiz history',
   noQuizzesTaken: 'No quizzes taken yet.',
   completedIn: (duration: string) => `Completed in ${duration} `,
+  questionsCount: (count: number) => `${count} question${count === 1 ? '' : 's'}`,
   review: 'Review',
   flaggedOnly: 'Review flagged only',
   wrongOnly: 'Review wrong only',
@@ -189,6 +190,14 @@ The objective is to understand the mistake, grasp the key concept, and remember 
   delete: 'Delete',
   deleteQuizTitle: 'Delete quiz',
   deleteQuizMessage: 'Are you sure you want to delete this quiz from your history?',
+  mergeQuizzes: 'Merge',
+  mergeSelected: (count: number) => `Merge selected (${count})`,
+  mergeQuizzesTitle: 'Merge quizzes',
+  mergeQuizzesMessage: (count: number, overlap: number) =>
+    `Merge these ${count} quizzes into one? The originals will be replaced by a single entry.` +
+    (overlap > 0
+      ? ` ${overlap} question${overlap === 1 ? ' appears' : 's appear'} in more than one of them: each is counted once, using the most recent answer you gave to it, so your all-time totals may decrease.`
+      : ''),
   resetAllTitle: 'Reset all progress',
   resetAllMessage: 'This will delete all quiz history and reset per-question progress for this certification. This cannot be undone.',
   resetAll: 'Reset all',

@@ -49,6 +49,17 @@ describe('quizHistory store', () => {
     expect(store.entries).toHaveLength(0)
   })
 
+  it('replaces the source entries with the merged one and leaves the others untouched', () => {
+    const store = useQuizHistoryStore()
+    store.record(makeEntry({ id: 'e1' }))
+    store.record(makeEntry({ id: 'e2' }))
+    store.record(makeEntry({ id: 'e3' }))
+
+    store.replaceWithMerged(['e1', 'e3'], makeEntry({ id: 'merged' }))
+
+    expect(store.entries.map((e) => e.id).sort()).toEqual(['e2', 'merged'])
+  })
+
   it('resets entries for one cert code without touching others', () => {
     const store = useQuizHistoryStore()
     store.record(makeEntry({ id: 'e1', certCode: 'DVA-C02' }))
