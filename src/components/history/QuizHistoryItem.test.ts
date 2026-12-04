@@ -39,6 +39,24 @@ describe('QuizHistoryItem', () => {
     expect(wrapper.find('.entry-duration').exists()).toBe(false)
   })
 
+  it('names the selection checkbox after the entry details it sits next to', () => {
+    const wrapper = mount(QuizHistoryItem, {
+      props: {
+        entry: makeEntry({
+          mode: 'preparation',
+          result: { percentCorrect: 67, passed: false, timesCorrect: 2, totalAnswered: 3 },
+        }),
+        selecting: true,
+      },
+    })
+
+    const labelId = wrapper.get('input.entry-select').attributes('aria-labelledby')
+    const label = wrapper.get(`[id="${labelId}"]`)
+
+    expect(label.text()).toContain(texts.questionsCount(3))
+    expect(label.text()).toContain('67%')
+  })
+
   it('emits requestDelete with the entry id', async () => {
     const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry() } })
     await wrapper.find('.btn--danger').trigger('click')

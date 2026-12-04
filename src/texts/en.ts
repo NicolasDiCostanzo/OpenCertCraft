@@ -192,12 +192,11 @@ The objective is to understand the mistake, grasp the key concept, and remember 
   deleteQuizMessage: 'Are you sure you want to delete this quiz from your history?',
   mergeQuizzes: 'Merge',
   mergeSelected: (count: number) => `Merge selected (${count})`,
-  selectQuizForMerge: 'Select this quiz for merging',
   mergeQuizzesTitle: 'Merge quizzes',
   mergeQuizzesMessage: (count: number, overlap: number) =>
     `Merge these ${count} quizzes into one? The originals will be replaced by a single entry.` +
     (overlap > 0
-      ? ` ${overlap} question${overlap === 1 ? ' appears' : 's appear'} in more than one of them: only your latest answer to each is kept, so your all-time totals may decrease.`
+      ? ` ${overlap} question${overlap === 1 ? ' appears' : 's appear'} in more than one of them: each is counted once, using the most recent answer you gave to it, so your all-time totals may decrease.`
       : ''),
   resetAllTitle: 'Reset all progress',
   resetAllMessage: 'This will delete all quiz history and reset per-question progress for this certification. This cannot be undone.',

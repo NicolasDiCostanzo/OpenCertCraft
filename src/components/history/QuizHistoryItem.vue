@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import Card from '../ui/BaseCard.vue'
-import SecondaryButton from '../ui/SecondaryButton.vue'
+import { computed, useId } from 'vue'
 import { texts } from '../../texts/en'
 import type { QuizHistoryEntry } from '../../types'
+import Card from '../ui/BaseCard.vue'
+import SecondaryButton from '../ui/SecondaryButton.vue'
 
 const props = defineProps<{
   entry: QuizHistoryEntry
@@ -16,6 +16,8 @@ const emit = defineEmits<{
   requestDelete: [id: string]
   toggleSelect: []
 }>()
+
+const infoId = useId()
 
 function formatDate(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString(undefined, {
@@ -51,10 +53,10 @@ const completedIn = computed(() => {
       type="checkbox"
       class="entry-select"
       :checked="selected"
-      :aria-label="texts.selectQuizForMerge"
+      :aria-labelledby="infoId"
       @change="emit('toggleSelect')"
     />
-    <div class="entry-info">
+    <div :id="infoId" class="entry-info">
       <span class="entry-mode">{{ entry.mode === 'exam' ? texts.modeExam : texts.modePreparation }}</span>
       <span class="entry-date">{{ formatDate(entry.finishedAt) }}</span>
       <span class="entry-count">{{ texts.questionsCount(entry.result.totalAnswered) }}</span>

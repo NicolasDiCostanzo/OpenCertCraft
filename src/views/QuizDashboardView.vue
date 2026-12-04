@@ -87,8 +87,8 @@ function stopSelecting() {
 }
 
 function confirmMerge() {
-  if (!cert.value) return
   const sources = selectedEntries.value
+  if (!cert.value || sources.length < 2) return
   const merged = mergeHistoryEntries(sources, cert.value.questions, cert.value.exam, crypto.randomUUID())
   historyStore.replaceWithMerged(sources.map((e) => e.id), merged)
   stopSelecting()
@@ -102,6 +102,7 @@ function requestDelete(id: string) {
 function confirmDelete() {
   if (deleteTargetId.value) {
     historyStore.deleteById(deleteTargetId.value)
+    selectedIds.value = selectedIds.value.filter((id) => id !== deleteTargetId.value)
     deleteTargetId.value = null
     void pushLocalData()
   }
@@ -211,10 +212,10 @@ function reviewWrong() {
             <SecondaryButton
               size="sm"
               class="merge-confirm-btn"
-              :disabled="selectedIds.length < 2"
+              :disabled="selectedEntries.length < 2"
               @click="showMergeModal = true"
             >
-              {{ texts.mergeSelected(selectedIds.length) }}
+              {{ texts.mergeSelected(selectedEntries.length) }}
             </SecondaryButton>
             <SecondaryButton size="sm" class="merge-cancel-btn" @click="stopSelecting">
               {{ texts.cancel }}

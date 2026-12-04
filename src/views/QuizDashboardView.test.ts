@@ -367,6 +367,32 @@ describe('QuizDashboardView merging history', () => {
     expect(wrapper.findComponent({ name: 'ConfirmModal' }).exists()).toBe(false)
   })
 
+  it.each([
+    { name: 'one selected entry is deleted', deleted: ['p2'], remaining: 1 },
+    { name: 'every selected entry is deleted', deleted: ['p1', 'p2'], remaining: 0 },
+  ])('keeps the merge unavailable when $name while selecting', async ({ deleted, remaining }) => {
+    useQuizHistoryStore().entries = [
+      historyFor('p1', 1000, { q1: [true, 1] }),
+      historyFor('p2', 2000, { q2: [true, 1] }),
+      historyFor('p3', 3000, { q1: [true, 2] }),
+    ]
+    const wrapper = await mountDashboard()
+    await wrapper.get('.merge-btn').trigger('click')
+    await checkbox(wrapper, 'p1').setValue(true)
+    await checkbox(wrapper, 'p2').setValue(true)
+
+    for (const id of deleted) {
+      wrapper.findComponent({ name: 'QuizHistoryList' }).vm.$emit('request-delete', id)
+      await wrapper.vm.$nextTick()
+      wrapper.findComponent({ name: 'ConfirmModal' }).vm.$emit('confirm')
+      await wrapper.vm.$nextTick()
+    }
+
+    const button = wrapper.get('.merge-confirm-btn')
+    expect(button.attributes('disabled')).toBeDefined()
+    expect(button.text()).toContain(texts.mergeSelected(remaining))
+  })
+
   it('keeps every entry and does not sync when the merge is cancelled', async () => {
     const historyStore = useQuizHistoryStore()
     historyStore.entries = [historyFor('p1', 1000, { q1: [true, 1] }), historyFor('p2', 2000, { q2: [true, 1] })]
