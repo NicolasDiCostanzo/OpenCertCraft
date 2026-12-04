@@ -7,11 +7,14 @@ import type { QuizHistoryEntry } from '../../types'
 
 const props = defineProps<{
   entry: QuizHistoryEntry
+  selecting?: boolean
+  selected?: boolean
 }>()
 
 const emit = defineEmits<{
   review: []
   requestDelete: [id: string]
+  toggleSelect: []
 }>()
 
 function formatDate(timestamp: number): string {
@@ -43,6 +46,14 @@ const completedIn = computed(() => {
 
 <template>
   <Card padding="sm" radius="lg" class="entry">
+    <input
+      v-if="selecting && entry.mode === 'preparation'"
+      type="checkbox"
+      class="entry-select"
+      :checked="selected"
+      :aria-label="texts.selectQuizForMerge"
+      @change="emit('toggleSelect')"
+    />
     <div class="entry-info">
       <span class="entry-mode">{{ entry.mode === 'exam' ? texts.modeExam : texts.modePreparation }}</span>
       <span class="entry-date">{{ formatDate(entry.finishedAt) }}</span>
@@ -63,6 +74,13 @@ const completedIn = computed(() => {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.entry-select {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .entry-info {
