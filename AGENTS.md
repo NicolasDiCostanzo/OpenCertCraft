@@ -31,7 +31,7 @@ npm run test:watch   # vitest watch
 npm run test:certs   # cert-bundle gate: manifest + theme integrity (fast; run after any bundle edit)
 ```
 
-CI (`.github/workflows/ci.yml`, Node 22) runs **lint, typecheck, test, build, and `npm audit --omit=dev --audit-level=high`** on every PR — run `npm run lint && npm run typecheck && npm run test` locally before considering work done.
+CI (`.github/workflows/ci.yml`, Node 26) runs **lint, typecheck, test, build, and `npm audit --omit=dev --audit-level=high`** on every PR — run `npm run lint && npm run typecheck && npm run test` locally before considering work done.
 
 The audit job is scoped to runtime deps with `--omit=dev`, but a plain `npm audit` (dev deps included) currently reports no advisory, so the flag can be dropped. The former `braces` advisory (GHSA-vfj7-8cjw-p6xm) is no longer reported by `npm audit` even though `braces@3.0.3` is still in the tree (build-time glob matching in the ESLint config only).
 
