@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { texts } from '../../texts/en'
 import type { QuizHistoryEntry } from '../../types'
+import { hiddenDurationCases, shownDurationCases } from './fixtures/historyItem.fixture'
 import QuizHistoryItem from './QuizHistoryItem.vue'
 
 function makeEntry(overrides: Partial<QuizHistoryEntry> = {}): QuizHistoryEntry {
@@ -23,6 +24,16 @@ describe('QuizHistoryItem', () => {
   it('shows the completion duration when the timestamps are usable', () => {
     const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry() } })
     expect(wrapper.text()).toContain(texts.completedIn('5 min'))
+  })
+
+  it.each(shownDurationCases)('shows durationMs instead of the span when $label', ({ entry, expected }) => {
+    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry(entry) } })
+    expect(wrapper.text()).toContain(texts.completedIn(expected))
+  })
+
+  it.each(hiddenDurationCases)('hides the completion duration when $label', ({ entry }) => {
+    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry(entry) } })
+    expect(wrapper.find('.entry-duration').exists()).toBe(false)
   })
 
   it.each([1, 5, 30])('shows the question count from result.totalAnswered: %i', (totalAnswered) => {

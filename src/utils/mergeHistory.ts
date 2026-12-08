@@ -8,6 +8,10 @@ export class InvalidMergeSourcesError extends Error {
   }
 }
 
+function durationOf({ startedAt, finishedAt, durationMs }: QuizHistoryEntry): number {
+  return durationMs ?? finishedAt - startedAt
+}
+
 function hasValidDates({ startedAt, finishedAt }: QuizHistoryEntry): boolean {
   return Number.isFinite(startedAt) && Number.isFinite(finishedAt) && finishedAt >= startedAt
 }
@@ -50,7 +54,8 @@ export function mergeHistoryEntries(
     certCode: latest.certCode,
     mode: 'preparation',
     startedAt: Math.min(...dated.map((entry) => entry.startedAt)),
-    finishedAt: Math.max(...dated.map((entry) => entry.finishedAt)),
+    finishedAt: Math.min(...dated.map((entry) => entry.finishedAt)),
+    durationMs: dated.reduce((sum, entry) => sum + durationOf(entry), 0),
     questionIds,
     answers,
     flags: [...new Set(chronological.flatMap((entry) => entry.flags))],

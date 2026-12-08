@@ -79,21 +79,21 @@ export const mergeCases: { name: string; entries: QuizHistoryEntry[]; expected: 
     expected: { flags: ['q1', 'q2'] },
   },
   {
-    name: 'startedAt is the oldest start and finishedAt the latest finish, whatever the gap between them',
+    name: 'startedAt is the oldest start and finishedAt the oldest finish, whatever the gap between them',
     entries: [
       makeMergeEntry('a', 0, 1000, { q1: [true, 500] }),
       makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
     ],
-    expected: { startedAt: 0, finishedAt: 7000 },
+    expected: { startedAt: 0, finishedAt: 1000, durationMs: 3000 },
   },
   {
-    name: 'three entries in any order take the oldest start and the latest finish',
+    name: 'three entries in any order take the oldest start and the oldest finish',
     entries: [
       makeMergeEntry('c', 100_000, 103_000, { q3: [true, 101_000] }),
       makeMergeEntry('a', 0, 1000, { q1: [true, 500] }),
       makeMergeEntry('b', 10_000, 12_000, { q2: [true, 11_000] }),
     ],
-    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 0, finishedAt: 103_000 },
+    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 0, finishedAt: 1000, durationMs: 6000 },
   },
   {
     name: 'a source with inverted dates is ignored for the dates but its questions are kept',
@@ -102,7 +102,15 @@ export const mergeCases: { name: string; entries: QuizHistoryEntry[]; expected: 
       makeMergeEntry('b', 6000, 8000, { q2: [true, 7000] }),
       makeMergeEntry('c', 10_000, 12_000, { q3: [true, 11_000] }),
     ],
-    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 6000, finishedAt: 12_000 },
+    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 6000, finishedAt: 8000, durationMs: 4000 },
+  },
+  {
+    name: 'a source that already has durationMs contributes it instead of its span',
+    entries: [
+      { ...makeMergeEntry('a', 0, 1000, { q1: [true, 500] }), durationMs: 9000 },
+      makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
+    ],
+    expected: { startedAt: 0, finishedAt: 1000, durationMs: 11_000 },
   },
 ]
 

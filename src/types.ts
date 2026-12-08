@@ -155,6 +155,7 @@ export interface QuizHistoryEntry {
   mode: QuizMode
   startedAt: number
   finishedAt: number
+  durationMs?: number
   questionIds: string[]
   answers: Record<string, QuestionAnswer>
   flags: string[]
