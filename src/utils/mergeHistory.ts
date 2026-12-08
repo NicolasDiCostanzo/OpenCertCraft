@@ -1,9 +1,15 @@
 import type { ExamInfo, Question, QuestionAnswer, QuizHistoryEntry } from '../types'
 import { computeScore } from './scoring'
 
-function durationOf({ startedAt, finishedAt }: QuizHistoryEntry): number {
-  const valid = Number.isFinite(startedAt) && Number.isFinite(finishedAt) && finishedAt >= startedAt
-  return valid ? finishedAt - startedAt : 0
+export class InvalidMergeSourcesError extends Error {
+  constructor() {
+    super('At least two entries with valid dates are required to merge')
+    this.name = 'InvalidMergeSourcesError'
+  }
+}
+
+function hasValidDates({ startedAt, finishedAt }: QuizHistoryEntry): boolean {
+  return Number.isFinite(startedAt) && Number.isFinite(finishedAt) && finishedAt >= startedAt
 }
 
 export function countOverlappingQuestions(entries: QuizHistoryEntry[]): number {
@@ -22,6 +28,9 @@ export function mergeHistoryEntries(
   exam: ExamInfo,
   id: string,
 ): QuizHistoryEntry {
+  const dated = entries.filter(hasValidDates)
+  if (dated.length < 2) throw new InvalidMergeSourcesError()
+
   const chronological = [...entries].sort((a, b) => a.finishedAt - b.finishedAt)
   const latest = chronological[chronological.length - 1]
 
@@ -35,14 +44,13 @@ export function mergeHistoryEntries(
 
   const questionIds = [...new Set(chronological.flatMap((entry) => entry.questionIds))]
   const merged = new Set(questionIds)
-  const totalDuration = chronological.reduce((sum, entry) => sum + durationOf(entry), 0)
 
   return {
     id,
     certCode: latest.certCode,
     mode: 'preparation',
-    startedAt: latest.startedAt,
-    finishedAt: latest.startedAt + totalDuration,
+    startedAt: Math.min(...dated.map((entry) => entry.startedAt)),
+    finishedAt: Math.max(...dated.map((entry) => entry.finishedAt)),
     questionIds,
     answers,
     flags: [...new Set(chronological.flatMap((entry) => entry.flags))],

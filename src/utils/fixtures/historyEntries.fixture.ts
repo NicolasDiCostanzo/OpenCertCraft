@@ -79,29 +79,47 @@ export const mergeCases: { name: string; entries: QuizHistoryEntry[]; expected: 
     expected: { flags: ['q1', 'q2'] },
   },
   {
-    name: 'startedAt is the most recent start and the duration is the sum of both, not the span between them',
+    name: 'startedAt is the oldest start and finishedAt the latest finish, whatever the gap between them',
     entries: [
       makeMergeEntry('a', 0, 1000, { q1: [true, 500] }),
       makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
     ],
-    expected: { startedAt: 5000, finishedAt: 8000 },
+    expected: { startedAt: 0, finishedAt: 7000 },
   },
   {
-    name: 'duration is the sum of three durations separated by gaps, anchored on the most recent start',
+    name: 'three entries in any order take the oldest start and the latest finish',
     entries: [
       makeMergeEntry('c', 100_000, 103_000, { q3: [true, 101_000] }),
       makeMergeEntry('a', 0, 1000, { q1: [true, 500] }),
       makeMergeEntry('b', 10_000, 12_000, { q2: [true, 11_000] }),
     ],
-    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 100_000, finishedAt: 106_000 },
+    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 0, finishedAt: 103_000 },
   },
   {
-    name: 'a source with an invalid duration counts as zero',
+    name: 'a source with inverted dates is ignored for the dates but its questions are kept',
+    entries: [
+      makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }),
+      makeMergeEntry('b', 6000, 8000, { q2: [true, 7000] }),
+      makeMergeEntry('c', 10_000, 12_000, { q3: [true, 11_000] }),
+    ],
+    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 6000, finishedAt: 12_000 },
+  },
+]
+
+export const invalidMergeCases: { name: string; entries: QuizHistoryEntry[] }[] = [
+  {
+    name: 'only one of two sources has valid dates',
     entries: [
       makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }),
       makeMergeEntry('b', 6000, 8000, { q2: [true, 7000] }),
     ],
-    expected: { startedAt: 6000, finishedAt: 8000 },
+  },
+  {
+    name: 'no source has valid dates',
+    entries: [
+      makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }),
+      makeMergeEntry('b', Number.NaN, 8000, { q2: [true, 7000] }),
+    ],
   },
 ]
 
