@@ -7,6 +7,7 @@ import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useQuizSessionStore } from '../stores/quizSession'
 import { useUserProgressStore } from '../stores/userProgress'
 import type { Question } from '../types'
+import { buildExplainUrl } from '../utils/explainPrompt'
 
 function makeQuestions(n: number): Question[] {
   return Array.from({ length: n }, (_, i) => ({
@@ -124,6 +125,33 @@ describe('QuizSessionView', () => {
     const wrapper = mount(QuizSessionView, { global: { plugins: [pinia, router] } })
     await wrapper.find('input').setValue(true)
     expect(wrapper.find('.feedback').exists()).toBe(false)
+  })
+
+  it.each([
+    { mode: 'preparation', submit: false, shown: false },
+    { mode: 'preparation', submit: true, shown: true },
+    { mode: 'exam', submit: false, shown: false },
+  ] as { mode: 'preparation' | 'exam'; submit: boolean; shown: boolean }[])(
+    'explain-with-AI link visibility ($mode, submitted: $submit)',
+    async ({ mode, submit, shown }) => {
+      store.startSession('TEST', { certCode: 'TEST', mode, includeMatchMode: 'or', replayMode: 'all', count: 'all' }, questions, undefined)
+      const wrapper = mount(QuizSessionView, { global: { plugins: [pinia, router] } })
+      await wrapper.find('input').setValue(true)
+      if (submit) await wrapper.findAll('button')[1].trigger('click')
+      expect(wrapper.find('a[href^="https://chatgpt.com/"]').exists()).toBe(shown)
+    },
+  )
+
+  it('links the submitted answer to the explain URL and hides the link on the next question', async () => {
+    store.startSession('TEST', { certCode: 'TEST', mode: 'preparation', includeMatchMode: 'or', replayMode: 'all', count: 'all' }, questions, undefined)
+    const wrapper = mount(QuizSessionView, { global: { plugins: [pinia, router] } })
+    await wrapper.find('input').setValue(true)
+    await wrapper.findAll('button')[1].trigger('click')
+    const current = store.currentQuestion!
+    const answer = store.currentSession!.answers[current.id]
+    expect(wrapper.find('a[href^="https://chatgpt.com/"]').attributes('href')).toBe(buildExplainUrl(current, answer, 'Test'))
+    await wrapper.findAll('button')[3].trigger('click')
+    expect(wrapper.find('a[href^="https://chatgpt.com/"]').exists()).toBe(false)
   })
 
   it('finishes the session and redirects to review', async () => {

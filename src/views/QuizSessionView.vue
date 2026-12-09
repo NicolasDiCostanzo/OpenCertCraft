@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import QuestionCard from '../components/quiz/QuestionCard.vue'
 import TimerBar from '../components/quiz/TimerBar.vue'
 import Badge from '../components/ui/BaseBadge.vue'
+import ExplainWithAiLink from '../components/ui/ExplainWithAiLink.vue'
 import PrimaryButton from '../components/ui/PrimaryButton.vue'
 import SecondaryButton from '../components/ui/SecondaryButton.vue'
 import { useAccount } from '../composables/useAccount'
@@ -28,6 +29,8 @@ const certCode = computed(() => session.value?.certCode ?? '')
 const total = computed(() => session.value?.questions.length ?? 0)
 const index = computed(() => (session.value?.currentIndex ?? 0) + 1)
 const selected = computed(() => question.value ? (session.value?.answers[question.value.id]?.selected ?? []) : [])
+const currentAnswer = computed(() => question.value ? (session.value?.answers[question.value.id] ?? null) : null)
+const certName = computed(() => getCert(certCode.value)?.exam.name)
 const isFlagged = computed(() => question.value ? (session.value?.flags.includes(question.value.id) ?? false) : false)
 const isLast = computed(() => session.value ? session.value.currentIndex >= session.value.questions.length - 1 : false)
 const isFirst = computed(() => (session.value?.currentIndex ?? 0) === 0)
@@ -128,6 +131,12 @@ function handleTimeUp() {
       >
         {{ texts.submit }}
       </SecondaryButton>
+      <ExplainWithAiLink
+        v-if="reveal && currentAnswer"
+        :question="question"
+        :answer="currentAnswer"
+        :cert-name="certName"
+      />
       <SecondaryButton size="lg" :class="{ 'flag-btn--active': isFlagged }" @click="toggleFlag()">
         {{ isFlagged ? texts.unflag : texts.flag }}
       </SecondaryButton>
@@ -173,6 +182,7 @@ function handleTimeUp() {
 
 .session-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding-bottom: 16px;
