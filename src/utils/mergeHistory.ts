@@ -12,6 +12,10 @@ function hasValidDates({ startedAt, finishedAt }: QuizHistoryEntry): boolean {
   return Number.isFinite(startedAt) && Number.isFinite(finishedAt) && finishedAt >= startedAt
 }
 
+function finishKey({ finishedAt }: QuizHistoryEntry): number {
+  return Number.isFinite(finishedAt) ? finishedAt : -Infinity
+}
+
 function durationOf(entry: QuizHistoryEntry): number {
   if (entry.durationMs !== undefined) return entry.durationMs
   return hasValidDates(entry) ? entry.finishedAt - entry.startedAt : 0
@@ -37,7 +41,7 @@ export function mergeHistoryEntries(
   const durationMs = entries.reduce((sum, entry) => sum + durationOf(entry), 0)
   if (dated.length < 2 || !Number.isSafeInteger(durationMs) || durationMs < 0) throw new InvalidMergeSourcesError()
 
-  const chronological = [...entries].sort((a, b) => a.finishedAt - b.finishedAt)
+  const chronological = [...entries].sort((a, b) => Number(finishKey(a) > finishKey(b)) - Number(finishKey(a) < finishKey(b)))
   const latest = chronological[chronological.length - 1]
 
   const answers: Record<string, QuestionAnswer> = {}

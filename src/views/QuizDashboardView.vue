@@ -76,6 +76,7 @@ const selectedEntries = computed(() => entries.value.filter((e) => selectedIds.v
 const mergeOverlap = computed(() => countOverlappingQuestions(selectedEntries.value))
 
 function toggleSelect(id: string) {
+  mergeError.value = null
   selectedIds.value = selectedIds.value.includes(id)
     ? selectedIds.value.filter((selectedId) => selectedId !== id)
     : [...selectedIds.value, id]

@@ -105,6 +105,18 @@ export const mergeCases: { name: string; entries: QuizHistoryEntry[]; expected: 
     expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 6000, finishedAt: 8000, durationMs: 4000 },
   },
   {
+    name: 'a source with a NaN finish never beats a valid source on an answeredAt tie, whatever the input order',
+    entries: [
+      makeMergeEntry('a', 0, 1000, { q1: [true, 500] }),
+      makeMergeEntry('x', 0, Number.NaN, { q1: [false, 500] }),
+      makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
+    ],
+    expected: {
+      questionIds: ['q1', 'q2'],
+      answers: { q1: { selected: ['A'], correct: true, answeredAt: 500 } },
+    },
+  },
+  {
     name: 'a source with inverted dates still contributes its stored durationMs',
     entries: [
       { ...makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }), durationMs: 7000 },
