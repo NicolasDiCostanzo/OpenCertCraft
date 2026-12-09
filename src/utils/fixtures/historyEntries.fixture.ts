@@ -105,6 +105,15 @@ export const mergeCases: { name: string; entries: QuizHistoryEntry[]; expected: 
     expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 6000, finishedAt: 8000, durationMs: 4000 },
   },
   {
+    name: 'a source with inverted dates still contributes its stored durationMs',
+    entries: [
+      { ...makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }), durationMs: 7000 },
+      makeMergeEntry('b', 6000, 8000, { q2: [true, 7000] }),
+      makeMergeEntry('c', 10_000, 12_000, { q3: [true, 11_000] }),
+    ],
+    expected: { startedAt: 6000, finishedAt: 8000, durationMs: 11_000 },
+  },
+  {
     name: 'a source that already has durationMs contributes it instead of its span',
     entries: [
       { ...makeMergeEntry('a', 0, 1000, { q1: [true, 500] }), durationMs: 9000 },
@@ -120,6 +129,20 @@ export const invalidMergeCases: { name: string; entries: QuizHistoryEntry[] }[] 
     entries: [
       makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }),
       makeMergeEntry('b', 6000, 8000, { q2: [true, 7000] }),
+    ],
+  },
+  {
+    name: 'a stored duration makes the total negative',
+    entries: [
+      { ...makeMergeEntry('a', 0, 1000, { q1: [true, 500] }), durationMs: -5000 },
+      makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
+    ],
+  },
+  {
+    name: 'a stored duration is not an integer',
+    entries: [
+      { ...makeMergeEntry('a', 0, 1000, { q1: [true, 500] }), durationMs: 1.5 },
+      makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
     ],
   },
   {

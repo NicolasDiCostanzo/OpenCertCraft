@@ -58,8 +58,9 @@ const answers = computed((): Record<string, QuestionAnswer> => {
   const result: Record<string, QuestionAnswer> = {}
   for (const entry of entries.value) {
     for (const [questionId, answer] of Object.entries(entry.answers)) {
-      if (questions.value.some((q) => q.id === questionId)) {
-        result[questionId] ??= answer
+      const current = result[questionId]
+      if (questions.value.some((q) => q.id === questionId) && (!current || answer.answeredAt > current.answeredAt)) {
+        result[questionId] = answer
       }
     }
   }

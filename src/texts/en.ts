@@ -204,7 +204,7 @@ The objective is to understand the mistake, grasp the key concept, and remember 
     (overlap > 0
       ? ` ${overlap} question${overlap === 1 ? ' appears' : 's appear'} in more than one of them: each is counted once, using the most recent answer you gave to it, so your all-time totals may decrease.`
       : ''),
-  mergeInvalidDates: 'These quizzes cannot be merged: at least two of them need valid start and finish dates. Nothing was changed.',
+  mergeInvalidDates: 'These quizzes cannot be merged: at least two of them need valid start and finish dates, and their durations must add up to a valid total. Nothing was changed.',
   resetAllTitle: 'Reset all progress',
   resetAllMessage: 'This will delete all quiz history and reset per-question progress for this certification. This cannot be undone.',
   resetAll: 'Reset all',
