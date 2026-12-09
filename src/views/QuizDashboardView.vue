@@ -6,7 +6,7 @@ import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useUserProgressStore } from '../stores/userProgress'
 import { texts } from '../texts/en'
 import { passingScorePercent } from '../utils/examDisplay'
-import { countOverlappingQuestions, mergeHistoryEntries } from '../utils/mergeHistory'
+import { countOverlappingQuestions, InvalidMergeSourcesError, mergeHistoryEntries } from '../utils/mergeHistory'
 import { pickSampleQuestions, SAMPLE_QUESTION_COUNT } from '../utils/sampleQuestions'
 import { breakdownByThemeAllTime, breakdownByTopicAllTime } from '../utils/scoreBreakdown'
 
@@ -69,12 +69,14 @@ const showResetModal = ref(false)
 const selecting = ref(false)
 const selectedIds = ref<string[]>([])
 const showMergeModal = ref(false)
+const mergeError = ref<string | null>(null)
 
 const canMerge = computed(() => entries.value.filter((e) => e.mode === 'preparation').length >= 2)
 const selectedEntries = computed(() => entries.value.filter((e) => selectedIds.value.includes(e.id)))
 const mergeOverlap = computed(() => countOverlappingQuestions(selectedEntries.value))
 
 function toggleSelect(id: string) {
+  mergeError.value = null
   selectedIds.value = selectedIds.value.includes(id)
     ? selectedIds.value.filter((selectedId) => selectedId !== id)
     : [...selectedIds.value, id]
@@ -84,12 +86,22 @@ function stopSelecting() {
   selecting.value = false
   selectedIds.value = []
   showMergeModal.value = false
+  mergeError.value = null
 }
 
 function confirmMerge() {
   const sources = selectedEntries.value
   if (!cert.value || sources.length < 2) return
-  const merged = mergeHistoryEntries(sources, cert.value.questions, cert.value.exam, crypto.randomUUID())
+  mergeError.value = null
+  let merged
+  try {
+    merged = mergeHistoryEntries(sources, cert.value.questions, cert.value.exam, crypto.randomUUID())
+  } catch (error) {
+    if (!(error instanceof InvalidMergeSourcesError)) throw error
+    mergeError.value = texts.mergeInvalidDates
+    showMergeModal.value = false
+    return
+  }
   historyStore.replaceWithMerged(sources.map((e) => e.id), merged)
   stopSelecting()
   void pushLocalData()
@@ -236,6 +248,7 @@ function reviewWrong() {
           </template>
         </div>
       </div>
+      <p v-if="mergeError" class="merge-error" role="alert">{{ mergeError }}</p>
       <QuizHistoryList
         :entries="entries"
         :selecting="selecting"
@@ -451,6 +464,12 @@ function reviewWrong() {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.merge-error {
+  margin: 0 0 12px;
+  color: var(--red);
+  font-size: 14px;
 }
 
 .history-actions {

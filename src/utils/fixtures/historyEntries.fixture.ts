@@ -79,29 +79,90 @@ export const mergeCases: { name: string; entries: QuizHistoryEntry[]; expected: 
     expected: { flags: ['q1', 'q2'] },
   },
   {
-    name: 'startedAt is the most recent start and the duration is the sum of both, not the span between them',
+    name: 'startedAt is the oldest start and finishedAt the oldest finish, whatever the gap between them',
     entries: [
       makeMergeEntry('a', 0, 1000, { q1: [true, 500] }),
       makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
     ],
-    expected: { startedAt: 5000, finishedAt: 8000 },
+    expected: { startedAt: 0, finishedAt: 1000, durationMs: 3000 },
   },
   {
-    name: 'duration is the sum of three durations separated by gaps, anchored on the most recent start',
+    name: 'three entries in any order take the oldest start and the oldest finish',
     entries: [
       makeMergeEntry('c', 100_000, 103_000, { q3: [true, 101_000] }),
       makeMergeEntry('a', 0, 1000, { q1: [true, 500] }),
       makeMergeEntry('b', 10_000, 12_000, { q2: [true, 11_000] }),
     ],
-    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 100_000, finishedAt: 106_000 },
+    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 0, finishedAt: 1000, durationMs: 6000 },
   },
   {
-    name: 'a source with an invalid duration counts as zero',
+    name: 'a source with inverted dates is ignored for the dates but its questions are kept',
+    entries: [
+      makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }),
+      makeMergeEntry('b', 6000, 8000, { q2: [true, 7000] }),
+      makeMergeEntry('c', 10_000, 12_000, { q3: [true, 11_000] }),
+    ],
+    expected: { questionIds: ['q1', 'q2', 'q3'], startedAt: 6000, finishedAt: 8000, durationMs: 4000 },
+  },
+  {
+    name: 'a source with a NaN finish never beats a valid source on an answeredAt tie, whatever the input order',
+    entries: [
+      makeMergeEntry('a', 0, 1000, { q1: [true, 500] }),
+      makeMergeEntry('x', 0, Number.NaN, { q1: [false, 500] }),
+      makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
+    ],
+    expected: {
+      questionIds: ['q1', 'q2'],
+      answers: { q1: { selected: ['A'], correct: true, answeredAt: 500 } },
+    },
+  },
+  {
+    name: 'a source with inverted dates still contributes its stored durationMs',
+    entries: [
+      { ...makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }), durationMs: 7000 },
+      makeMergeEntry('b', 6000, 8000, { q2: [true, 7000] }),
+      makeMergeEntry('c', 10_000, 12_000, { q3: [true, 11_000] }),
+    ],
+    expected: { startedAt: 6000, finishedAt: 8000, durationMs: 11_000 },
+  },
+  {
+    name: 'a source that already has durationMs contributes it instead of its span',
+    entries: [
+      { ...makeMergeEntry('a', 0, 1000, { q1: [true, 500] }), durationMs: 9000 },
+      makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
+    ],
+    expected: { startedAt: 0, finishedAt: 1000, durationMs: 11_000 },
+  },
+]
+
+export const invalidMergeCases: { name: string; entries: QuizHistoryEntry[] }[] = [
+  {
+    name: 'only one of two sources has valid dates',
     entries: [
       makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }),
       makeMergeEntry('b', 6000, 8000, { q2: [true, 7000] }),
     ],
-    expected: { startedAt: 6000, finishedAt: 8000 },
+  },
+  {
+    name: 'a stored duration makes the total negative',
+    entries: [
+      { ...makeMergeEntry('a', 0, 1000, { q1: [true, 500] }), durationMs: -5000 },
+      makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
+    ],
+  },
+  {
+    name: 'a stored duration is not an integer',
+    entries: [
+      { ...makeMergeEntry('a', 0, 1000, { q1: [true, 500] }), durationMs: 1.5 },
+      makeMergeEntry('b', 5000, 7000, { q2: [true, 6000] }),
+    ],
+  },
+  {
+    name: 'no source has valid dates',
+    entries: [
+      makeMergeEntry('a', 5000, 1000, { q1: [true, 500] }),
+      makeMergeEntry('b', Number.NaN, 8000, { q2: [true, 7000] }),
+    ],
   },
 ]
 

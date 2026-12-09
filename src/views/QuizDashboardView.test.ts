@@ -393,6 +393,47 @@ describe('QuizDashboardView merging history', () => {
     expect(button.text()).toContain(texts.mergeSelected(remaining))
   })
 
+  it('shows an error and keeps every entry without syncing when a selected entry has invalid dates', async () => {
+    const historyStore = useQuizHistoryStore()
+    historyStore.entries = [
+      { ...historyFor('p1', 1000, { q1: [true, 1] }), startedAt: 5000 },
+      historyFor('p2', 2000, { q2: [true, 1] }),
+    ]
+    const wrapper = await mountDashboard()
+    await wrapper.get('.merge-btn').trigger('click')
+    await checkbox(wrapper, 'p1').setValue(true)
+    await checkbox(wrapper, 'p2').setValue(true)
+    await wrapper.get('.merge-confirm-btn').trigger('click')
+
+    wrapper.findComponent({ name: 'ConfirmModal' }).vm.$emit('confirm')
+    await wrapper.vm.$nextTick()
+
+    expect(historyStore.entries.map((e) => e.id).sort()).toEqual(['p1', 'p2'])
+    expect(pushLocalData).not.toHaveBeenCalled()
+    expect(wrapper.get('[role="alert"]').text()).toBe(texts.mergeInvalidDates)
+    expect(wrapper.findComponent({ name: 'ConfirmModal' }).exists()).toBe(false)
+  })
+
+  it('clears the merge error when the selection changes', async () => {
+    const historyStore = useQuizHistoryStore()
+    historyStore.entries = [
+      { ...historyFor('p1', 1000, { q1: [true, 1] }), startedAt: 5000 },
+      historyFor('p2', 2000, { q2: [true, 1] }),
+    ]
+    const wrapper = await mountDashboard()
+    await wrapper.get('.merge-btn').trigger('click')
+    await checkbox(wrapper, 'p1').setValue(true)
+    await checkbox(wrapper, 'p2').setValue(true)
+    await wrapper.get('.merge-confirm-btn').trigger('click')
+    wrapper.findComponent({ name: 'ConfirmModal' }).vm.$emit('confirm')
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+
+    await checkbox(wrapper, 'p1').setValue(false)
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+  })
+
   it('keeps every entry and does not sync when the merge is cancelled', async () => {
     const historyStore = useQuizHistoryStore()
     historyStore.entries = [historyFor('p1', 1000, { q1: [true, 1] }), historyFor('p2', 2000, { q2: [true, 1] })]

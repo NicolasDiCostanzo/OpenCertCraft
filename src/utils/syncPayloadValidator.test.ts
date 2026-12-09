@@ -68,6 +68,25 @@ describe('validateHistoryExportFile', () => {
   })
 
   it.each([
+    ['zero', 0],
+    ['a positive integer', 90_000],
+  ])('accepts an entry whose durationMs is %s', (_label, durationMs) => {
+    const history = { ...validHistory, entries: [{ ...validHistoryEntry, durationMs }] }
+    expect(validateHistoryExportFile(history)).toEqual([])
+  })
+
+  it.each([
+    ['negative', -1],
+    ['a decimal', 1.5],
+    ['a string', '1000'],
+    ['null', null],
+    ['above the safe integer range', Number.MAX_SAFE_INTEGER + 1],
+  ])('rejects an entry whose durationMs is %s', (_label, durationMs) => {
+    const history = { ...validHistory, entries: [{ ...validHistoryEntry, durationMs }] }
+    expect(validateHistoryExportFile(history)).toEqual(['invalid history.entries[0]'])
+  })
+
+  it.each([
     ['the value is not an object', 'nope', ['invalid history document']],
     ['the value is an array', [], ['invalid history document']],
     ['format is wrong', { ...validHistory, format: 'other' }, ['invalid history.format']],

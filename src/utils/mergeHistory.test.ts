@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { mergeCases, makeMergeEntry, mergeExam, mergeQuestions, overlapCases } from './fixtures/historyEntries.fixture'
-import { countOverlappingQuestions, mergeHistoryEntries } from './mergeHistory'
+import {
+  invalidMergeCases,
+  makeMergeEntry,
+  mergeCases,
+  mergeExam,
+  mergeQuestions,
+  overlapCases,
+} from './fixtures/historyEntries.fixture'
+import { countOverlappingQuestions, InvalidMergeSourcesError, mergeHistoryEntries } from './mergeHistory'
 
 describe('mergeHistoryEntries', () => {
   it.each(mergeCases)('$name', ({ entries, expected }) => {
     expect(mergeHistoryEntries(entries, mergeQuestions, mergeExam, 'merged')).toMatchObject(expected)
+  })
+
+  it.each(invalidMergeCases)('throws when $name', ({ entries }) => {
+    expect(() => mergeHistoryEntries(entries, mergeQuestions, mergeExam, 'merged')).toThrow(InvalidMergeSourcesError)
   })
 
   it('returns a preparation entry with the given id and the cert code of the sources', () => {

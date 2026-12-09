@@ -38,11 +38,9 @@ function formatDuration(ms: number): string {
 }
 
 const completedIn = computed(() => {
-  const { startedAt, finishedAt } = props.entry
-  if (!Number.isFinite(startedAt) || !Number.isFinite(finishedAt) || finishedAt < startedAt) {
-    return null
-  }
-  return formatDuration(finishedAt - startedAt)
+  const { startedAt, finishedAt, durationMs } = props.entry
+  const ms = durationMs ?? finishedAt - startedAt
+  return Number.isFinite(ms) && ms >= 0 ? formatDuration(ms) : null
 })
 </script>
 

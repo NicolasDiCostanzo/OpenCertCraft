@@ -33,6 +33,9 @@ function isValidHistoryEntry(value: unknown): boolean {
   ) {
     return false
   }
+  if (value.durationMs !== undefined && !(Number.isSafeInteger(value.durationMs) && (value.durationMs as number) >= 0)) {
+    return false
+  }
   if (!value.questionIds.every((id) => typeof id === 'string')) return false
   if (!value.flags.every((flag) => typeof flag === 'string')) return false
   return (

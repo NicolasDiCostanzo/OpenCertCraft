@@ -5,6 +5,11 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useUserProgressStore } from '../stores/userProgress'
 import type { QuizHistoryEntry } from '../types'
+import {
+  entryFinishedLater,
+  mergedEntryFinishedEarlier,
+  newerAnswer,
+} from './fixtures/questionBankAnswers.fixture'
 import QuestionBankReviewView from './QuestionBankReviewView.vue'
 
 const testCert = {
@@ -95,5 +100,15 @@ describe('QuestionBankReviewView', () => {
     expect(wrapper.find('.review__header h1').text()).toContain('Topic: 100% coverage')
     expect(wrapper.findAll('.summary-card')).toHaveLength(1)
     expect(wrapper.find('.detail-panel__question').text()).toContain('Q3?')
+  })
+
+  it('shows the answer with the latest answeredAt even when its entry finished earlier', async () => {
+    const historyStore = useQuizHistoryStore()
+    historyStore.entries = [mergedEntryFinishedEarlier, entryFinishedLater]
+
+    await router.push('/certs/TEST/topic/Security')
+    const wrapper = mount({ template: '<router-view />' }, { global: { plugins: [pinia, router] } })
+
+    expect(wrapper.findComponent({ name: 'QuestionReviewView' }).props('answers')).toEqual({ q1: newerAnswer })
   })
 })
