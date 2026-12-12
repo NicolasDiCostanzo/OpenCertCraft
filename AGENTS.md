@@ -51,7 +51,11 @@ src/
   views/                    Route-level components: CertSelectorView, QuizConfigureView, QuizSessionView, QuizReviewView
   stores/userProgress.ts    Pinia store: per-question progress keyed by exam code; export/import with merge
   stores/userFavorites.ts  Pinia store: favorited exam codes; export/import with merge; synced like progress/history
+  stores/userQuizDefaults.ts  Pinia store: per-cert saved quiz settings (byExamCode, each entry stamped with updatedAt); local only, no export/import or sync
+  composables/useQuizConfiguration.ts  Configure-view state: applies saved or built-in defaults on load and on cert change, owns the count clamp, exposes save/reset/clear
   composables/useQuizLoader.ts  Lazy per-cert bundle loading (import.meta.glob + cert-manifest.json) + validation
+  utils/quizDefaults.ts     Pure defaults logic: buildDefaults, sanitizeSnapshot (untrusted persisted input -> valid form), normalizeForm (equality)
+  utils/clampCount.ts       The single rule that clamps the question count to the filtered pool
   utils/schemaValidator.ts  Pure cert-bundle validator (+ isQuestionAnswerable); has tests
   utils/markdownImage.ts    Per-option inline image rendering helper
   assets/                   Built-in cert bundles: "<CODE> questions.json" + cert-manifest.json
@@ -71,6 +75,7 @@ docs/
 6. **Questions are always shuffled**; there is no user setting for order.
 7. **Deliberate non-features** — the app refuses these on purpose, so revisit this reasoning before proposing any of them: no mandatory accounts, no runtime cert upload, no client-side storage of bundles, no auto-fixing invalid JSON, no force-fitting drag-and-drop/matching questions, no server-side AI formatting.
 8. **`npm run test:certs` is the gate for any bundle or manifest edit.** The manifest must match each bundle, and themes must be internally consistent: every tag a question uses is declared, every declared value is used by some question, every question is tagged, every bundle holds at least `exam.totalQuestions` answerable questions (so exam mode can always build a full exam), and certs in the same family use identically-named groups (families are declared explicitly in `CERT_FAMILY` in `src/assets/certThemes.test.ts`, not inferred from data). This matters because `validateCertBundle` treats an unknown theme value as a **warning**, so an undeclared or misnamed tag passes schema validation and only surfaces later as an empty filter result in the UI.
+9. **Quiz defaults are saved per certification, locally, and sanitized on every apply.** "Save as default" on the configure view stores the whole form (including preparation fields hidden in exam mode) in `userQuizDefaults`, keyed by exam code. The snapshot is untrusted when read back: `sanitizeSnapshot` drops theme values and topics the bundle no longer declares, clamps count and timer, and falls back to replay `all` when the saved replay mode has no questions (in exam mode: fewer than `exam.totalQuestions`), because a stale value would stay invisible in the UI but still filter. The stored snapshot is never rewritten by sanitizing, only by an explicit save. A cert without a snapshot gets the built-in defaults for every field, so nothing carries over between certs. "Saved" compares normalized forms (sorted values, fixed key set, clamped count), never raw state, because the form is legitimately reordered and clamped after apply. The count is clamped in `useQuizConfiguration` only, through `clampCount`; `CountPicker` does not correct its value. Defaults are not synced and are not cleared by progress resets or sign-out; entries carry `updatedAt` so a later sync can keep the newest per cert (open questions then: syncing a clear as a deletion, per-cert or per-field merge).
 
 ## Testing philosophy
 
