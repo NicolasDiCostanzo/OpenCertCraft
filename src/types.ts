@@ -116,6 +116,22 @@ export interface QuizConfig {
   count: number | 'all'
 }
 
+export interface QuizFormState {
+  mode: QuizMode
+  replayMode: ReplayMode
+  count: number | 'all'
+  timerEnabled: boolean
+  timerMinutes: number
+  includeMatchMode: ThemeMatchMode
+  includeGroups: Record<string, ThemeGroupFilter>
+  excludeGroups: Record<string, ThemeGroupFilter>
+  selectedTopics: string[]
+}
+
+export interface QuizDefaultsEntry extends QuizFormState {
+  updatedAt: number
+}
+
 export interface QuestionAnswer {
   selected: string[]
   correct: boolean
