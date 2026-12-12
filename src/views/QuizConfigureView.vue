@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import ExamFacts from '../components/cert/ExamFacts.vue'
 import ChoiceGroup from '../components/filters/ChoiceGroup.vue'
 import CountPicker from '../components/filters/CountPicker.vue'
+import DefaultsControls from '../components/filters/DefaultsControls.vue'
 import FilterOption from '../components/filters/FilterOption.vue'
 import ThemeFilter from '../components/filters/ThemeFilter.vue'
 import TimerPicker from '../components/filters/TimerPicker.vue'
@@ -41,6 +42,11 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
     topicDisabledValues,
     canStart,
     startQuiz,
+    hasSnapshot,
+    isSaved,
+    saveDefaults,
+    resetToDefaults,
+    clearDefaults,
   } = useQuizConfiguration(certCode, cert, pool)
 
   const modeOptions: { value: QuizMode; label: string; description?: string }[] = [
@@ -159,6 +165,13 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
         {{ footerMessage }}
       </p>
       <PrimaryButton pill ghost size="lg" :disabled="!canStart" @click="startQuiz">{{ texts.startQuizCta }}</PrimaryButton>
+      <DefaultsControls
+        :has-snapshot="hasSnapshot"
+        :is-saved="isSaved"
+        @save="saveDefaults"
+        @reset="resetToDefaults"
+        @clear="clearDefaults"
+      />
     </footer>
   </section>
 </template>

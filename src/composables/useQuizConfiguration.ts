@@ -1,18 +1,27 @@
 import { computed, reactive, ref, watch, type ComputedRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuizSessionStore } from '../stores/quizSession'
+import { useUserQuizDefaultsStore } from '../stores/userQuizDefaults'
 import { useUserProgressStore } from '../stores/userProgress'
 import type {
   CertBundle,
   Question,
   QuizConfig,
+  QuizFormState,
   QuizMode,
   ReplayMode,
   ThemeGroupFilter,
   ThemeMatchMode,
   ThemeRegistry,
 } from '../types'
+import { clampCount } from '../utils/clampCount'
 import { filterByReplay, filterByThemes, filterByTopics } from '../utils/filterPool'
+import {
+  buildDefaults,
+  normalizeForm,
+  sanitizeSnapshot,
+  type DefaultsContext,
+} from '../utils/quizDefaults'
 import { sampleQuestions } from '../utils/sampling'
 
 function emptyGroupFilters(themes: ThemeRegistry): Record<string, ThemeGroupFilter> {
@@ -29,6 +38,7 @@ export function useQuizConfiguration(
   const router = useRouter()
   const progressStore = useUserProgressStore()
   const quizSessionStore = useQuizSessionStore()
+  const defaultsStore = useUserQuizDefaultsStore()
 
   const mode = ref<QuizMode>('preparation')
   const replayMode = ref<ReplayMode>('all')
@@ -44,17 +54,72 @@ export function useQuizConfiguration(
   )
   const selectedTopics = ref<string[]>([])
 
-  watch(certCode, () => {
-    const themes = cert.value?.themes ?? {}
-    for (const group of Object.keys(includeGroups)) delete includeGroups[group]
-    Object.assign(includeGroups, emptyGroupFilters(themes))
-    for (const group of Object.keys(excludeGroups)) delete excludeGroups[group]
-    Object.assign(excludeGroups, emptyGroupFilters(themes))
-    selectedTopics.value = []
-    count.value = cert.value?.exam.totalQuestions ?? 'all'
-    timerEnabled.value = false
-    timerMinutes.value = cert.value?.exam.timeLimitMinutes ?? 1
+  function currentContext(): DefaultsContext | undefined {
+    const bundle = cert.value
+    if (!bundle) return undefined
+    return { cert: bundle, pool: pool.value, progress: progressStore.byExamCode[certCode.value] ?? {} }
+  }
+
+  function currentForm(): QuizFormState {
+    return {
+      mode: mode.value,
+      replayMode: replayMode.value,
+      count: count.value,
+      timerEnabled: timerEnabled.value,
+      timerMinutes: timerMinutes.value,
+      includeMatchMode: includeMatchMode.value,
+      includeGroups,
+      excludeGroups,
+      selectedTopics: selectedTopics.value,
+    }
+  }
+
+  function replaceGroups(target: Record<string, ThemeGroupFilter>, source: Record<string, ThemeGroupFilter>) {
+    for (const group of Object.keys(target)) delete target[group]
+    Object.assign(target, source)
+  }
+
+  function applyForm(form: QuizFormState) {
+    mode.value = form.mode
+    replayMode.value = form.replayMode
+    count.value = form.count
+    timerEnabled.value = form.timerEnabled
+    timerMinutes.value = form.timerMinutes
+    includeMatchMode.value = form.includeMatchMode
+    replaceGroups(includeGroups, form.includeGroups)
+    replaceGroups(excludeGroups, form.excludeGroups)
+    selectedTopics.value = form.selectedTopics
+  }
+
+  function applyDefaults() {
+    const context = currentContext()
+    if (!context) return
+    const saved = defaultsStore.byExamCode[certCode.value]
+    applyForm(saved ? sanitizeSnapshot(saved, context) : buildDefaults(context.cert))
+    count.value = clampCount(count.value, matchingCount.value)
+  }
+
+  watch(certCode, applyDefaults)
+
+  const hasSnapshot = computed(() => defaultsStore.byExamCode[certCode.value] !== undefined)
+
+  const isSaved = computed(() => {
+    const saved = defaultsStore.byExamCode[certCode.value]
+    const context = currentContext()
+    if (!saved || !context) return false
+    return (
+      JSON.stringify(normalizeForm(currentForm(), context)) ===
+      JSON.stringify(normalizeForm(sanitizeSnapshot(saved, context), context))
+    )
   })
+
+  function saveDefaults() {
+    defaultsStore.save(certCode.value, currentForm())
+  }
+
+  function clearDefaults() {
+    defaultsStore.clear(certCode.value)
+  }
 
   const availableTopics = computed(() => [...new Set(pool.value.map((question) => question.topic))])
 
@@ -74,6 +139,10 @@ export function useQuizConfiguration(
   )
 
   const matchingCount = computed(() => filteredPool.value.length)
+
+  watch(matchingCount, (max) => {
+    count.value = clampCount(count.value, max)
+  })
 
   const replayModes: ReplayMode[] = ['all', 'wrong', 'flagged', 'unattempted']
 
@@ -278,6 +347,8 @@ export function useQuizConfiguration(
     await router.push({ name: 'quiz-session', params: { certCode: certCode.value } })
   }
 
+  applyDefaults()
+
   return {
     mode,
     replayMode,
@@ -299,5 +370,10 @@ export function useQuizConfiguration(
     topicDisabledValues,
     canStart,
     startQuiz,
+    hasSnapshot,
+    isSaved,
+    saveDefaults,
+    resetToDefaults: applyDefaults,
+    clearDefaults,
   }
 }

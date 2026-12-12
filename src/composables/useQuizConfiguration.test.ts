@@ -5,8 +5,9 @@ import { computed, defineComponent, nextTick, ref } from 'vue'
 import { router } from '../router'
 import { useQuizSessionStore } from '../stores/quizSession'
 import { useUserAccountStore } from '../stores/userAccount'
+import { useUserQuizDefaultsStore } from '../stores/userQuizDefaults'
 import { useUserProgressStore } from '../stores/userProgress'
-import type { ReplayMode } from '../types'
+import type { QuizDefaultsEntry, QuizFormState, ReplayMode } from '../types'
 
 vi.mock('./useQuizLoader', async () => {
   const { examCertBundle } = await import('../utils/fixtures/certBundle.fixture')
@@ -21,6 +22,16 @@ vi.mock('./useQuizLoader', async () => {
 })
 
 import { examCertBundle } from '../utils/fixtures/certBundle.fixture'
+import {
+  builtinForm,
+  countCases,
+  entryOf,
+  groupsOf,
+  initCases,
+  orderedForm,
+  saveStateCases,
+  savedForm,
+} from '../utils/fixtures/quizConfiguration.fixture'
 import { useQuizConfiguration } from './useQuizConfiguration'
 
 const wrongIds = Array.from({ length: 12 }, (_, index) => `sec-${index + 1}`)
@@ -29,11 +40,12 @@ const flaggedIds = ['dep-1', 'dep-2', 'dep-3']
 let wrapper: ReturnType<typeof mount> | undefined
 const certCodeSource = ref(examCertBundle.exam.code)
 
-function setup() {
+function setup(saved: Record<string, unknown> = {}) {
   certCodeSource.value = examCertBundle.exam.code
   const pinia = createPinia()
   setActivePinia(pinia)
   useUserAccountStore().accountMode = 'local'
+  Object.assign(useUserQuizDefaultsStore().byExamCode, saved as Record<string, QuizDefaultsEntry>)
   const progress = useUserProgressStore()
   for (const id of wrongIds) progress.recordAnswer(examCertBundle.exam.code, id, false)
   for (const id of flaggedIds) progress.toggleFlag(examCertBundle.exam.code, id)
@@ -216,5 +228,187 @@ describe('useQuizConfiguration in preparation mode', () => {
 
     expect(config.excludeDisabledValues.value.services).not.toContain('lambda')
     expect(config.excludeDisabledValues.value.services).not.toContain('s3')
+  })
+})
+
+
+const code = examCertBundle.exam.code
+const seeded = (raw: unknown): Record<string, unknown> => (raw === undefined ? {} : { [code]: entryOf(raw) })
+
+function formOf(config: ReturnType<typeof useQuizConfiguration>): QuizFormState {
+  return JSON.parse(
+    JSON.stringify({
+      mode: config.mode.value,
+      replayMode: config.replayMode.value,
+      count: config.count.value,
+      timerEnabled: config.timerEnabled.value,
+      timerMinutes: config.timerMinutes.value,
+      includeMatchMode: config.includeMatchMode.value,
+      includeGroups: config.includeGroups,
+      excludeGroups: config.excludeGroups,
+      selectedTopics: config.selectedTopics.value,
+    }),
+  )
+}
+
+describe('useQuizConfiguration defaults on load', () => {
+  it.each(initCases)('$name', async ({ saved, expected }) => {
+    const config = setup(seeded(saved))
+    await nextTick()
+
+    expect(formOf(config)).toEqual(expected)
+  })
+})
+
+describe('useQuizConfiguration defaults on certification change', () => {
+  it('returns every field to the built-in defaults when the new certification has no snapshot', async () => {
+    const config = setup(seeded(savedForm))
+    await nextTick()
+
+    certCodeSource.value = 'OTHER-CERT'
+    await nextTick()
+
+    expect(formOf(config)).toEqual(builtinForm)
+  })
+
+  it('applies the snapshot of the certification switched to', async () => {
+    const otherForm = { ...savedForm, replayMode: 'all' }
+    const config = setup({ 'OTHER-CERT': entryOf(otherForm) })
+    await nextTick()
+
+    certCodeSource.value = 'OTHER-CERT'
+    await nextTick()
+
+    expect(formOf(config)).toEqual(otherForm)
+  })
+
+  it('restores each certification its own snapshot when switching back and forth', async () => {
+    const otherForm = { ...savedForm, replayMode: 'all', count: 7 }
+    const config = setup({ [code]: entryOf(savedForm), 'OTHER-CERT': entryOf(otherForm) })
+    await nextTick()
+
+    certCodeSource.value = 'OTHER-CERT'
+    await nextTick()
+    expect(formOf(config)).toEqual(otherForm)
+
+    certCodeSource.value = code
+    await nextTick()
+    expect(formOf(config)).toEqual(savedForm)
+  })
+})
+
+describe('useQuizConfiguration count clamp', () => {
+  it.each(countCases)('$name', async ({ count, change, expected }) => {
+    const config = setup()
+    config.count.value = count
+    await nextTick()
+
+    if (change.replayMode) config.replayMode.value = change.replayMode
+    if (change.selectedTopics) config.selectedTopics.value = change.selectedTopics
+    if (change.includeServices) config.includeGroups.services = { values: change.includeServices, match: 'any' }
+    await nextTick()
+
+    expect(config.count.value).toBe(expected)
+  })
+
+  it('does not raise the count again when the pool grows back', async () => {
+    const config = setup()
+    config.count.value = 15
+    config.replayMode.value = 'flagged'
+    await nextTick()
+
+    config.replayMode.value = 'all'
+    await nextTick()
+
+    expect(config.count.value).toBe(3)
+  })
+})
+
+describe('useQuizConfiguration saved state', () => {
+  it.each(saveStateCases)('$name', async ({ saved, edit, hasSnapshot, isSaved }) => {
+    const config = setup(seeded(saved))
+    await nextTick()
+
+    if (edit === 'timer') config.timerMinutes.value += 1
+    if (edit === 'timerAndBack') {
+      config.timerMinutes.value += 1
+      await nextTick()
+      config.timerMinutes.value -= 1
+    }
+    if (edit === 'reorderValues') config.includeGroups.services = { values: ['s3', 'lambda'], match: 'any' }
+    await nextTick()
+
+    expect([config.hasSnapshot.value, config.isSaved.value]).toEqual([hasSnapshot, isSaved])
+  })
+
+  it('saves the current form under the certification and reports it as saved', async () => {
+    const config = setup()
+    config.timerEnabled.value = true
+    config.selectedTopics.value = ['Security']
+    await nextTick()
+
+    config.saveDefaults()
+    await nextTick()
+
+    expect(useUserQuizDefaultsStore().byExamCode[code]).toEqual({ ...formOf(config), updatedAt: expect.any(Number) })
+    expect([config.hasSnapshot.value, config.isSaved.value]).toEqual([true, true])
+  })
+
+  it('saves the hidden preparation fields while in exam mode', async () => {
+    const config = setup()
+    config.mode.value = 'exam'
+    config.count.value = 7
+    config.selectedTopics.value = ['Security']
+    config.includeGroups.services = { values: ['lambda'], match: 'any' }
+    await nextTick()
+
+    config.saveDefaults()
+
+    expect(useUserQuizDefaultsStore().byExamCode[code]).toMatchObject({
+      mode: 'exam',
+      count: 7,
+      selectedTopics: ['Security'],
+      includeGroups: groupsOf(['lambda']),
+    })
+  })
+
+  it('keeps the snapshot of another certification untouched', async () => {
+    const config = setup(seeded(savedForm))
+    await nextTick()
+    config.saveDefaults()
+
+    certCodeSource.value = 'OTHER-CERT'
+    await nextTick()
+
+    expect(Object.keys(useUserQuizDefaultsStore().byExamCode)).toEqual([code])
+    expect(config.hasSnapshot.value).toBe(false)
+  })
+
+  it('reloads the snapshot into the form on reset', async () => {
+    const config = setup(seeded(orderedForm))
+    await nextTick()
+    config.mode.value = 'exam'
+    config.timerMinutes.value = 99
+    config.selectedTopics.value = ['Deployment']
+    await nextTick()
+
+    config.resetToDefaults()
+    await nextTick()
+
+    expect(formOf(config)).toEqual(orderedForm)
+    expect(config.isSaved.value).toBe(true)
+  })
+
+  it('deletes the snapshot on clear and leaves the form as it is', async () => {
+    const config = setup(seeded(savedForm))
+    await nextTick()
+    const before = formOf(config)
+
+    config.clearDefaults()
+    await nextTick()
+
+    expect(useUserQuizDefaultsStore().byExamCode[code]).toBeUndefined()
+    expect([config.hasSnapshot.value, config.isSaved.value]).toEqual([false, false])
+    expect(formOf(config)).toEqual(before)
   })
 })
