@@ -311,6 +311,35 @@ describe('useQuizConfiguration count clamp', () => {
     expect(config.count.value).toBe(expected)
   })
 
+  it('keeps the preparation count while replay changes in exam mode, then clamps it on returning to preparation', async () => {
+    const config = setup()
+    config.count.value = 30
+    await nextTick()
+
+    config.mode.value = 'exam'
+    config.replayMode.value = 'wrong'
+    await nextTick()
+    expect(config.count.value).toBe(30)
+
+    config.mode.value = 'preparation'
+    await nextTick()
+    expect(config.count.value).toBe(12)
+  })
+
+  it('returns to preparation with the full count when the pool grew back in exam mode', async () => {
+    const config = setup()
+    config.count.value = 30
+    config.mode.value = 'exam'
+    config.replayMode.value = 'wrong'
+    await nextTick()
+
+    config.replayMode.value = 'all'
+    config.mode.value = 'preparation'
+    await nextTick()
+
+    expect(config.count.value).toBe(30)
+  })
+
   it('does not raise the count again when the pool grows back', async () => {
     const config = setup()
     config.count.value = 15

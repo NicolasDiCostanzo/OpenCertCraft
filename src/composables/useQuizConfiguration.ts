@@ -142,8 +142,8 @@ export function useQuizConfiguration(
 
   const matchingCount = computed(() => filteredPool.value.length)
 
-  watch(matchingCount, (max) => {
-    count.value = clampCount(count.value, max)
+  watch([matchingCount, mode], ([max, currentMode]) => {
+    if (currentMode === 'preparation') count.value = clampCount(count.value, max)
   })
 
   const replayModes: ReplayMode[] = ['all', 'wrong', 'flagged', 'unattempted']
