@@ -48,10 +48,10 @@ describe('CountPicker', () => {
     expect(wrapper.emitted('update:modelValue')![0]).toEqual([1])
   })
 
-  it('emits all on mount when the initial count exceeds a zero max', () => {
+  it('does not rewrite the value when mounted with a count above max', () => {
     const wrapper = mountPicker(5, 0)
 
-    expect(wrapper.emitted('update:modelValue')![0]).toEqual(['all'])
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
   })
 
   it('emits all when the all radio is picked from custom mode', async () => {
@@ -69,26 +69,15 @@ describe('CountPicker', () => {
     expect(wrapper.findAll('input[name="count-mode"]')[1].attributes('disabled')).toBeDefined()
   })
 
-  it('resets a custom selection to all when max drops below one', async () => {
-    const wrapper = mount(CountPicker, {
-      props: { max: 20, modelValue: 5, 'onUpdate:modelValue': (v) => wrapper.setProps({ modelValue: v }) },
-    })
-    expect(wrapper.find('.count-input').exists()).toBe(true)
+  it.each([
+    { name: 'drops below the current value', modelValue: 10, max: 5 },
+    { name: 'drops below one', modelValue: 5, max: 0 },
+  ])('leaves the value to its owner when max $name', async ({ modelValue, max }) => {
+    const wrapper = mountPicker(modelValue, 20)
 
-    await wrapper.setProps({ max: 0 })
+    await wrapper.setProps({ max })
 
-    expect(wrapper.emitted('update:modelValue')![0]).toEqual(['all'])
-    expect(wrapper.find('.count-input').exists()).toBe(false)
-  })
-
-  it('clamps a custom selection to max when max drops below the current value', async () => {
-    const wrapper = mount(CountPicker, {
-      props: { max: 20, modelValue: 10, 'onUpdate:modelValue': (v) => wrapper.setProps({ modelValue: v }) },
-    })
-
-    await wrapper.setProps({ max: 5 })
-
-    expect(wrapper.emitted('update:modelValue')![0]).toEqual([5])
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
   })
 
   it('emits all instead of a number from the custom radio change when max is below one', async () => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { texts } from '../../texts/en'
+import { clampCount } from '../../utils/clampCount'
 import Card from '../ui/BaseCard.vue'
 import FilterOption from './FilterOption.vue'
 
@@ -15,28 +16,8 @@ const emit = defineEmits<{ 'update:modelValue': [value: CountSelection] }>()
 
 const isCustom = computed(() => props.modelValue !== 'all' && props.max >= 1)
 
-watch(
-  () => props.max,
-  (max) => {
-    if (max < 1 && props.modelValue !== 'all') {
-      emit('update:modelValue', 'all')
-      return
-    }
-    if (props.modelValue !== 'all' && props.modelValue > max) {
-      emit('update:modelValue', max)
-    }
-  },
-  { immediate: true },
-)
-
 function updateCount(event: Event) {
-  if (props.max < 1) {
-    emit('update:modelValue', 'all')
-    return
-  }
-  const raw = Number((event.target as HTMLInputElement).value)
-  const clamped = Math.max(1, Math.min(Math.floor(raw) || 1, props.max))
-  emit('update:modelValue', clamped)
+  emit('update:modelValue', clampCount(Number((event.target as HTMLInputElement).value), props.max))
 }
 </script>
 

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { router } from '../router'
 import { useQuizSessionStore } from '../stores/quizSession'
 import { useUserAccountStore } from '../stores/userAccount'
+import { useUserQuizDefaultsStore } from '../stores/userQuizDefaults'
 import { useUserProgressStore } from '../stores/userProgress'
 import { texts } from '../texts/en'
 
@@ -300,5 +301,44 @@ describe('QuizConfigureView', () => {
     await wrapper.findAll('input[name="quiz-mode"]')[1].setValue(true)
 
     expect(wrapper.find('.timer-picker').exists()).toBe(false)
+  })
+
+  describe('saved defaults', () => {
+    const timerCheckbox = () => wrapper.find('.timer-picker input[type="checkbox"]')
+    const saved = () => useUserQuizDefaultsStore().byExamCode['FIX-001']
+
+    it('saves the form as the certification default and then shows it as saved', async () => {
+      await timerCheckbox().setValue(true)
+
+      await wrapper.find('.defaults-save').trigger('click')
+
+      expect(saved().timerEnabled).toBe(true)
+      expect(wrapper.find('.defaults-save').attributes('disabled')).toBeDefined()
+    })
+
+    it('offers reset once a saved form is edited, and reset restores the saved form', async () => {
+      await timerCheckbox().setValue(true)
+      await wrapper.find('.defaults-save').trigger('click')
+      expect(wrapper.find('.defaults-reset').exists()).toBe(false)
+
+      await timerCheckbox().setValue(false)
+      expect(wrapper.find('.defaults-reset').exists()).toBe(true)
+
+      await wrapper.find('.defaults-reset').trigger('click')
+
+      expect((timerCheckbox().element as HTMLInputElement).checked).toBe(true)
+      expect(wrapper.find('.defaults-reset').exists()).toBe(false)
+      expect(wrapper.find('.defaults-save').attributes('disabled')).toBeDefined()
+    })
+
+    it('clears the saved defaults and offers to save again', async () => {
+      await wrapper.find('.defaults-save').trigger('click')
+
+      await wrapper.find('.defaults-clear').trigger('click')
+
+      expect(saved()).toBeUndefined()
+      expect(wrapper.find('.defaults-clear').exists()).toBe(false)
+      expect(wrapper.find('.defaults-save').attributes('disabled')).toBeUndefined()
+    })
   })
 })
