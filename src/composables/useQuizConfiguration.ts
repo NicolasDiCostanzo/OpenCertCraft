@@ -114,6 +114,8 @@ export function useQuizConfiguration(
   })
 
   function saveDefaults() {
+    const context = currentContext()
+    if (context) replayMode.value = sanitizeSnapshot(currentForm(), context).replayMode
     defaultsStore.save(certCode.value, currentForm())
   }
 

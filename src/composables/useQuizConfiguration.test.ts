@@ -354,6 +354,23 @@ describe('useQuizConfiguration saved state', () => {
     expect([config.hasSnapshot.value, config.isSaved.value]).toEqual([true, true])
   })
 
+  it.each([
+    { name: 'falls back to all when the selected replay mode matches nothing', replay: 'flagged', lambdaOnly: true, expected: 'all' },
+    { name: 'keeps a replay mode that still has matches', replay: 'wrong', lambdaOnly: false, expected: 'wrong' },
+  ] as const)('saves a form whose replay mode $name and reports it as saved', async ({ replay, lambdaOnly, expected }) => {
+    const config = setup()
+    config.replayMode.value = replay
+    if (lambdaOnly) config.includeGroups.services = { values: ['lambda'], match: 'any' }
+    await nextTick()
+
+    config.saveDefaults()
+    await nextTick()
+
+    expect(config.replayMode.value).toBe(expected)
+    expect(useUserQuizDefaultsStore().byExamCode[code].replayMode).toBe(expected)
+    expect(config.isSaved.value).toBe(true)
+  })
+
   it('saves the hidden preparation fields while in exam mode', async () => {
     const config = setup()
     config.mode.value = 'exam'
