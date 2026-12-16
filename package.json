@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@aws-sdk/client-dynamodb": "^3.1163.0",
-    "@aws-sdk/lib-dynamodb": "^3.1145.0",
+    "@aws-sdk/lib-dynamodb": "^3.1189.0",
     "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.1.1",
