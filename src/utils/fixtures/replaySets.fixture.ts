@@ -11,7 +11,7 @@ export const replayQuestions: Question[] = [
   makeQuestion('qx', ['', '  ']),
 ]
 
-const answer = (correct: boolean): QuestionAnswer => ({ selected: ['A'], correct, answeredAt: 1 })
+export const answer = (correct: boolean): QuestionAnswer => ({ selected: ['A'], correct, answeredAt: 1 })
 
 export function makeReplayEntry(
   questionIds: string[],

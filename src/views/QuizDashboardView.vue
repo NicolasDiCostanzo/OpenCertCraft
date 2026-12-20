@@ -3,11 +3,14 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuizLoader } from '../composables/useQuizLoader'
 import { useQuizHistoryStore } from '../stores/quizHistory'
+import { useQuizSessionStore } from '../stores/quizSession'
 import { useUserProgressStore } from '../stores/userProgress'
 import { texts } from '../texts/en'
+import type { Question, QuizConfig } from '../types'
 import { passingScorePercent } from '../utils/examDisplay'
 import { countOverlappingQuestions, InvalidMergeSourcesError, mergeHistoryEntries } from '../utils/mergeHistory'
 import { pickSampleQuestions, SAMPLE_QUESTION_COUNT } from '../utils/sampleQuestions'
+import { sampleQuestions as shuffleQuestions } from '../utils/sampling'
 import { breakdownByThemeAllTime, breakdownByTopicAllTime } from '../utils/scoreBreakdown'
 
 import CertFact from '../components/cert/CertFact.vue'
@@ -30,6 +33,7 @@ const { getCert, groupedCerts } = useQuizLoader()
 const { pushLocalData } = useAccount()
 const historyStore = useQuizHistoryStore()
 const progressStore = useUserProgressStore()
+const sessionStore = useQuizSessionStore()
 
 const cert = computed(() => getCert(props.certCode))
 const entries = computed(() => historyStore.byCertCode(props.certCode))
@@ -65,6 +69,11 @@ const relatedCerts = computed(() => {
 
 const deleteTargetId = ref<string | null>(null)
 const showResetModal = ref(false)
+const pendingReplay = ref<Question[] | null>(null)
+const abandonedCertCode = computed(() => {
+  const sessionCert = sessionStore.currentSession?.certCode
+  return sessionCert && sessionCert !== props.certCode ? sessionCert : undefined
+})
 
 const selecting = ref(false)
 const selectedIds = ref<string[]>([])
@@ -133,6 +142,32 @@ function startQuiz() {
 
 function goHome() {
   router.push({ name: 'cert-selector' })
+}
+
+function replay(questions: Question[]) {
+  const session = sessionStore.currentSession
+  if (session && !session.finished) pendingReplay.value = questions
+  else void startReplay(questions)
+}
+
+function confirmReplay() {
+  const questions = pendingReplay.value
+  pendingReplay.value = null
+  if (questions) void startReplay(questions)
+}
+
+async function startReplay(questions: Question[]) {
+  const config: QuizConfig = {
+    certCode: props.certCode,
+    mode: 'preparation',
+    includeMatchMode: 'or',
+    replayMode: 'all',
+    count: 'all',
+  }
+  const shuffled = shuffleQuestions(questions, 'all')
+  const initialFlags = shuffled.filter((q) => progressStore.isFlagged(props.certCode, q.id)).map((q) => q.id)
+  sessionStore.startSession(props.certCode, config, shuffled, undefined, initialFlags)
+  await router.push({ name: 'quiz-session', params: { certCode: props.certCode } })
 }
 
 function reviewEntry(entryId: string) {
@@ -251,10 +286,12 @@ function reviewWrong() {
       <p v-if="mergeError" class="merge-error" role="alert">{{ mergeError }}</p>
       <QuizHistoryList
         :entries="entries"
+        :questions="cert.questions"
         :selecting="selecting"
         :selected-ids="selectedIds"
         @request-delete="requestDelete"
         @review="reviewEntry"
+        @replay="replay"
         @toggle-select="toggleSelect"
       />
     </section>
@@ -278,6 +315,16 @@ function reviewWrong() {
       :cancel-label="texts.cancel"
       @confirm="confirmDelete"
       @cancel="deleteTargetId = null"
+    />
+
+    <ConfirmModal
+      v-if="pendingReplay"
+      :title="texts.replayConfirmTitle"
+      :message="texts.replayConfirmMessage(abandonedCertCode)"
+      :confirm-label="texts.replayStart"
+      :cancel-label="texts.cancel"
+      @confirm="confirmReplay"
+      @cancel="pendingReplay = null"
     />
 
     <ConfirmModal

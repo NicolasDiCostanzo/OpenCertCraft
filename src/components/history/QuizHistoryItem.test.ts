@@ -113,7 +113,7 @@ describe('QuizHistoryItem replay controls', () => {
     for (const set of ticked) await wrapper.get(`.entry-replay__${set}`).setValue(true)
     await wrapper.get('.entry-replay__start').trigger('click')
 
-    const [[emitted]] = wrapper.emitted('replay') as [[{ id: string }[]]]
+    const [[emitted]] = wrapper.emitted<[{ id: string }[]]>('replay')!
     expect(emitted.map((q) => q.id)).toEqual(expected)
   })
 })
