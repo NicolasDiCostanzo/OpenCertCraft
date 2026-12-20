@@ -1,23 +1,44 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { texts } from '../../texts/en'
-import type { QuizHistoryEntry } from '../../types'
+import type { Question, QuizHistoryEntry } from '../../types'
+import { buildReplaySets, unionReplaySets } from '../../utils/replaySets'
 import Card from '../ui/BaseCard.vue'
 import SecondaryButton from '../ui/SecondaryButton.vue'
 
 const props = defineProps<{
   entry: QuizHistoryEntry
+  questions?: Question[]
   selecting?: boolean
   selected?: boolean
 }>()
 
 const emit = defineEmits<{
   review: []
+  replay: [questions: Question[]]
   requestDelete: [id: string]
   toggleSelect: []
 }>()
 
 const infoId = useId()
+const wrongLabelId = useId()
+const flaggedLabelId = useId()
+const wrongTicked = ref(false)
+const flaggedTicked = ref(false)
+
+const replaySets = computed(() => (props.questions ? buildReplaySets(props.entry, props.questions) : null))
+const showReplay = computed(() => !!replaySets.value && (replaySets.value.wrong.length > 0 || replaySets.value.flagged.length > 0))
+
+function replay() {
+  if (!replaySets.value) return
+  emit(
+    'replay',
+    unionReplaySets({
+      wrong: wrongTicked.value ? replaySets.value.wrong : [],
+      flagged: flaggedTicked.value ? replaySets.value.flagged : [],
+    }),
+  )
+}
 
 function formatDate(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString(undefined, {
@@ -67,6 +88,31 @@ const completedIn = computed(() => {
       <SecondaryButton size="sm" @click="emit('review')">{{ texts.review }}</SecondaryButton>
       <SecondaryButton size="sm" danger @click="emit('requestDelete', entry.id)">{{ texts.delete }}</SecondaryButton>
     </div>
+    <div v-if="replaySets && showReplay" class="entry-replay">
+      <label class="entry-replay__toggle">
+        <input
+          v-model="wrongTicked"
+          type="checkbox"
+          class="entry-replay__wrong"
+          :disabled="replaySets.wrong.length === 0"
+          :aria-labelledby="`${wrongLabelId} ${infoId}`"
+        />
+        <span :id="wrongLabelId">{{ texts.replayToggleWrong(replaySets.wrong.length) }}</span>
+      </label>
+      <label class="entry-replay__toggle">
+        <input
+          v-model="flaggedTicked"
+          type="checkbox"
+          class="entry-replay__flagged"
+          :disabled="replaySets.flagged.length === 0"
+          :aria-labelledby="`${flaggedLabelId} ${infoId}`"
+        />
+        <span :id="flaggedLabelId">{{ texts.replayToggleFlagged(replaySets.flagged.length) }}</span>
+      </label>
+      <SecondaryButton size="sm" class="entry-replay__start" :disabled="!wrongTicked && !flaggedTicked" @click="replay">
+        {{ texts.replayStart }}
+      </SecondaryButton>
+    </div>
   </Card>
 </template>
 
@@ -74,6 +120,7 @@ const completedIn = computed(() => {
 .entry {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 16px;
 }
 
@@ -121,5 +168,31 @@ const completedIn = computed(() => {
   display: flex;
   gap: 8px;
   margin-left: auto;
+}
+.entry-replay {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  flex-basis: 100%;
+}
+
+.entry-replay__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-h);
+}
+
+.entry-replay__toggle:has(:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.entry-replay__toggle input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
 }
 </style>
