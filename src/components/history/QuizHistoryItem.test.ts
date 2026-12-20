@@ -3,7 +3,17 @@ import { describe, expect, it } from 'vitest'
 import { texts } from '../../texts/en'
 import type { QuizHistoryEntry } from '../../types'
 import { hiddenDurationCases, shownDurationCases } from './fixtures/historyItem.fixture'
+import {
+  disabledToggleCases,
+  hiddenControlsCases,
+  mixedEntry,
+  replayQuestions,
+  selectionCases,
+} from './fixtures/replayControls.fixture'
 import QuizHistoryItem from './QuizHistoryItem.vue'
+
+const isDisabled = (wrapper: ReturnType<typeof mount>, selector: string) =>
+  (wrapper.get(selector).element as HTMLInputElement | HTMLButtonElement).disabled
 
 function makeEntry(overrides: Partial<QuizHistoryEntry> = {}): QuizHistoryEntry {
   return {
@@ -72,5 +82,38 @@ describe('QuizHistoryItem', () => {
     const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry() } })
     await wrapper.find('.btn--danger').trigger('click')
     expect(wrapper.emitted('requestDelete')).toEqual([['DVA-C02-1']])
+  })
+})
+
+describe('QuizHistoryItem replay controls', () => {
+  it.each(hiddenControlsCases)('renders no replay controls when $name', ({ entry, questions }) => {
+    const wrapper = mount(QuizHistoryItem, { props: { entry, questions } })
+    expect(wrapper.find('.entry-replay').exists()).toBe(false)
+  })
+
+  it.each(disabledToggleCases)('disables the toggle with no questions when $name', ({ entry, disabled }) => {
+    const wrapper = mount(QuizHistoryItem, { props: { entry, questions: replayQuestions } })
+
+    expect(isDisabled(wrapper, '.entry-replay__wrong')).toBe(disabled.wrong)
+    expect(isDisabled(wrapper, '.entry-replay__flagged')).toBe(disabled.flagged)
+  })
+
+  it('keeps Replay disabled until a toggle is ticked', async () => {
+    const wrapper = mount(QuizHistoryItem, { props: { entry: mixedEntry, questions: replayQuestions } })
+    expect(isDisabled(wrapper, '.entry-replay__start')).toBe(true)
+
+    await wrapper.get('.entry-replay__wrong').setValue(true)
+
+    expect(isDisabled(wrapper, '.entry-replay__start')).toBe(false)
+  })
+
+  it.each(selectionCases)('emits the deduplicated union of the ticked sets: $ticked', async ({ ticked, expected }) => {
+    const wrapper = mount(QuizHistoryItem, { props: { entry: mixedEntry, questions: replayQuestions } })
+
+    for (const set of ticked) await wrapper.get(`.entry-replay__${set}`).setValue(true)
+    await wrapper.get('.entry-replay__start').trigger('click')
+
+    const [[emitted]] = wrapper.emitted<[{ id: string }[]]>('replay')!
+    expect(emitted.map((q) => q.id)).toEqual(expected)
   })
 })

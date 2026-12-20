@@ -193,6 +193,12 @@ The objective is to understand the mistake, grasp the key concept, and remember 
   pageGap: '...',
   pageLabel: (page: number) => `Page ${page}`,
   completedIn: (duration: string) => `Completed in ${duration} `,
+  replayToggleWrong: (count: number) => `Wrong (${count})`,
+  replayToggleFlagged: (count: number) => `Flagged (${count})`,
+  replayStart: 'Replay',
+  replayConfirmTitle: 'Abandon the current quiz?',
+  replayConfirmMessage: (certCode?: string) =>
+    `Your unfinished ${certCode ? `${certCode} ` : ''}quiz will be lost if you start this replay.`,
   questionsCount: (count: number) => `${count} question${count === 1 ? '' : 's'}`,
   review: 'Review',
   flaggedOnly: 'Review flagged only',

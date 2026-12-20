@@ -1,12 +1,14 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { useQuizHistoryStore } from '../stores/quizHistory'
+import { useQuizSessionStore } from '../stores/quizSession'
 import { useUserProgressStore } from '../stores/userProgress'
 import { texts } from '../texts/en'
 import type { QuizHistoryEntry, QuizMode } from '../types'
 import { makeMergeEntry } from '../utils/fixtures/historyEntries.fixture'
+import { confirmationCases, makeSession, replayBank, replayEntry } from './fixtures/replayDashboard.fixture'
 import QuizDashboardView from './QuizDashboardView.vue'
 
 const defaultQuestions = [
@@ -43,6 +45,7 @@ const router = createRouter({
     { path: '/', name: 'cert-selector', component: { template: '<div/>' } },
     { path: '/certs/:certCode', name: 'quiz-dashboard', component: QuizDashboardView, props: true },
     { path: '/certs/:certCode/configure', name: 'quiz-configure', component: { template: '<div/>' } },
+    { path: '/certs/:certCode/quiz', name: 'quiz-session', component: { template: '<div/>' } },
     { path: '/certs/:certCode/flagged', name: 'flagged-review', component: { template: '<div/>' } },
     { path: '/certs/:certCode/topic/:topic', name: 'topic-review', component: { template: '<div/>' } },
     { path: '/certs/:certCode/theme/:themeGroup/:themeValue', name: 'theme-review', component: { template: '<div/>' } },
@@ -461,5 +464,88 @@ describe('QuizDashboardView merging history', () => {
 
     expect(wrapper.find('input.entry-select').exists()).toBe(false)
     expect(historyStore.entries).toHaveLength(2)
+  })
+})
+
+describe('QuizDashboardView replay', () => {
+  const sessionStore = () => useQuizSessionStore()
+  const sortedIds = (questions: { id: string }[] | undefined) => questions?.map((q) => q.id).sort()
+
+  beforeEach(() => {
+    bank.questions = replayBank
+    useUserProgressStore().byExamCode = {}
+    useQuizHistoryStore().entries = [replayEntry]
+    sessionStore().session = null
+  })
+
+  async function replayWrong() {
+    await router.push('/certs/TEST')
+    const wrapper = mount(QuizDashboardView, { global: { plugins: [pinia, router] }, props: { certCode: 'TEST' } })
+    await wrapper.get('.entry-replay__wrong').setValue(true)
+    await wrapper.get('.entry-replay__start').trigger('click')
+    await flushPromises()
+    return wrapper
+  }
+
+  it('starts a preparation session with the replayed questions, no timer and flags seeded from progress', async () => {
+    useUserProgressStore().byExamCode['TEST'] = {
+      q3: { questionId: 'q3', attempts: 1, timesCorrect: 0, timesWrong: 1, flagged: true, lastSeenAt: 1 },
+    }
+
+    await replayWrong()
+
+    expect(sessionStore().session).toMatchObject({
+      certCode: 'TEST',
+      mode: 'preparation',
+      deadlineAt: undefined,
+      flags: ['q3'],
+      finished: false,
+    })
+    expect(sortedIds(sessionStore().session?.questions)).toEqual(['q1', 'q3'])
+    expect(router.currentRoute.value.name).toBe('quiz-session')
+  })
+
+  describe.each(confirmationCases)('with an unfinished session $name', ({ certCode }) => {
+    beforeEach(() => {
+      sessionStore().session = makeSession(certCode, false)
+    })
+
+    it('asks for confirmation and leaves the session untouched', async () => {
+      const wrapper = await replayWrong()
+
+      expect(wrapper.findComponent({ name: 'ConfirmModal' }).exists()).toBe(true)
+      expect(sessionStore().session).toEqual(makeSession(certCode, false))
+      expect(router.currentRoute.value.name).toBe('quiz-dashboard')
+    })
+
+    it('starts the replay once confirmed', async () => {
+      const wrapper = await replayWrong()
+
+      wrapper.findComponent({ name: 'ConfirmModal' }).vm.$emit('confirm')
+      await flushPromises()
+
+      expect(sortedIds(sessionStore().session?.questions)).toEqual(['q1', 'q3'])
+      expect(router.currentRoute.value.name).toBe('quiz-session')
+    })
+
+    it('keeps the session and the page when cancelled', async () => {
+      const wrapper = await replayWrong()
+
+      wrapper.findComponent({ name: 'ConfirmModal' }).vm.$emit('cancel')
+      await flushPromises()
+
+      expect(wrapper.findComponent({ name: 'ConfirmModal' }).exists()).toBe(false)
+      expect(sessionStore().session).toEqual(makeSession(certCode, false))
+      expect(router.currentRoute.value.name).toBe('quiz-dashboard')
+    })
+  })
+
+  it('starts the replay without confirmation when the stored session is finished', async () => {
+    sessionStore().session = makeSession('TEST', true)
+
+    const wrapper = await replayWrong()
+
+    expect(wrapper.findComponent({ name: 'ConfirmModal' }).exists()).toBe(false)
+    expect(sortedIds(sessionStore().session?.questions)).toEqual(['q1', 'q3'])
   })
 })

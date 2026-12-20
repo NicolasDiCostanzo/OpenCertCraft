@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { useUserPreferencesStore } from '../../stores/userPreferences'
 import type { QuizHistoryEntry } from '../../types'
 import { controlsVisibilityCases, idsFrom, makeEntries, pageSizeCases } from './fixtures/historyList.fixture'
+import { replayQuestions } from './fixtures/replayControls.fixture'
 import QuizHistoryItem from './QuizHistoryItem.vue'
 import QuizHistoryList from './QuizHistoryList.vue'
 
@@ -34,6 +35,14 @@ describe('QuizHistoryList', () => {
     await wrapper.findComponent(QuizHistoryItem).vm.$emit('review')
 
     expect(wrapper.emitted('review')).toEqual([['h1']])
+  })
+
+  it('forwards replay with its questions from the item', async () => {
+    const wrapper = mountList(makeEntries(1))
+
+    await wrapper.findComponent(QuizHistoryItem).vm.$emit('replay', replayQuestions)
+
+    expect(wrapper.emitted('replay')).toEqual([[replayQuestions]])
   })
 
   it('forwards requestDelete from the item', async () => {

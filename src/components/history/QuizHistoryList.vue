@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useUserPreferencesStore } from '../../stores/userPreferences'
 import { texts } from '../../texts/en'
-import type { HistoryPageSize, QuizHistoryEntry } from '../../types'
+import type { HistoryPageSize, Question, QuizHistoryEntry } from '../../types'
 import { pageWindow, paginate } from '../../utils/paginate'
 import SecondaryButton from '../ui/SecondaryButton.vue'
 import QuizHistoryItem from './QuizHistoryItem.vue'
@@ -12,6 +12,7 @@ const [SMALLEST_PAGE_SIZE] = PAGE_SIZES as [number]
 
 const props = defineProps<{
   entries: QuizHistoryEntry[]
+  questions?: Question[]
   selecting?: boolean
   selectedIds?: string[]
 }>()
@@ -19,6 +20,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   requestDelete: [id: string]
   review: [id: string]
+  replay: [questions: Question[]]
   toggleSelect: [id: string]
 }>()
 
@@ -47,9 +49,11 @@ function changePageSize(event: Event) {
           v-for="entry in view.items"
           :key="entry.id"
           :entry="entry"
+          :questions="questions"
           :selecting="selecting"
           :selected="selectedIds?.includes(entry.id)"
           @review="emit('review', entry.id)"
+          @replay="emit('replay', $event)"
           @request-delete="emit('requestDelete', $event)"
           @toggle-select="emit('toggleSelect', entry.id)"
         />

@@ -165,6 +165,11 @@ export interface AuthUser {
   email: string | null
 }
 
+export interface ReplaySets {
+  wrong: Question[]
+  flagged: Question[]
+}
+
 export interface QuizHistoryEntry {
   id: string
   certCode: string
