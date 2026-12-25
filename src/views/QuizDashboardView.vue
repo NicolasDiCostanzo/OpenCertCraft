@@ -49,6 +49,9 @@ const themeGroups = computed(() => Object.keys(cert.value?.themes ?? {}))
 const themeBreakdown = computed(() => breakdownByThemeAllTime(entries.value, themeGroups.value, cert.value?.questions ?? []))
 
 const hasFlaggedQuestions = computed(() => progressStore.hasFlagged(props.certCode))
+const flaggedIds = computed(() =>
+  (cert.value?.questions ?? []).filter((q) => progressStore.isFlagged(props.certCode, q.id)).map((q) => q.id),
+)
 const hasWrongQuestions = computed(() => {
   const questions = cert.value?.questions ?? []
   return questions.some((q) => progressStore.isWrong(props.certCode, q.id))
@@ -287,6 +290,7 @@ function reviewWrong() {
       <QuizHistoryList
         :entries="entries"
         :questions="cert.questions"
+        :flagged-ids="flaggedIds"
         :selecting="selecting"
         :selected-ids="selectedIds"
         @request-delete="requestDelete"

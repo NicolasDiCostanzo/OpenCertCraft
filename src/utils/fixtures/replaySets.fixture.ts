@@ -33,58 +33,73 @@ export function makeReplayEntry(
 
 const malformedAnswer = { selected: [], answeredAt: 1, correct: 'yes' } as unknown as QuestionAnswer
 
-export const replaySetCases: { name: string; entry: QuizHistoryEntry; wrong: string[]; flagged: string[] }[] = [
+export const replaySetCases: {
+  name: string
+  entry: QuizHistoryEntry
+  flaggedIds: string[]
+  wrong: string[]
+  flagged: string[]
+}[] = [
   {
     name: 'a question with no answer is wrong',
     entry: makeReplayEntry(['q1', 'q2'], { q1: answer(true) }),
+    flaggedIds: [],
     wrong: ['q2'],
     flagged: [],
   },
   {
     name: 'an incorrect answer is wrong',
     entry: makeReplayEntry(['q1', 'q2'], { q1: answer(false), q2: answer(true) }),
+    flaggedIds: [],
     wrong: ['q1'],
     flagged: [],
   },
   {
     name: 'a correct answer is not wrong',
     entry: makeReplayEntry(['q1', 'q2'], { q1: answer(true), q2: answer(true) }),
+    flaggedIds: [],
     wrong: [],
     flagged: [],
   },
   {
     name: 'a malformed answer is wrong without throwing',
     entry: makeReplayEntry(['q1'], { q1: malformedAnswer }),
+    flaggedIds: [],
     wrong: ['q1'],
     flagged: [],
   },
   {
-    name: 'a flagged id of the entry is flagged',
-    entry: makeReplayEntry(['q1', 'q2'], { q1: answer(true), q2: answer(true) }, ['q2']),
+    name: 'a live flag on a question of the entry is flagged',
+    entry: makeReplayEntry(['q1', 'q2'], { q1: answer(true), q2: answer(true) }),
+    flaggedIds: ['q2'],
     wrong: [],
     flagged: ['q2'],
   },
   {
-    name: 'a flagged id outside questionIds is ignored',
-    entry: makeReplayEntry(['q1', 'q2'], { q1: answer(true), q2: answer(true) }, ['q3']),
+    name: 'a live flag outside questionIds is ignored',
+    entry: makeReplayEntry(['q1', 'q2'], { q1: answer(true), q2: answer(true) }),
+    flaggedIds: ['q3'],
     wrong: [],
     flagged: [],
   },
   {
     name: 'duplicate ids are counted once',
-    entry: makeReplayEntry(['q1', 'q1', 'q2'], { q1: answer(false), q2: answer(true) }, ['q1', 'q1']),
+    entry: makeReplayEntry(['q1', 'q1', 'q2'], { q1: answer(false), q2: answer(true) }),
+    flaggedIds: ['q1', 'q1'],
     wrong: ['q1'],
     flagged: ['q1'],
   },
   {
     name: 'an id missing from the bundle is dropped',
-    entry: makeReplayEntry(['q1', 'gone'], {}, ['gone']),
+    entry: makeReplayEntry(['q1', 'gone'], {}),
+    flaggedIds: ['gone'],
     wrong: ['q1'],
     flagged: [],
   },
   {
     name: 'an unanswerable question is dropped',
-    entry: makeReplayEntry(['q1', 'qx'], {}, ['qx']),
+    entry: makeReplayEntry(['q1', 'qx'], {}),
+    flaggedIds: ['qx'],
     wrong: ['q1'],
     flagged: [],
   },

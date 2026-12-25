@@ -7,6 +7,7 @@ import {
   disabledToggleCases,
   hiddenControlsCases,
   mixedEntry,
+  mixedFlaggedIds,
   replayQuestions,
   selectionCases,
 } from './fixtures/replayControls.fixture'
@@ -32,30 +33,30 @@ function makeEntry(overrides: Partial<QuizHistoryEntry> = {}): QuizHistoryEntry 
 
 describe('QuizHistoryItem', () => {
   it('shows the completion duration when the timestamps are usable', () => {
-    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry() } })
+    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry(), flaggedIds: [] } })
     expect(wrapper.text()).toContain(texts.completedIn('5 min'))
   })
 
   it.each(shownDurationCases)('shows durationMs instead of the span when $label', ({ entry, expected }) => {
-    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry(entry) } })
+    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry(entry), flaggedIds: [] } })
     expect(wrapper.text()).toContain(texts.completedIn(expected))
   })
 
   it.each(hiddenDurationCases)('hides the completion duration when $label', ({ entry }) => {
-    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry(entry) } })
+    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry(entry), flaggedIds: [] } })
     expect(wrapper.find('.entry-duration').exists()).toBe(false)
   })
 
   it.each([1, 5, 30])('shows the question count from result.totalAnswered: %i', (totalAnswered) => {
     const wrapper = mount(QuizHistoryItem, {
-      props: { entry: makeEntry({ result: { percentCorrect: 0, passed: false, timesCorrect: 0, totalAnswered } }) },
+      props: { entry: makeEntry({ result: { percentCorrect: 0, passed: false, timesCorrect: 0, totalAnswered } }), flaggedIds: [] },
     })
     expect(wrapper.text()).toContain(texts.questionsCount(totalAnswered))
   })
 
   it('hides the completion duration when the timestamps are inconsistent', () => {
     const wrapper = mount(QuizHistoryItem, {
-      props: { entry: makeEntry({ startedAt: 2000, finishedAt: 1000 }) },
+      props: { entry: makeEntry({ startedAt: 2000, finishedAt: 1000 }), flaggedIds: [] },
     })
     expect(wrapper.find('.entry-duration').exists()).toBe(false)
   })
@@ -68,6 +69,7 @@ describe('QuizHistoryItem', () => {
           result: { percentCorrect: 67, passed: false, timesCorrect: 2, totalAnswered: 3 },
         }),
         selecting: true,
+        flaggedIds: [],
       },
     })
 
@@ -79,7 +81,7 @@ describe('QuizHistoryItem', () => {
   })
 
   it('emits requestDelete with the entry id', async () => {
-    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry() } })
+    const wrapper = mount(QuizHistoryItem, { props: { entry: makeEntry(), flaggedIds: [] } })
     await wrapper.find('.btn--danger').trigger('click')
     expect(wrapper.emitted('requestDelete')).toEqual([['DVA-C02-1']])
   })
@@ -87,19 +89,19 @@ describe('QuizHistoryItem', () => {
 
 describe('QuizHistoryItem replay controls', () => {
   it.each(hiddenControlsCases)('renders no replay controls when $name', ({ entry, questions }) => {
-    const wrapper = mount(QuizHistoryItem, { props: { entry, questions } })
+    const wrapper = mount(QuizHistoryItem, { props: { entry, questions, flaggedIds: [] } })
     expect(wrapper.find('.entry-replay').exists()).toBe(false)
   })
 
-  it.each(disabledToggleCases)('disables the toggle with no questions when $name', ({ entry, disabled }) => {
-    const wrapper = mount(QuizHistoryItem, { props: { entry, questions: replayQuestions } })
+  it.each(disabledToggleCases)('disables the toggle with no questions when $name', ({ entry, flaggedIds, disabled }) => {
+    const wrapper = mount(QuizHistoryItem, { props: { entry, questions: replayQuestions, flaggedIds } })
 
     expect(isDisabled(wrapper, '.entry-replay__wrong')).toBe(disabled.wrong)
     expect(isDisabled(wrapper, '.entry-replay__flagged')).toBe(disabled.flagged)
   })
 
   it('keeps Replay disabled until a toggle is ticked', async () => {
-    const wrapper = mount(QuizHistoryItem, { props: { entry: mixedEntry, questions: replayQuestions } })
+    const wrapper = mount(QuizHistoryItem, { props: { entry: mixedEntry, questions: replayQuestions, flaggedIds: mixedFlaggedIds } })
     expect(isDisabled(wrapper, '.entry-replay__start')).toBe(true)
 
     await wrapper.get('.entry-replay__wrong').setValue(true)
@@ -108,7 +110,7 @@ describe('QuizHistoryItem replay controls', () => {
   })
 
   it.each(selectionCases)('emits the deduplicated union of the ticked sets: $ticked', async ({ ticked, expected }) => {
-    const wrapper = mount(QuizHistoryItem, { props: { entry: mixedEntry, questions: replayQuestions } })
+    const wrapper = mount(QuizHistoryItem, { props: { entry: mixedEntry, questions: replayQuestions, flaggedIds: mixedFlaggedIds } })
 
     for (const set of ticked) await wrapper.get(`.entry-replay__${set}`).setValue(true)
     await wrapper.get('.entry-replay__start').trigger('click')

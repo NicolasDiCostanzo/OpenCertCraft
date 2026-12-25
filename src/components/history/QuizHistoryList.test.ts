@@ -16,7 +16,7 @@ function createTestPinia() {
 }
 
 function mountList(entries: QuizHistoryEntry[], pinia = createTestPinia()) {
-  return mount(QuizHistoryList, { props: { entries }, global: { plugins: [pinia] } })
+  return mount(QuizHistoryList, { props: { entries, flaggedIds: [] }, global: { plugins: [pinia] } })
 }
 
 const renderedIds = (wrapper: ReturnType<typeof mountList>) =>

@@ -12,6 +12,7 @@ import SecondaryButton from '../ui/SecondaryButton.vue'
 const props = defineProps<{
   entry: QuizHistoryEntry
   questions?: Question[]
+  flaggedIds: string[]
   selecting?: boolean
   selected?: boolean
 }>()
@@ -29,7 +30,7 @@ const flaggedLabelId = useId()
 const wrongTicked = ref(false)
 const flaggedTicked = ref(false)
 
-const replaySets = computed(() => (props.questions ? buildReplaySets(props.entry, props.questions) : null))
+const replaySets = computed(() => (props.questions ? buildReplaySets(props.entry, props.questions, props.flaggedIds) : null))
 const showReplay = computed(() => !!replaySets.value && (replaySets.value.wrong.length > 0 || replaySets.value.flagged.length > 0))
 
 function replay() {
