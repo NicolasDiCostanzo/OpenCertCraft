@@ -13,6 +13,7 @@ const [SMALLEST_PAGE_SIZE] = PAGE_SIZES as [number]
 const props = defineProps<{
   entries: QuizHistoryEntry[]
   questions?: Question[]
+  flaggedIds: string[]
   selecting?: boolean
   selectedIds?: string[]
 }>()
@@ -50,6 +51,7 @@ function changePageSize(event: Event) {
           :key="entry.id"
           :entry="entry"
           :questions="questions"
+          :flagged-ids="flaggedIds"
           :selecting="selecting"
           :selected="selectedIds?.includes(entry.id)"
           @review="emit('review', entry.id)"
