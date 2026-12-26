@@ -17,10 +17,14 @@ export const otherCert: DefaultsCert = {
   exam: { ...validCertBundle.exam, totalQuestions: 10, timeLimitMinutes: 30 },
 }
 
-export const makeContext = (entries: Record<string, QuestionProgress> = {}): DefaultsContext => ({
+export const makeContext = (
+  entries: Record<string, QuestionProgress> = {},
+  answeredIds: ReadonlySet<string> = new Set(),
+): DefaultsContext => ({
   cert,
   pool,
   progress: entries,
+  answeredIds,
 })
 
 export const groups = (
@@ -50,14 +54,11 @@ export const validForm: QuizFormState = {
 const wrong = (ids: string[]) =>
   progress(Object.fromEntries(ids.map((id) => [id, { attempts: 1, timesWrong: 1 }])))
 
-const allAttempted = progress(
-  Object.fromEntries(['q1', 'q2', 'q3', 'q4', 'q5'].map((id) => [id, { attempts: 1, timesCorrect: 1 }])),
-)
-
 export interface SanitizeCase {
   name: string
   raw: unknown
   progress?: Record<string, QuestionProgress>
+  answeredIds?: string[]
   expected: QuizFormState
 }
 
@@ -157,7 +158,7 @@ export const sanitizeCases: SanitizeCase[] = [
   {
     name: 'falls back to replay all when every question was attempted',
     raw: { ...validForm, replayMode: 'unattempted' },
-    progress: allAttempted,
+    answeredIds: ['q1', 'q2', 'q3', 'q4', 'q5'],
     expected: validForm,
   },
   {

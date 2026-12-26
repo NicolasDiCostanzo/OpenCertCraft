@@ -25,6 +25,9 @@ export const useQuizHistoryStore = defineStore('quizHistory', {
       state.entries
         .filter((e) => e.certCode === certCode)
         .reduce((sum, e) => sum + e.result.totalAnswered, 0),
+
+    answeredIds: (state) => (certCode: string): Set<string> =>
+      new Set(state.entries.filter((e) => e.certCode === certCode).flatMap((e) => Object.keys(e.answers))),
   },
 
   actions: {

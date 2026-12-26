@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 import { useQuizSessionStore } from '../stores/quizSession'
 import { useUserQuizDefaultsStore } from '../stores/userQuizDefaults'
 import { useUserProgressStore } from '../stores/userProgress'
+import { useQuizHistoryStore } from '../stores/quizHistory'
 import type {
   CertBundle,
   Question,
@@ -37,6 +38,8 @@ export function useQuizConfiguration(
 ) {
   const router = useRouter()
   const progressStore = useUserProgressStore()
+  const historyStore = useQuizHistoryStore()
+  const answeredIds = computed(() => historyStore.answeredIds(certCode.value))
   const quizSessionStore = useQuizSessionStore()
   const defaultsStore = useUserQuizDefaultsStore()
 
@@ -57,7 +60,12 @@ export function useQuizConfiguration(
   function currentContext(): DefaultsContext | undefined {
     const bundle = cert.value
     if (!bundle) return undefined
-    return { cert: bundle, pool: pool.value, progress: progressStore.byExamCode[certCode.value] ?? {} }
+    return {
+      cert: bundle,
+      pool: pool.value,
+      progress: progressStore.byExamCode[certCode.value] ?? {},
+      answeredIds: answeredIds.value,
+    }
   }
 
   function currentForm(): QuizFormState {
@@ -137,6 +145,7 @@ export function useQuizConfiguration(
       ),
       replayMode.value,
       progressStore.byExamCode[certCode.value] ?? {},
+      answeredIds.value,
     ),
   )
 
@@ -149,7 +158,7 @@ export function useQuizConfiguration(
   const replayModes: ReplayMode[] = ['all', 'wrong', 'flagged', 'unattempted']
 
   function replayPool(replay: ReplayMode): Question[] {
-    return filterByReplay(pool.value, replay, progressStore.byExamCode[certCode.value] ?? {})
+    return filterByReplay(pool.value, replay, progressStore.byExamCode[certCode.value] ?? {}, answeredIds.value)
   }
 
   const examReplayCounts = computed(
@@ -174,6 +183,7 @@ export function useQuizConfiguration(
       ),
       replayMode.value,
       progressStore.byExamCode[certCode.value] ?? {},
+      answeredIds.value,
     )
 
   const poolFor = (include: Record<string, ThemeGroupFilter>): Question[] =>
@@ -280,7 +290,7 @@ export function useQuizConfiguration(
     const progress = progressStore.byExamCode[certCode.value] ?? {}
     for (const replay of replayModes) {
       if (replay === replayMode.value) continue
-      result[replay] = filterByReplay(base, replay, progress).length === 0
+      result[replay] = filterByReplay(base, replay, progress, answeredIds.value).length === 0
     }
     return result
   })
@@ -297,6 +307,7 @@ export function useQuizConfiguration(
         filterByTopics(themeFilteredPool.value, [topic]),
         replayMode.value,
         progress,
+        answeredIds.value,
       ).length
       if (count === 0) result.push(topic)
     }

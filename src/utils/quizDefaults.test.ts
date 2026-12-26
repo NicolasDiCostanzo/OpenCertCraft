@@ -37,8 +37,8 @@ describe('buildDefaults', () => {
 })
 
 describe('sanitizeSnapshot', () => {
-  it.each(sanitizeCases)('$name', ({ raw, progress, expected }) => {
-    expect(sanitizeSnapshot(raw, makeContext(progress))).toEqual(expected)
+  it.each(sanitizeCases)('$name', ({ raw, progress, answeredIds, expected }) => {
+    expect(sanitizeSnapshot(raw, makeContext(progress, new Set(answeredIds)))).toEqual(expected)
   })
 
   it('does not mutate the stored snapshot it reads', () => {
@@ -67,8 +67,8 @@ describe('normalizeForm', () => {
     expect(isDeepStrictEqual(normalizeForm(a, context), normalizeForm(b, context))).toBe(equal)
   })
 
-  it.each(sanitizeCases)('is stable on a sanitized snapshot: $name', ({ raw, progress }) => {
-    const context = makeContext(progress)
+  it.each(sanitizeCases)('is stable on a sanitized snapshot: $name', ({ raw, progress, answeredIds }) => {
+    const context = makeContext(progress, new Set(answeredIds))
     const sanitized = sanitizeSnapshot(raw, context)
     const normalized = normalizeForm(sanitized, context)
 

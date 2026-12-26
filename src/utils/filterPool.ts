@@ -8,6 +8,7 @@ import type {
 } from '../types'
 
 const noProgress: Record<string, QuestionProgress> = {}
+const noAnswers: ReadonlySet<string> = new Set()
 
 function hasRequiredTags(question: Question, group: string, filter: ThemeGroupFilter): boolean {
   const tags: string[] | undefined = question.themes?.[group]
@@ -71,13 +72,14 @@ export function filterByReplay(
   questions: readonly Question[],
   replayMode: ReplayMode,
   progress: Record<string, QuestionProgress> = noProgress,
+  answeredIds: ReadonlySet<string> = noAnswers,
 ): Question[] {
   if (replayMode === 'all') return [...questions]
   return questions.filter((question) => {
     const entry = progress[question.id]
     switch (replayMode) {
       case 'unattempted':
-        return entry === undefined || entry.attempts === 0
+        return !answeredIds.has(question.id)
       case 'wrong':
         return entry !== undefined && entry.timesWrong > entry.timesCorrect
       case 'flagged':
@@ -95,6 +97,7 @@ export interface BuildPoolOptions {
   topics?: string[]
   replayMode?: ReplayMode
   progress?: Record<string, QuestionProgress>
+  answeredIds?: ReadonlySet<string>
 }
 
 export function buildQuestionPool(
@@ -108,6 +111,7 @@ export function buildQuestionPool(
     topics,
     replayMode = 'all',
     progress = noProgress,
+    answeredIds = noAnswers,
   } = options
 
   return filterByReplay(
@@ -117,5 +121,6 @@ export function buildQuestionPool(
     ),
     replayMode,
     progress,
+    answeredIds,
   )
 }

@@ -6,7 +6,9 @@ import { useQuizSessionStore } from '../stores/quizSession'
 import { useUserAccountStore } from '../stores/userAccount'
 import { useUserQuizDefaultsStore } from '../stores/userQuizDefaults'
 import { useUserProgressStore } from '../stores/userProgress'
+import { useQuizHistoryStore } from '../stores/quizHistory'
 import { texts } from '../texts/en'
+import { makeMergeEntry } from '../utils/fixtures/historyEntries.fixture'
 
 vi.mock('../composables/useQuizLoader', async () => {
   const { validCertBundle, secondCertBundle } = await import('../utils/fixtures/certBundle.fixture')
@@ -162,6 +164,7 @@ describe('QuizConfigureView', () => {
     { mode: 'flagged', expected: '1 question match' },
     { mode: 'unattempted', expected: '1 question match' },
   ] as { mode: string; expected: string }[])('replay mode $mode previews $expected', async ({ mode, expected }) => {
+    useQuizHistoryStore().record({ ...makeMergeEntry('h1', 0, 1000, { q1: [false, 500] }), certCode: 'FIX-001' })
     const progressStore = useUserProgressStore()
     progressStore.recordAnswer('FIX-001', 'q1', false)
     progressStore.toggleFlag('FIX-001', 'q2')
@@ -175,6 +178,7 @@ describe('QuizConfigureView', () => {
   })
 
   it('applies stored progress to the replay preview', async () => {
+    useQuizHistoryStore().record({ ...makeMergeEntry('h1', 0, 1000, { q1: [false, 500] }), certCode: 'FIX-001' })
     const progressStore = useUserProgressStore()
     progressStore.recordAnswer('FIX-001', 'q1', false)
     progressStore.toggleFlag('FIX-001', 'q2')
