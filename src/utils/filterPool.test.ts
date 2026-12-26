@@ -77,7 +77,6 @@ describe('filterByTopics', () => {
 describe('filterByReplay', () => {
   it.each([
     { mode: 'all' as const, progress: {}, expected: ['q1', 'q2', 'q3', 'q4', 'q5'] },
-    { mode: 'unattempted' as const, progress: progress({ q1: { attempts: 1 } }), expected: ['q2', 'q3', 'q4', 'q5'] },
     { mode: 'unattempted' as const, progress: progress({ q1: { attempts: 0 } }), expected: ['q1', 'q2', 'q3', 'q4', 'q5'] },
     {
       mode: 'wrong' as const,
@@ -96,6 +95,11 @@ describe('filterByReplay', () => {
   ])('mode=$mode -> $expected', ({ mode, progress: entries, expected }) => {
     expect(idsOf(filterByReplay(pool, mode, entries))).toEqual(expected)
   })
+
+  it('derives unattempted from history, not progress', () => {
+    const result = filterByReplay(pool, 'unattempted', progress({ q1: { attempts: 1 } }), new Set(['q2']))
+    expect(idsOf(result)).toEqual(['q1', 'q3', 'q4', 'q5'])
+  })
 })
 
 describe('buildQuestionPool', () => {
@@ -110,7 +114,7 @@ describe('buildQuestionPool', () => {
       includeMatchMode: 'or',
       topics: ['Security'],
       replayMode: 'unattempted',
-      progress: progress({ q1: { attempts: 1 } }),
+      answeredIds: new Set(['q1']),
     })
 
     expect(idsOf(result)).toEqual(['q2'])

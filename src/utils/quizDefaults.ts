@@ -16,6 +16,7 @@ export interface DefaultsContext {
   cert: DefaultsCert
   pool: readonly Question[]
   progress: Record<string, QuestionProgress>
+  answeredIds: ReadonlySet<string>
 }
 
 const MIN_TIMER_MINUTES = 1
@@ -64,6 +65,7 @@ function filteredCount(form: QuizFormState, context: DefaultsContext): number {
     ),
     form.replayMode,
     context.progress,
+    context.answeredIds,
   ).length
 }
 
@@ -71,7 +73,7 @@ function resolveReplayMode(form: QuizFormState, context: DefaultsContext): Repla
   if (form.replayMode === 'all') return 'all'
   const available =
     form.mode === 'exam'
-      ? filterByReplay(context.pool, form.replayMode, context.progress).length >=
+      ? filterByReplay(context.pool, form.replayMode, context.progress, context.answeredIds).length >=
         context.cert.exam.totalQuestions
       : filteredCount(form, context) > 0
   return available ? form.replayMode : 'all'
