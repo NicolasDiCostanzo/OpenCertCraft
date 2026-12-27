@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { texts } from '../../texts/en';
 import type { Question, QuestionAnswer } from '../../types';
 import IconFlag from '../icons/IconFlag.vue';
@@ -9,7 +10,7 @@ import ExplainWithAiLink from '../ui/ExplainWithAiLink.vue';
 import RichText from '../ui/RichText.vue';
 import SecondaryButton from '../ui/SecondaryButton.vue';
 
-defineProps<{
+const props = defineProps<{
   question: Question | null
   answer: QuestionAnswer | null
   themeGroups: string[]
@@ -20,6 +21,8 @@ defineProps<{
 const emit = defineEmits<{
   'toggle-flag': [questionId: string]
 }>()
+
+const given = computed(() => props.answer?.selected.length ? props.answer : null)
 </script>
 
 <template>
@@ -50,9 +53,9 @@ const emit = defineEmits<{
         >
           {{ answer?.correct ? texts.correct : texts.incorrect }}
         </Badge>
-        <p v-if="answer">{{ texts.yourAnswer }}: {{ answer.selected.join(', ') }}</p>
+        <p v-if="given">{{ texts.yourAnswer }}: {{ given.selected.join(', ') }}</p>
         <p v-else>{{ texts.noAnswer }}</p>
-        <p v-if="answer && !answer.correct">
+        <p v-if="given && !given.correct">
           {{ texts.correctAnswer }}: {{ Array.isArray(question.answers) ? question.answers.join(', ') : question.answers }}
         </p>
       </div>

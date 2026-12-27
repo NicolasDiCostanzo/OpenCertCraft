@@ -8,12 +8,13 @@ export function buildExplainUrl(
   answer: QuestionAnswer | null,
   certName: string | undefined,
 ): string {
+  const given = answer?.selected.length ? answer : null
   const prompt = texts.explanationPrompt({
     question: question.question,
     options: question.options.map((option, i) => `${String.fromCharCode(65 + i)}. ${option}`).join('\n'),
     correctAnswer: [question.answers].flat().join(', '),
-    pickedAnswer: answer?.selected.join(', ') ?? '',
-    explainMistake: answer !== null && !answer.correct,
+    pickedAnswer: given?.selected.join(', ') ?? '',
+    explainMistake: given !== null && !given.correct,
     certName,
   })
   return CHATGPT_URL + encodeURIComponent(prompt)

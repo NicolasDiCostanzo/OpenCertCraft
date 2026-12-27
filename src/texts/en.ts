@@ -215,7 +215,7 @@ The objective is to understand the mistake, grasp the key concept, and remember 
   mergeQuizzesMessage: (count: number, overlap: number) =>
     `Merge these ${count} quizzes into one? The originals will be replaced by a single entry.` +
     (overlap > 0
-      ? ` ${overlap} question${overlap === 1 ? ' appears' : 's appear'} in more than one of them: each is counted once, using the most recent answer you gave to it, so your all-time totals may decrease.`
+      ? ` ${overlap} question${overlap === 1 ? ' appears' : 's appear'} in more than one of them: each is counted once, using your most recent attempt, so your all-time totals may decrease.`
       : ''),
   mergeInvalidDates: 'These quizzes cannot be merged: at least two of them need valid start and finish dates, and their durations must add up to a valid total. Nothing was changed.',
   resetAllTitle: 'Reset all progress',

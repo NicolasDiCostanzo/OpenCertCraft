@@ -233,7 +233,7 @@ The predicates used by the quiz launcher and the review pages:
 
 | Mode | Predicate |
 |---|---|
-| Only wrong | the latest outcome in quiz history (by `answeredAt`) is incorrect. A question asked but left unanswered is incorrect, dated by its quiz's `finishedAt` if it was never touched. Progress counters are not used |
+| Only wrong | the latest outcome in quiz history (by `answeredAt`) is incorrect. A question asked but left unanswered is incorrect, dated by its quiz's `finishedAt` if it was never touched. Progress counters are not used. Known limit: quizzes merged before unanswered questions were stored have no record of when those were missed, so the miss is dated by the earliest merged quiz, or dropped if another merged quiz answered the question |
 | Only flagged | `flagged === true` |
 | Wrong or flagged | either of the two predicates above |
 | Only unattempted | the question id is in no quiz of the history (`questionIds`); progress counters are not used |
