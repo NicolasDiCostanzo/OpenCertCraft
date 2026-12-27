@@ -170,7 +170,7 @@ describe('QuizConfigureView', () => {
     progressStore.toggleFlag('FIX-001', 'q2')
     await wrapper.vm.$nextTick()
     const radios = wrapper.findAll('input[name="replay-mode"]')
-    const index = ['all', 'wrong', 'flagged', 'unattempted'].indexOf(mode)
+    const index = ['all', 'wrong', 'flagged', 'wrongOrFlagged', 'unattempted'].indexOf(mode)
 
     await radios[index].setValue(true)
 
@@ -191,7 +191,7 @@ describe('QuizConfigureView', () => {
     await radios[2].setValue(true)
     expect(wrapper.find('.match-preview').text()).toContain('1 question match')
 
-    await radios[3].setValue(true)
+    await radios[4].setValue(true)
     expect(wrapper.find('.match-preview').text()).toContain('1 question match')
   })
 
@@ -259,11 +259,12 @@ describe('QuizConfigureView', () => {
 
   it('disables replay modes that would leave zero matches', () => {
     const radios = wrapper.findAll('input[name="replay-mode"]')
-    // order: all, wrong, flagged, unattempted
+    // order: all, wrong, flagged, wrong or flagged, unattempted
     expect(radios[0].attributes('disabled')).toBeUndefined() // all (selected, has matches)
     expect(radios[1].attributes('disabled')).toBeDefined() // wrong → 0 matches
     expect(radios[2].attributes('disabled')).toBeDefined() // flagged → 0 matches
-    expect(radios[3].attributes('disabled')).toBeUndefined() // unattempted → 2 matches
+    expect(radios[3].attributes('disabled')).toBeDefined() // wrong or flagged → 0 matches
+    expect(radios[4].attributes('disabled')).toBeUndefined() // unattempted → 2 matches
   })
 
   it('offers only the replay modes that can fill the exam when Exam is selected', async () => {
@@ -272,7 +273,7 @@ describe('QuizConfigureView', () => {
     const enabled = wrapper
       .findAll('input[name="replay-mode"]')
       .map((radio) => radio.attributes('disabled') === undefined)
-    expect(enabled).toEqual([true, false, false, true])
+    expect(enabled).toEqual([true, false, false, false, true])
   })
 
   it('starts the exam with the real time limit', async () => {

@@ -65,10 +65,11 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
     return matchingCount.value === 0 ? texts.noMatchWarning : texts.matchingCountValue(matchingCount.value)
   })
 
-  const replayChoices: { value: ReplayMode; label: string }[] = [
+  const replayChoices: { value: ReplayMode; label: string; description?: string }[] = [
     { value: 'all', label: texts.replayAll },
     { value: 'wrong', label: texts.replayWrong },
     { value: 'flagged', label: texts.replayFlagged },
+    { value: 'wrongOrFlagged', label: texts.replayWrongOrFlagged, description: texts.replayWrongOrFlaggedDescription },
     { value: 'unattempted', label: texts.replayUnattempted },
   ]
 

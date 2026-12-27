@@ -164,6 +164,18 @@ export const sanitizeCases: SanitizeCase[] = [
     expected: { ...validForm, replayMode: 'flagged', count: 1 },
   },
   {
+    name: 'keeps replay wrong or flagged when it matches questions',
+    raw: { ...validForm, replayMode: 'wrongOrFlagged' },
+    wrongIds: ['q1'],
+    progress: progress({ q3: { flagged: true } }),
+    expected: { ...validForm, replayMode: 'wrongOrFlagged' },
+  },
+  {
+    name: 'falls back to replay all when no question is wrong or flagged',
+    raw: { ...validForm, replayMode: 'wrongOrFlagged' },
+    expected: validForm,
+  },
+  {
     name: 'falls back to replay all when every question was attempted',
     raw: { ...validForm, replayMode: 'unattempted' },
     answeredIds: ['q1', 'q2', 'q3', 'q4', 'q5'],

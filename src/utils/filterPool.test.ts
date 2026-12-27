@@ -89,6 +89,12 @@ describe('filterByReplay', () => {
       progress: progress({ q1: { flagged: true }, q2: {} }),
       expected: ['q1'],
     },
+    {
+      mode: 'wrongOrFlagged' as const,
+      progress: progress({ q1: { flagged: true }, q3: { flagged: true } }),
+      wrongIds: ['q1', 'q2'],
+      expected: ['q1', 'q2', 'q3'],
+    },
   ])('mode=$mode -> $expected', ({ mode, progress: entries, wrongIds, expected }) => {
     expect(idsOf(filterByReplay(pool, mode, entries, new Set(), new Set(wrongIds)))).toEqual(expected)
   })

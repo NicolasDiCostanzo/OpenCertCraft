@@ -85,6 +85,8 @@ export function filterByReplay(
         return wrongIds.has(question.id)
       case 'flagged':
         return entry !== undefined && entry.flagged === true
+      case 'wrongOrFlagged':
+        return wrongIds.has(question.id) || entry?.flagged === true
       default:
         return true
     }

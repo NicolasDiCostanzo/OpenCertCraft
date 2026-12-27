@@ -235,6 +235,7 @@ The predicates used by the quiz launcher and the review pages:
 |---|---|
 | Only wrong | the latest non-empty answer in quiz history (by `answeredAt`) is incorrect; progress counters are not used |
 | Only flagged | `flagged === true` |
+| Wrong or flagged | either of the two predicates above |
 | Only unattempted | no entry for that question id, or `attempts === 0` |
 | All / custom | no predicate (combined with theme filters) |
 
