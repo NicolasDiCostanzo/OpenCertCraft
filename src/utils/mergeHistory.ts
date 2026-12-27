@@ -1,4 +1,5 @@
-import type { ExamInfo, Question, QuestionAnswer, QuizHistoryEntry } from '../types'
+import type { ExamInfo, Question, QuizHistoryEntry } from '../types'
+import { latestAnswers } from './historyAnswers'
 import { computeScore } from './scoring'
 
 export class InvalidMergeSourcesError extends Error {
@@ -44,13 +45,7 @@ export function mergeHistoryEntries(
   const chronological = [...entries].sort((a, b) => Number(finishKey(a) > finishKey(b)) - Number(finishKey(a) < finishKey(b)))
   const latest = chronological[chronological.length - 1]
 
-  const answers: Record<string, QuestionAnswer> = {}
-  for (const entry of chronological) {
-    for (const [questionId, answer] of Object.entries(entry.answers)) {
-      const current = answers[questionId]
-      if (!current || answer.answeredAt >= current.answeredAt) answers[questionId] = answer
-    }
-  }
+  const answers = latestAnswers(chronological)
 
   const questionIds = [...new Set(chronological.flatMap((entry) => entry.questionIds))]
   const merged = new Set(questionIds)

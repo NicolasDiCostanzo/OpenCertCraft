@@ -87,6 +87,17 @@ describe('validateHistoryExportFile', () => {
   })
 
   it.each([
+    ['null', null],
+    ['missing selected', { correct: false, answeredAt: 1 }],
+    ['selecting a non-string', { selected: [1], correct: false, answeredAt: 1 }],
+    ['missing correct', { selected: ['A'], answeredAt: 1 }],
+    ['missing answeredAt', { selected: ['A'], correct: false }],
+  ])('rejects an entry holding an answer %s', (_label, answer) => {
+    const history = { ...validHistory, entries: [{ ...validHistoryEntry, answers: { q1: answer } }] }
+    expect(validateHistoryExportFile(history)).toEqual(['invalid history.entries[0]'])
+  })
+
+  it.each([
     ['the value is not an object', 'nope', ['invalid history document']],
     ['the value is an array', [], ['invalid history document']],
     ['format is wrong', { ...validHistory, format: 'other' }, ['invalid history.format']],

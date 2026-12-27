@@ -208,7 +208,7 @@ The objective is to understand the mistake, grasp the key concept, and remember 
   reviewWrong: 'Review wrong questions only',
   delete: 'Delete',
   deleteQuizTitle: 'Delete quiz',
-  deleteQuizMessage: 'Are you sure you want to delete this quiz from your history?',
+  deleteQuizMessage: 'Are you sure you want to delete this quiz from your history? This can change which questions count as wrong or unattempted.',
   mergeQuizzes: 'Merge',
   mergeSelected: (count: number) => `Merge selected (${count})`,
   mergeQuizzesTitle: 'Merge quizzes',

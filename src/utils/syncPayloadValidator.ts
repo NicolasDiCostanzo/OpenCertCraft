@@ -18,6 +18,16 @@ function isValidQuestionProgress(value: unknown): boolean {
   )
 }
 
+function isValidAnswer(value: unknown): boolean {
+  if (!isPlainObject(value)) return false
+  return (
+    Array.isArray(value.selected) &&
+    value.selected.every((letter) => typeof letter === 'string') &&
+    typeof value.correct === 'boolean' &&
+    Number.isSafeInteger(value.answeredAt)
+  )
+}
+
 function isValidHistoryEntry(value: unknown): boolean {
   if (!isPlainObject(value)) return false
   if (
@@ -38,6 +48,7 @@ function isValidHistoryEntry(value: unknown): boolean {
   }
   if (!value.questionIds.every((id) => typeof id === 'string')) return false
   if (!value.flags.every((flag) => typeof flag === 'string')) return false
+  if (!Object.values(value.answers).every(isValidAnswer)) return false
   return (
     typeof value.result.percentCorrect === 'number' &&
     typeof value.result.passed === 'boolean' &&

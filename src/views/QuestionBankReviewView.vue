@@ -55,18 +55,11 @@ const questions = computed((): Question[] => {
   return result
 })
 
-const answers = computed((): Record<string, QuestionAnswer> => {
-  const result: Record<string, QuestionAnswer> = {}
-  for (const entry of entries.value) {
-    for (const [questionId, answer] of Object.entries(entry.answers)) {
-      const current = result[questionId]
-      if (questions.value.some((q) => q.id === questionId) && (!current || answer.answeredAt > current.answeredAt)) {
-        result[questionId] = answer
-      }
-    }
-  }
-  return result
-})
+const answers = computed((): Record<string, QuestionAnswer> =>
+  Object.fromEntries(
+    Object.entries(historyStore.latestAnswers(props.certCode)).filter(([, answer]) => answer.selected.length > 0),
+  ),
+)
 
 const title = computed(() =>
   isFlaggedReview.value

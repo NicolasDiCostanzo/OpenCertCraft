@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import 'pinia-plugin-persistedstate'
 import type { HistoryExportFile, QuestionAnswer, QuizHistoryEntry } from '../types'
+import { latestAnswers } from '../utils/historyAnswers'
 
 const EXPORT_FORMAT = 'quiz-history'
 const EXPORT_VERSION = 1
@@ -27,18 +28,18 @@ export const useQuizHistoryStore = defineStore('quizHistory', {
         .reduce((sum, e) => sum + e.result.totalAnswered, 0),
 
     answeredIds: (state) => (certCode: string): Set<string> =>
-      new Set(state.entries.filter((e) => e.certCode === certCode).flatMap((e) => Object.keys(e.answers))),
+      new Set(state.entries.filter((e) => e.certCode === certCode).flatMap((e) => e.questionIds)),
 
-    wrongIds: (state) => (certCode: string): Set<string> => {
-      const latest = new Map<string, QuestionAnswer>()
-      for (const entry of state.entries.filter((e) => e.certCode === certCode)) {
-        for (const [questionId, answer] of Object.entries(entry.answers)) {
-          if (answer.selected.length === 0) continue
-          const current = latest.get(questionId)
-          if (!current || answer.answeredAt >= current.answeredAt) latest.set(questionId, answer)
-        }
-      }
-      return new Set([...latest].filter(([, answer]) => !answer.correct).map(([questionId]) => questionId))
+    latestAnswers: (state) => (certCode: string): Record<string, QuestionAnswer> =>
+      latestAnswers(state.entries.filter((e) => e.certCode === certCode)),
+
+    wrongIds(): (certCode: string) => Set<string> {
+      return (certCode) =>
+        new Set(
+          Object.entries(this.latestAnswers(certCode))
+            .filter(([, answer]) => !answer.correct)
+            .map(([questionId]) => questionId),
+        )
     },
   },
 

@@ -33,12 +33,12 @@ describe('quizHistory store', () => {
     expect(store.byCertCode('DVA-C02').map((e) => e.id)).toEqual(['e2', 'e1'])
   })
 
-  it('answeredIds keeps only questions with a recorded answer, per cert code', () => {
+  it('answeredIds holds every question asked, answered or not, per cert code', () => {
     const store = useQuizHistoryStore()
     store.record(makeEntry({ id: 'e1', questionIds: ['q1', 'q2'], answers: { q1: { selected: ['A'], correct: true, answeredAt: 1000 } } }))
     store.record(makeEntry({ id: 'e2', certCode: 'SAA-C03', questionIds: ['q9'], answers: { q9: { selected: ['A'], correct: true, answeredAt: 1000 } } }))
 
-    expect([...store.answeredIds('DVA-C02')]).toEqual(['q1'])
+    expect([...store.answeredIds('DVA-C02')]).toEqual(['q1', 'q2'])
   })
 
   it.each(wrongIdsCases)('wrongIds $name', ({ entries, expected }) => {

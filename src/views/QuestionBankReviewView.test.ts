@@ -7,6 +7,7 @@ import { useUserProgressStore } from '../stores/userProgress'
 import type { QuizHistoryEntry } from '../types'
 import {
   entryFinishedLater,
+  entryLeftUnanswered,
   mergedEntryFinishedEarlier,
   newerAnswer,
 } from './fixtures/questionBankAnswers.fixture'
@@ -94,6 +95,15 @@ describe('QuestionBankReviewView', () => {
 
     expect(wrapper.findAll('.summary-card')).toHaveLength(1)
     expect(wrapper.find('.detail-panel__question').text()).toContain('Q2?')
+  })
+
+  it('shows no answer for a question left unanswered in the latest quiz', async () => {
+    useQuizHistoryStore().entries = [mergedEntryFinishedEarlier, entryLeftUnanswered]
+
+    await router.push('/certs/TEST/topic/Security')
+    const wrapper = mount({ template: '<router-view />' }, { global: { plugins: [pinia, router] } })
+
+    expect(wrapper.findComponent({ name: 'QuestionReviewView' }).props('answers')).toEqual({})
   })
 
   it('topic review handles encoded topic params containing a literal percent', async () => {

@@ -28,11 +28,19 @@ export const wrongIdsCases: { name: string; entries: QuizHistoryEntry[]; expecte
     expected: [],
   },
   {
-    name: 'ignores an empty latest answer and keeps the previous one',
+    name: 'holds a question whose latest answer was emptied, even if answered correctly before',
     entries: [
       makeMergeEntry('old', 0, 1000, { q1: [true, 500], q2: [false, 500] }),
       withEmptyAnswers(makeMergeEntry('new', 2000, 3000, { q1: [false, 2500], q2: [false, 2500] })),
     ],
-    expected: ['q2'],
+    expected: ['q1', 'q2'],
+  },
+  {
+    name: 'holds a question asked in the latest quiz and never answered',
+    entries: [
+      makeMergeEntry('old', 0, 1000, { q1: [true, 500] }),
+      { ...makeMergeEntry('new', 2000, 3000, {}), questionIds: ['q1', 'q2'] },
+    ],
+    expected: ['q1', 'q2'],
   },
 ]
