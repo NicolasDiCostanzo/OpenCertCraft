@@ -15,10 +15,6 @@ export const useUserProgressStore = defineStore('userProgress', {
   }),
 
   getters: {
-    isWrong: (state) => (examCode: string, questionId: string): boolean => {
-      const entry = state.byExamCode[examCode]?.[questionId]
-      return entry !== undefined && entry.timesWrong > entry.timesCorrect
-    },
     isFlagged: (state) => (examCode: string, questionId: string): boolean =>
       state.byExamCode[examCode]?.[questionId]?.flagged ?? false,
     isUnattempted: (state) => (examCode: string, questionId: string): boolean =>
@@ -27,11 +23,6 @@ export const useUserProgressStore = defineStore('userProgress', {
       const examProgress = state.byExamCode[examCode]
       if (!examProgress) return false
       return Object.values(examProgress).some(entry => entry.flagged)
-    },
-    hasWrong: (state) => (examCode: string): boolean => {
-      const examProgress = state.byExamCode[examCode]
-      if (!examProgress) return false
-      return Object.values(examProgress).some(entry => entry.timesWrong > entry.timesCorrect)
     },
   },
 

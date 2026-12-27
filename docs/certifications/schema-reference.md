@@ -229,11 +229,11 @@ interface UserProgress {
 
 ### Replay-mode queries
 
-The store exposes helpers used by the quiz launcher:
+The predicates used by the quiz launcher and the review pages:
 
 | Mode | Predicate |
 |---|---|
-| Only wrong | `timesWrong > timesCorrect` |
+| Only wrong | the latest non-empty answer in quiz history (by `answeredAt`) is incorrect; progress counters are not used |
 | Only flagged | `flagged === true` |
 | Only unattempted | no entry for that question id, or `attempts === 0` |
 | All / custom | no predicate (combined with theme filters) |

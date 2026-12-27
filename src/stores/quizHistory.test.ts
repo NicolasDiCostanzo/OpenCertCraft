@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { HistoryExportFile, QuizHistoryEntry } from '../types'
+import { wrongIdsCases } from './fixtures/quizHistory.fixture'
 import { useQuizHistoryStore } from './quizHistory'
 
 function makeEntry(overrides: Partial<QuizHistoryEntry> = {}): QuizHistoryEntry {
@@ -38,6 +39,13 @@ describe('quizHistory store', () => {
     store.record(makeEntry({ id: 'e2', certCode: 'SAA-C03', questionIds: ['q9'], answers: { q9: { selected: ['A'], correct: true, answeredAt: 1000 } } }))
 
     expect([...store.answeredIds('DVA-C02')]).toEqual(['q1'])
+  })
+
+  it.each(wrongIdsCases)('wrongIds $name', ({ entries, expected }) => {
+    const store = useQuizHistoryStore()
+    entries.forEach((entry) => store.record(entry))
+
+    expect([...store.wrongIds('DVA-C02')]).toEqual(expected)
   })
 
   it('computes all-time correct and attempted counts per cert code', () => {

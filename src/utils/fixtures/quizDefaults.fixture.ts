@@ -20,11 +20,13 @@ export const otherCert: DefaultsCert = {
 export const makeContext = (
   entries: Record<string, QuestionProgress> = {},
   answeredIds: ReadonlySet<string> = new Set(),
+  wrongIds: ReadonlySet<string> = new Set(),
 ): DefaultsContext => ({
   cert,
   pool,
   progress: entries,
   answeredIds,
+  wrongIds,
 })
 
 export const groups = (
@@ -51,7 +53,7 @@ export const validForm: QuizFormState = {
   selectedTopics: [],
 }
 
-const wrong = (ids: string[]) =>
+const countedWrong = (ids: string[]) =>
   progress(Object.fromEntries(ids.map((id) => [id, { attempts: 1, timesWrong: 1 }])))
 
 export interface SanitizeCase {
@@ -59,6 +61,7 @@ export interface SanitizeCase {
   raw: unknown
   progress?: Record<string, QuestionProgress>
   answeredIds?: string[]
+  wrongIds?: string[]
   expected: QuizFormState
 }
 
@@ -142,11 +145,16 @@ export const sanitizeCases: SanitizeCase[] = [
     expected: { ...validForm, includeGroups: groups({ services: ['lambda'] }), excludeGroups: groups(), selectedTopics: ['Deployment'], count: 'all' },
   },
 
-  { name: 'falls back to replay all when no question was answered wrong', raw: { ...validForm, replayMode: 'wrong' }, expected: validForm },
+  {
+    name: 'falls back to replay all when history holds no wrong answer, whatever progress counted',
+    raw: { ...validForm, replayMode: 'wrong' },
+    progress: countedWrong(['q1']),
+    expected: validForm,
+  },
   {
     name: 'keeps replay wrong and clamps the count to its matches',
     raw: { ...validForm, replayMode: 'wrong' },
-    progress: wrong(['q1']),
+    wrongIds: ['q1'],
     expected: { ...validForm, replayMode: 'wrong', count: 1 },
   },
   {
@@ -164,26 +172,26 @@ export const sanitizeCases: SanitizeCase[] = [
   {
     name: 'falls back to replay all when the filters leave no wrong question',
     raw: { ...validForm, replayMode: 'wrong' },
-    progress: wrong(['q2']),
+    wrongIds: ['q2'],
     expected: validForm,
   },
 
   {
     name: 'exam: falls back to replay all when fewer questions than the exam total match',
     raw: { ...validForm, mode: 'exam', replayMode: 'wrong' },
-    progress: wrong(['q1']),
+    wrongIds: ['q1'],
     expected: { ...validForm, mode: 'exam' },
   },
   {
     name: 'exam: keeps the replay mode when the exam total is reached',
     raw: { ...validForm, mode: 'exam', replayMode: 'wrong' },
-    progress: wrong(['q1', 'q2', 'q3']),
+    wrongIds: ['q1', 'q2', 'q3'],
     expected: { ...validForm, mode: 'exam', replayMode: 'wrong' },
   },
   {
     name: 'exam: keeps the replay mode even when the hidden filters match nothing',
     raw: { ...validForm, mode: 'exam', replayMode: 'wrong' },
-    progress: wrong(['q2', 'q4', 'q5']),
+    wrongIds: ['q2', 'q4', 'q5'],
     expected: { ...validForm, mode: 'exam', replayMode: 'wrong', count: 'all' },
   },
 ]

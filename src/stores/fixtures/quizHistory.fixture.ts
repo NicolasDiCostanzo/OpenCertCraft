@@ -1,0 +1,38 @@
+import type { QuizHistoryEntry } from '../../types'
+import { makeMergeEntry } from '../../utils/fixtures/historyEntries.fixture'
+
+const withEmptyAnswers = (entry: QuizHistoryEntry): QuizHistoryEntry => ({
+  ...entry,
+  answers: Object.fromEntries(
+    Object.entries(entry.answers).map(([id, answer]) => [id, { ...answer, selected: [], correct: false }]),
+  ),
+})
+
+export const wrongIdsCases: { name: string; entries: QuizHistoryEntry[]; expected: string[] }[] = [
+  {
+    name: 'holds a question whose latest answer across the certification quizzes is incorrect',
+    entries: [
+      makeMergeEntry('new', 2000, 3000, { q1: [false, 2500] }),
+      makeMergeEntry('old', 0, 1000, { q1: [true, 500] }),
+      { ...makeMergeEntry('other', 4000, 5000, { q9: [false, 4500] }), certCode: 'SAA-C03' },
+    ],
+    expected: ['q1'],
+  },
+  {
+    name: 'drops a question whose latest answer is correct, whatever came before',
+    entries: [
+      makeMergeEntry('new', 4000, 5000, { q1: [true, 4500] }),
+      makeMergeEntry('mid', 2000, 3000, { q1: [false, 2500] }),
+      makeMergeEntry('old', 0, 1000, { q1: [false, 500] }),
+    ],
+    expected: [],
+  },
+  {
+    name: 'ignores an empty latest answer and keeps the previous one',
+    entries: [
+      makeMergeEntry('old', 0, 1000, { q1: [true, 500], q2: [false, 500] }),
+      withEmptyAnswers(makeMergeEntry('new', 2000, 3000, { q1: [false, 2500], q2: [false, 2500] })),
+    ],
+    expected: ['q2'],
+  },
+]
