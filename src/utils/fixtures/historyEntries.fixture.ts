@@ -71,6 +71,17 @@ export const mergeCases: { name: string; entries: QuizHistoryEntry[]; expected: 
     },
   },
   {
+    name: 'a question left unanswered in a later source is wrong, whatever it was before',
+    entries: [
+      makeMergeEntry('a', 0, 1000, { q1: [true, 500] }),
+      { ...makeMergeEntry('b', 5000, 7000, {}), questionIds: ['q1'] },
+    ],
+    expected: {
+      answers: { q1: { selected: [], correct: false, answeredAt: 7000 } },
+      result: { percentCorrect: 0, passed: false, timesCorrect: 0, totalAnswered: 1, projectedScaledScore: 0 },
+    },
+  },
+  {
     name: 'flags are the deduplicated union',
     entries: [
       makeMergeEntry('a', 0, 1000, { q1: [true, 500] }, ['q1']),

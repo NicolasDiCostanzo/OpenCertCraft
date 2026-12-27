@@ -28,3 +28,15 @@ export const entryFinishedLater: QuizHistoryEntry = {
   flags: [],
   result,
 }
+
+export const entryLeftUnanswered: QuizHistoryEntry = {
+  id: 'unanswered',
+  certCode: 'TEST',
+  mode: 'preparation',
+  startedAt: 9500,
+  finishedAt: 10_000,
+  questionIds: ['q1'],
+  answers: {},
+  flags: [],
+  result,
+}
