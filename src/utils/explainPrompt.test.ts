@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildExplainUrl } from './explainPrompt'
 import {
   correctSingle,
+  emptySelection,
   multiQuestion,
   singleQuestion,
   wrongMulti,
@@ -69,6 +70,10 @@ describe('buildExplainUrl', () => {
     },
   ])('numbers the sections continuously for a $label', ({ answer, headings }) => {
     expect(sectionHeadings(promptOf(singleQuestion, answer, 'AWS SAA'))).toEqual(headings)
+  })
+
+  it('treats an empty selection as no answer', () => {
+    expect(promptOf(singleQuestion, emptySelection, 'AWS SAA')).toBe(promptOf(singleQuestion, null, 'AWS SAA'))
   })
 
   it('names the picks in the mistake section only for a wrong answer', () => {
