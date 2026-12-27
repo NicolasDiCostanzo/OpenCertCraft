@@ -222,23 +222,23 @@ describe('QuizDashboardView', () => {
     pushSpy.mockRestore()
   })
 
-  it('shows the wrong review button when a question is wrong without any quiz history', async () => {
+  it.each([
+    { name: 'a miss counted in progress only', timesWrong: 1, entries: [], enabled: false },
+    { name: 'a wrong last answer in history', timesWrong: 0, entries: [historyFor('h1', 1000, { q1: [false, 500] })], enabled: true },
+  ])('offers the wrong review for $name: $enabled', async ({ timesWrong, entries, enabled }) => {
     useUserProgressStore().byExamCode['TEST'] = {
-      q1: { questionId: 'q1', attempts: 1, timesCorrect: 0, timesWrong: 1, flagged: false, lastSeenAt: 1 },
+      q1: { questionId: 'q1', attempts: 1, timesCorrect: 1 - timesWrong, timesWrong, flagged: false, lastSeenAt: 1 },
     }
+    useQuizHistoryStore().entries = entries
 
-    await router.push('/certs/TEST')
-    const wrapper = mount(QuizDashboardView, { global: { plugins: [pinia, router] }, props: { certCode: 'TEST' } })
+    const wrapper = await mountDashboard()
 
     const button = wrapper.find('.wrong-review-btn')
-    expect(button.exists()).toBe(true)
-    expect(button.attributes('disabled')).toBeUndefined()
+    expect(button.exists() && button.attributes('disabled') === undefined).toBe(enabled)
   })
 
   it('navigates to the wrong review route when ReviewBreakdown emits reviewWrong', async () => {
-    useUserProgressStore().byExamCode['TEST'] = {
-      q1: { questionId: 'q1', attempts: 1, timesCorrect: 0, timesWrong: 1, flagged: false, lastSeenAt: 1 },
-    }
+    useQuizHistoryStore().entries = [historyFor('h1', 1000, { q1: [false, 500] })]
 
     await router.push('/certs/TEST')
     const wrapper = mount(QuizDashboardView, { global: { plugins: [pinia, router] }, props: { certCode: 'TEST' } })

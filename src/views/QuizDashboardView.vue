@@ -53,8 +53,8 @@ const flaggedIds = computed(() =>
   (cert.value?.questions ?? []).filter((q) => progressStore.isFlagged(props.certCode, q.id)).map((q) => q.id),
 )
 const hasWrongQuestions = computed(() => {
-  const questions = cert.value?.questions ?? []
-  return questions.some((q) => progressStore.isWrong(props.certCode, q.id))
+  const wrongIds = historyStore.wrongIds(props.certCode)
+  return (cert.value?.questions ?? []).some((q) => wrongIds.has(q.id))
 })
 
 const passingPercent = computed(() => {

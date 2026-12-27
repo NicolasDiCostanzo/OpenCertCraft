@@ -40,6 +40,7 @@ export function useQuizConfiguration(
   const progressStore = useUserProgressStore()
   const historyStore = useQuizHistoryStore()
   const answeredIds = computed(() => historyStore.answeredIds(certCode.value))
+  const wrongIds = computed(() => historyStore.wrongIds(certCode.value))
   const quizSessionStore = useQuizSessionStore()
   const defaultsStore = useUserQuizDefaultsStore()
 
@@ -65,6 +66,7 @@ export function useQuizConfiguration(
       pool: pool.value,
       progress: progressStore.byExamCode[certCode.value] ?? {},
       answeredIds: answeredIds.value,
+      wrongIds: wrongIds.value,
     }
   }
 
@@ -146,6 +148,7 @@ export function useQuizConfiguration(
       replayMode.value,
       progressStore.byExamCode[certCode.value] ?? {},
       answeredIds.value,
+      wrongIds.value,
     ),
   )
 
@@ -158,7 +161,8 @@ export function useQuizConfiguration(
   const replayModes: ReplayMode[] = ['all', 'wrong', 'flagged', 'unattempted']
 
   function replayPool(replay: ReplayMode): Question[] {
-    return filterByReplay(pool.value, replay, progressStore.byExamCode[certCode.value] ?? {}, answeredIds.value)
+    const progress = progressStore.byExamCode[certCode.value] ?? {}
+    return filterByReplay(pool.value, replay, progress, answeredIds.value, wrongIds.value)
   }
 
   const examReplayCounts = computed(
@@ -184,6 +188,7 @@ export function useQuizConfiguration(
       replayMode.value,
       progressStore.byExamCode[certCode.value] ?? {},
       answeredIds.value,
+      wrongIds.value,
     )
 
   const poolFor = (include: Record<string, ThemeGroupFilter>): Question[] =>
@@ -290,7 +295,7 @@ export function useQuizConfiguration(
     const progress = progressStore.byExamCode[certCode.value] ?? {}
     for (const replay of replayModes) {
       if (replay === replayMode.value) continue
-      result[replay] = filterByReplay(base, replay, progress, answeredIds.value).length === 0
+      result[replay] = filterByReplay(base, replay, progress, answeredIds.value, wrongIds.value).length === 0
     }
     return result
   })
@@ -308,6 +313,7 @@ export function useQuizConfiguration(
         replayMode.value,
         progress,
         answeredIds.value,
+        wrongIds.value,
       ).length
       if (count === 0) result.push(topic)
     }

@@ -7,6 +7,7 @@ import { useQuizSessionStore } from '../stores/quizSession'
 import { useUserAccountStore } from '../stores/userAccount'
 import { useUserQuizDefaultsStore } from '../stores/userQuizDefaults'
 import { useUserProgressStore } from '../stores/userProgress'
+import { useQuizHistoryStore } from '../stores/quizHistory'
 import type { QuizDefaultsEntry, QuizFormState, ReplayMode } from '../types'
 
 vi.mock('./useQuizLoader', async () => {
@@ -32,6 +33,7 @@ import {
   saveStateCases,
   savedForm,
 } from '../utils/fixtures/quizConfiguration.fixture'
+import { makeMergeEntry } from '../utils/fixtures/historyEntries.fixture'
 import { useQuizConfiguration } from './useQuizConfiguration'
 
 const wrongIds = Array.from({ length: 12 }, (_, index) => `sec-${index + 1}`)
@@ -47,7 +49,8 @@ function setup(saved: Record<string, unknown> = {}) {
   useUserAccountStore().accountMode = 'local'
   Object.assign(useUserQuizDefaultsStore().byExamCode, saved as Record<string, QuizDefaultsEntry>)
   const progress = useUserProgressStore()
-  for (const id of wrongIds) progress.recordAnswer(examCertBundle.exam.code, id, false)
+  const missed = Object.fromEntries(wrongIds.map((id): [string, [boolean, number]] => [id, [false, 500]]))
+  useQuizHistoryStore().record({ ...makeMergeEntry('h1', 0, 1000, missed), certCode: examCertBundle.exam.code })
   for (const id of flaggedIds) progress.toggleFlag(examCertBundle.exam.code, id)
 
   let config!: ReturnType<typeof useQuizConfiguration>
@@ -174,6 +177,18 @@ describe('useQuizConfiguration timer', () => {
 })
 
 describe('useQuizConfiguration in preparation mode', () => {
+  it('takes "I got wrong" from quiz history, not from progress counters', async () => {
+    const config = setup()
+    useUserProgressStore().recordAnswer(examCertBundle.exam.code, 'dep-1', false)
+    config.replayMode.value = 'wrong'
+    config.count.value = 'all'
+
+    await config.startQuiz()
+
+    const ids = useQuizSessionStore().currentSession!.questions.map((question) => question.id)
+    expect(ids.sort()).toEqual([...wrongIds].sort())
+  })
+
   it('marks include values impossible when no compatible question carries them', () => {
     const config = setup()
     config.replayMode.value = 'wrong'

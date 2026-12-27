@@ -10,6 +10,7 @@ import {
   mergedEntryFinishedEarlier,
   newerAnswer,
 } from './fixtures/questionBankAnswers.fixture'
+import { makeMergeEntry } from '../utils/fixtures/historyEntries.fixture'
 import QuestionBankReviewView from './QuestionBankReviewView.vue'
 
 const testCert = {
@@ -42,6 +43,7 @@ const router = createRouter({
     { path: '/', name: 'cert-selector', component: { template: '<div/>' } },
     { path: '/certs/:certCode', name: 'quiz-dashboard', component: { template: '<div/>' } },
     { path: '/certs/:certCode/flagged', name: 'flagged-review', component: QuestionBankReviewView, props: true },
+    { path: '/certs/:certCode/wrong', name: 'wrong-review', component: QuestionBankReviewView, props: true },
     { path: '/certs/:certCode/topic/:topic', name: 'topic-review', component: QuestionBankReviewView, props: true },
     { path: '/certs/:certCode/theme/:themeGroup/:themeValue', name: 'theme-review', component: QuestionBankReviewView, props: true },
   ],
@@ -76,6 +78,22 @@ describe('QuestionBankReviewView', () => {
     expect(wrapper.find('.review--not-found').exists()).toBe(false)
     expect(wrapper.findAll('.summary-card')).toHaveLength(1)
     expect(wrapper.find('.detail-panel__question').text()).toContain('Q1?')
+  })
+
+  it('wrong review lists questions whose last answer is wrong, not those progress counted', async () => {
+    useUserProgressStore().byExamCode['TEST'] = {
+      q1: { questionId: 'q1', attempts: 1, timesCorrect: 0, timesWrong: 1, flagged: false, lastSeenAt: 1 },
+    }
+    useQuizHistoryStore().entries = [{ ...makeMergeEntry('e1', 0, 1000, { q2: [false, 500] }), certCode: 'TEST' }]
+
+    await router.push('/certs/TEST/wrong')
+    const wrapper = mount(QuestionBankReviewView, {
+      global: { plugins: [pinia, router] },
+      props: { certCode: 'TEST' },
+    })
+
+    expect(wrapper.findAll('.summary-card')).toHaveLength(1)
+    expect(wrapper.find('.detail-panel__question').text()).toContain('Q2?')
   })
 
   it('topic review handles encoded topic params containing a literal percent', async () => {

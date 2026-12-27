@@ -32,17 +32,6 @@ describe('userProgress store', () => {
     expect(store.byExamCode['DVA-C02'].q1.flagged).toBe(false)
   })
 
-  it.each([
-    ['isWrong', 'timesWrong > timesCorrect', { attempts: 2, timesCorrect: 0, timesWrong: 2 }, true],
-    ['isWrong', 'timesCorrect >= timesWrong', { attempts: 2, timesCorrect: 2, timesWrong: 0 }, false],
-  ] as const)('%s: %s', (_getter, _label, partial, expected) => {
-    const store = useUserProgressStore()
-    store.byExamCode['DVA-C02'] = {
-      q1: { questionId: 'q1', flagged: false, lastSeenAt: 1, ...partial },
-    }
-    expect(store.isWrong('DVA-C02', 'q1')).toBe(expected)
-  })
-
   it('isFlagged and isUnattempted reflect stored state', () => {
     const store = useUserProgressStore()
 

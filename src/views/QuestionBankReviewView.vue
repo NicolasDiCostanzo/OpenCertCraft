@@ -33,6 +33,7 @@ const themeGroup = computed(() => props.themeGroup ?? '')
 const questions = computed((): Question[] => {
   const seen = new Set<string>()
   const result: Question[] = []
+  const wrongIds = historyStore.wrongIds(props.certCode)
   const source: Question[] = isFlaggedReview.value
     ? cert.value?.questions ?? []
     : isWrongReview.value
@@ -42,7 +43,7 @@ const questions = computed((): Question[] => {
     const matches = isFlaggedReview.value
       ? progressStore.isFlagged(props.certCode, q.id)
       : isWrongReview.value
-        ? progressStore.isWrong(props.certCode, q.id)
+        ? wrongIds.has(q.id)
         : isTopicReview.value
           ? q.topic === filterValue.value
           : (q.themes?.[themeGroup.value] ?? []).includes(filterValue.value)

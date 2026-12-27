@@ -80,11 +80,8 @@ describe('filterByReplay', () => {
     { mode: 'unattempted' as const, progress: progress({ q1: { attempts: 0 } }), expected: ['q1', 'q2', 'q3', 'q4', 'q5'] },
     {
       mode: 'wrong' as const,
-      progress: progress({
-        q1: { timesWrong: 2, timesCorrect: 1 },
-        q2: { timesWrong: 1, timesCorrect: 1 },
-        q3: { timesWrong: 0, timesCorrect: 1 },
-      }),
+      progress: progress({ q2: { timesWrong: 1 } }),
+      wrongIds: ['q1'],
       expected: ['q1'],
     },
     {
@@ -92,8 +89,8 @@ describe('filterByReplay', () => {
       progress: progress({ q1: { flagged: true }, q2: {} }),
       expected: ['q1'],
     },
-  ])('mode=$mode -> $expected', ({ mode, progress: entries, expected }) => {
-    expect(idsOf(filterByReplay(pool, mode, entries))).toEqual(expected)
+  ])('mode=$mode -> $expected', ({ mode, progress: entries, wrongIds, expected }) => {
+    expect(idsOf(filterByReplay(pool, mode, entries, new Set(), new Set(wrongIds)))).toEqual(expected)
   })
 
   it('derives unattempted from history, not progress', () => {
