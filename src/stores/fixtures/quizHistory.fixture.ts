@@ -36,6 +36,16 @@ export const wrongIdsCases: { name: string; entries: QuizHistoryEntry[]; expecte
     expected: ['q1', 'q2'],
   },
   {
+    name: 'holds an unanswered question whose id names an inherited property',
+    entries: [{ ...makeMergeEntry('new', 0, 1000, {}), questionIds: ['constructor', 'toString', '__proto__'] }],
+    expected: ['constructor', 'toString', '__proto__'],
+  },
+  {
+    name: 'holds a wrongly answered question whose id names an inherited property',
+    entries: [makeMergeEntry('new', 0, 1000, Object.fromEntries(['constructor', 'toString'].map((id) => [id, [false, 500] as [boolean, number]])))],
+    expected: ['constructor', 'toString'],
+  },
+  {
     name: 'holds a question asked in the latest quiz and never answered',
     entries: [
       makeMergeEntry('old', 0, 1000, { q1: [true, 500] }),
