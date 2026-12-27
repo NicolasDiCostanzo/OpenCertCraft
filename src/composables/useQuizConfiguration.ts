@@ -158,7 +158,7 @@ export function useQuizConfiguration(
     if (currentMode === 'preparation') count.value = clampCount(count.value, max)
   })
 
-  const replayModes: ReplayMode[] = ['all', 'wrong', 'flagged', 'unattempted']
+  const replayModes: ReplayMode[] = ['all', 'wrong', 'flagged', 'wrongOrFlagged', 'unattempted']
 
   function replayPool(replay: ReplayMode): Question[] {
     const progress = progressStore.byExamCode[certCode.value] ?? {}

@@ -69,6 +69,8 @@ export const texts = {
   replayAll: 'All questions',
   replayWrong: 'I got wrong',
   replayFlagged: 'Flagged',
+  replayWrongOrFlagged: 'I got wrong + flagged',
+  replayWrongOrFlaggedDescription: 'Every question in either list, each once.',
   replayUnattempted: 'Unattempted',
   timerLabel: 'Timer',
   timerEnable: 'Time this quiz',

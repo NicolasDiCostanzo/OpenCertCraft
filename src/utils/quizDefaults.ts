@@ -100,7 +100,7 @@ export function sanitizeSnapshot(raw: unknown, context: DefaultsContext): QuizFo
   const source = isRecord(raw) ? raw : {}
   const draft: QuizFormState = {
     mode: oneOf(source.mode, ['preparation', 'exam'], defaults.mode),
-    replayMode: oneOf(source.replayMode, ['all', 'wrong', 'flagged', 'unattempted'], defaults.replayMode),
+    replayMode: oneOf(source.replayMode, ['all', 'wrong', 'flagged', 'wrongOrFlagged', 'unattempted'], defaults.replayMode),
     count: isCount(source.count) ? source.count : defaults.count,
     timerEnabled: source.timerEnabled === true,
     timerMinutes:
