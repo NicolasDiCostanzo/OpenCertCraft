@@ -87,7 +87,8 @@
       "officialUrl": "https://anthropic-partners.skilljar.com/page/partner-certifications"
     },
     "questionCount": 382,
-    "retiredAfter": "2027-06-30"
+    "retiredAfter": "2027-06-30",
+    "replacedBy": "CCA-F-exam-topics"
   },
   {
     "file": "CCA-F-exam-topics questions.json",

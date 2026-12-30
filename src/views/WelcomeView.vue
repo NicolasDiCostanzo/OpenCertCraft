@@ -2,6 +2,8 @@
   import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import AvailableExams from '../components/app/AvailableExams.vue';
+import RetirementWarning from '../components/cert/RetirementWarning.vue';
+import { useCertListing } from '../composables/useCertListing';
 import WelcomeCard from '../components/app/WelcomeCard.vue';
 import WelcomeSyncCard from '../components/app/WelcomeSyncCard.vue';
 import WelcomeEyebrow from '../components/ui/WelcomeEyebrow.vue';
@@ -19,6 +21,8 @@ import { texts } from '../texts/en';
   const syncAvailable = isSyncConfigured()
   const canSyncLater = authAvailable && syncAvailable
   const { groupedCerts } = useQuizLoader()
+  const { listedGroups } = useCertListing()
+  const listedCerts = computed(() => listedGroups(groupedCerts).flatMap((group) => group.certs))
   const historyStore = useQuizHistoryStore();
   const progressStore = useUserProgressStore();
   const favoritesStore = useUserFavoritesStore();
@@ -44,6 +48,7 @@ import { texts } from '../texts/en';
 
 <template>
   <section id="center" class="welcome">
+    <RetirementWarning :certs="listedCerts" />
     <div class="welcome__intro">
       <h1>{{ texts.welcomeIntroTitle }}</h1>
       <WelcomeEyebrow :points="texts.welcomeEyebrowPoints" />

@@ -19,7 +19,11 @@ function makeMeta(code: string, name: string): CertBundleMeta {
 
 export const activeCert = makeMeta('NEW-1', 'Current Architect')
 
-export const retiredCert: CertBundleMeta = { ...makeMeta('OLD-1', 'Former Architect'), retiredAfter: '2027-06-30' }
+export const retiredCert: CertBundleMeta = {
+  ...makeMeta('OLD-1', 'Former Architect'),
+  retiredAfter: '2027-06-30',
+  replacedBy: activeCert.exam.code,
+}
 
 export const userDataCases: { name: string; seed: () => void }[] = [
   {

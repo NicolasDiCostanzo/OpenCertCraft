@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useQuizLoader } from '../composables/useQuizLoader'
 import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useQuizSessionStore } from '../stores/quizSession'
+import { useUserPreferencesStore } from '../stores/userPreferences'
 import { useUserProgressStore } from '../stores/userProgress'
 import { texts } from '../texts/en'
 import type { Question, QuizConfig } from '../types'
@@ -17,6 +18,7 @@ import CertFact from '../components/cert/CertFact.vue'
 import ExamFacts from '../components/cert/ExamFacts.vue'
 import MockExamTip from '../components/cert/MockExamTip.vue'
 import RetirementNotice from '../components/cert/RetirementNotice.vue'
+import RetirementWarning from '../components/cert/RetirementWarning.vue'
 import SampleQuestions from '../components/cert/SampleQuestions.vue'
 import QuizHistoryList from '../components/history/QuizHistoryList.vue'
 import ReviewBreakdown from '../components/review/ReviewBreakdown.vue'
@@ -36,6 +38,7 @@ const { pushLocalData } = useAccount()
 const historyStore = useQuizHistoryStore()
 const progressStore = useUserProgressStore()
 const sessionStore = useQuizSessionStore()
+const preferences = useUserPreferencesStore()
 const { isListed } = useCertListing()
 
 const cert = computed(() => getCert(props.certCode))
@@ -69,7 +72,11 @@ const sampleQuestions = computed(() => pickSampleQuestions(cert.value?.questions
 const familyCerts = computed(
   () => groupedCerts.find((group) => group.certs.some((meta) => meta.exam.code === props.certCode))?.certs ?? [],
 )
-const retiredAfter = computed(() => familyCerts.value.find((meta) => meta.exam.code === props.certCode)?.retiredAfter)
+const certMeta = computed(() => familyCerts.value.find((meta) => meta.exam.code === props.certCode))
+const dismissedRetiredAfter = computed(() => {
+  const retiredAfter = certMeta.value?.retiredAfter
+  return retiredAfter && preferences.isRetirementDismissed(props.certCode, retiredAfter) ? retiredAfter : undefined
+})
 const relatedCerts = computed(() =>
   familyCerts.value.filter((meta) => meta.exam.code !== props.certCode && isListed(meta)),
 )
@@ -200,13 +207,14 @@ function reviewWrong() {
 
 <template>
   <div v-if="cert" class="dashboard">
+    <RetirementWarning v-if="certMeta" :certs="[certMeta]" />
     <header class="dashboard__header">
       <div class="header-buttons">
         <PrimaryButton size="sm" @click="goHome">{{ texts.toCertsList }}</PrimaryButton>
         <PrimaryButton size="sm" @click="startQuiz">{{ texts.startQuizCta }}</PrimaryButton>
       </div>
       <h1>{{ texts.seoCertHeading(cert.exam.name, cert.exam.code) }}</h1>
-      <RetirementNotice v-if="retiredAfter" :retired-after="retiredAfter" contact />
+      <RetirementNotice v-if="dismissedRetiredAfter" :retired-after="dismissedRetiredAfter" contact />
     </header>
 
     <section class="all-time">

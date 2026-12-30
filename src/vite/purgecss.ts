@@ -1,6 +1,6 @@
 import { PurgeCSS } from 'purgecss'
 
-const DYNAMIC_CLASS_PREFIXES = [/^btn--/, /^badge--/, /^welcome-card--/]
+const DYNAMIC_CLASS_PREFIXES = [/^btn--/, /^badge--/, /^welcome-card--/, /^retirement-warning-(enter|leave)-/]
 
 const purgeSafelist = {
   standard: DYNAMIC_CLASS_PREFIXES,
