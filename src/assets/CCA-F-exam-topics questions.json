@@ -1,7 +1,7 @@
 {
   "version": 2,
   "exam": {
-    "name": "Claude Certified Architect - Foundations (ExamTopics)",
+    "name": "Claude Certified Architect - Foundations",
     "code": "CCA-F-exam-topics",
     "totalQuestions": 60,
     "timeLimitMinutes": 120,
