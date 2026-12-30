@@ -11,13 +11,9 @@ const FAVORITES_ID = 'favorites'
 const props = defineProps<{ groups: CertFamilyGroup[] }>()
 
 const favoritesStore = useUserFavoritesStore()
-const { isListed } = useCertListing()
+const { listedGroups } = useCertListing()
 
-const familyGroups = computed(() =>
-  props.groups
-    .map((group) => ({ ...group, certs: group.certs.filter(isListed) }))
-    .filter((group) => group.certs.length > 0),
-)
+const familyGroups = computed(() => listedGroups(props.groups))
 
 const favoritesGroup = computed<CertFamilyGroup>(() => {
   const byCode = new Map(props.groups.flatMap((group) => group.certs).map((cert) => [cert.exam.code, cert]))
