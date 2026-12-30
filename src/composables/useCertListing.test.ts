@@ -24,9 +24,10 @@ describe('useCertListing display name', () => {
   it.each([
     { when: 'both namesakes are listed', favorites: [retiredNamesake.exam.code], expected: texts.certNameWithCode(name, code) },
     { when: 'the namesake is not listed', favorites: [], expected: name },
-  ])('is $expected when $when', ({ favorites, expected }) => {
+    { when: 'the namesake is the cert being viewed', favorites: [], viewed: retiredNamesake.exam.code, expected: texts.certNameWithCode(name, code) },
+  ])('is $expected when $when', ({ favorites, viewed, expected }) => {
     useUserFavoritesStore().certCodes = favorites
 
-    expect(useCertListing().displayName(activeCert.exam)).toBe(expected)
+    expect(useCertListing().displayName(activeCert.exam, viewed)).toBe(expected)
   })
 })

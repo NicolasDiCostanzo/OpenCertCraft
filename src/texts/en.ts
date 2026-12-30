@@ -226,7 +226,7 @@ The objective is to understand the mistake, grasp the key concept, and remember 
   mergeInvalidDates: 'These quizzes cannot be merged: at least two of them need valid start and finish dates, and their durations must add up to a valid total. Nothing was changed.',
   resetAllTitle: 'Reset all progress',
   resetAllMessage: 'This will delete all quiz history and reset per-question progress for this certification. This cannot be undone.',
-  resetAllHidesCert: (code: string) => `${code} is retired: after this reset, it will no longer appear in your certification lists.`,
+  hidesRetiredCert: (code: string) => `${code} is retired: after this, it will no longer appear in your certification lists.`,
   resetAll: 'Reset all',
   cancel: 'Cancel',
   quizNotFoundTitle: 'Quiz not found',
