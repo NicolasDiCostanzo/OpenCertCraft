@@ -1,9 +1,12 @@
 import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useUserFavoritesStore } from '../stores/userFavorites'
 import { useUserProgressStore } from '../stores/userProgress'
+import { texts } from '../texts/en'
 import type { CertBundleMeta, CertFamilyGroup } from '../types'
+import { useQuizLoader } from './useQuizLoader'
 
 export function useCertListing() {
+  const { groupedCerts } = useQuizLoader()
   const historyStore = useQuizHistoryStore()
   const progressStore = useUserProgressStore()
   const favoritesStore = useUserFavoritesStore()
@@ -23,5 +26,12 @@ export function useCertListing() {
       .filter((group) => group.certs.length > 0)
   }
 
-  return { isListed, listedGroups }
+  function displayName({ name, code }: CertBundleMeta['exam']): string {
+    const hasListedNamesake = groupedCerts
+      .flatMap((group) => group.certs)
+      .some((meta) => meta.exam.code !== code && meta.exam.name === name && isListed(meta))
+    return hasListedNamesake ? texts.certNameWithCode(name, code) : name
+  }
+
+  return { isListed, listedGroups, displayName }
 }

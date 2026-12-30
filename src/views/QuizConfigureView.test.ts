@@ -15,6 +15,7 @@ vi.mock('../composables/useQuizLoader', async () => {
   return {
     useQuizLoader: () => ({
       availableCerts: [validCertBundle, secondCertBundle],
+      groupedCerts: [],
       certLoadIssues: {},
       ensureCertLoaded: async () => true,
       getCert: (code: string) =>
