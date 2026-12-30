@@ -55,6 +55,8 @@ export const texts = {
   defaultsClear: 'Delete saved default',
   viewDashboardCta: 'View dashboard →',
   retiredNotice: (date: string) => `Retired, will be removed after ${date}.`,
+  retiredWarning: (code: string, date: string) => `${code} is retired and will be removed after ${date}.`,
+  retiredReplacement: (code: string) => `${code} will still be available.`,
   retiredContactBefore: 'Questions about this?',
   retiredContactLink: 'Open a GitHub issue',
   requestNoticeBefore: 'A bug? An issue with a question? Missing a certification?',

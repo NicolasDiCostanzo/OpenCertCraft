@@ -9,7 +9,7 @@ import Card from '../ui/BaseCard.vue'
 import CertCodeBadge from './CertCodeBadge.vue'
 import CertFact from './CertFact.vue'
 import ExamFacts from './ExamFacts.vue'
-import RetirementNotice from './RetirementNotice.vue'
+import RetirementCardWarning from './RetirementCardWarning.vue'
 import FavoriteButton from './FavoriteButton.vue'
 
 const props = defineProps<{ cert: CertBundleMeta }>()
@@ -38,7 +38,11 @@ function toggleFavorite() {
     >
       <h2>{{ cert.exam.name }}</h2>
       <CertCodeBadge :code="cert.exam.code" />
-      <RetirementNotice v-if="cert.retiredAfter" :retired-after="cert.retiredAfter" />
+      <RetirementCardWarning
+        v-if="cert.retiredAfter"
+        :retired-after="cert.retiredAfter"
+        :replaced-by="cert.replacedBy"
+      />
       <ExamFacts :exam="cert.exam">
         <CertFact :label="texts.questionBankLabel" :value="String(cert.questionCount)" />
       </ExamFacts>
