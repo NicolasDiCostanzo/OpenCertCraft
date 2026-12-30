@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAccount } from '../../composables/useAccount'
+import { useCertListing } from '../../composables/useCertListing'
 import { useUserFavoritesStore } from '../../stores/userFavorites'
 import { texts } from '../../texts/en'
 import type { CertBundleMeta } from '../../types'
@@ -16,6 +17,7 @@ const props = defineProps<{ cert: CertBundleMeta }>()
 
 const favoritesStore = useUserFavoritesStore()
 const { pushLocalDataDebounced } = useAccount()
+const { displayName } = useCertListing()
 
 const isFavorite = computed(() => favoritesStore.isFavorite(props.cert.exam.code))
 
@@ -52,7 +54,7 @@ function toggleFavorite() {
     <FavoriteButton
       class="cert-card__favorite"
       :active="isFavorite"
-      :cert-name="cert.exam.name"
+      :cert-name="displayName(cert.exam)"
       @toggle="toggleFavorite"
     />
   </div>

@@ -6,6 +6,7 @@ import { activeCert, retiredCert } from '../components/cert/fixtures/retiredCert
 import { links } from '../config'
 import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useQuizSessionStore } from '../stores/quizSession'
+import { useUserFavoritesStore } from '../stores/userFavorites'
 import { useUserProgressStore } from '../stores/userProgress'
 import { texts } from '../texts/en'
 import type { QuizHistoryEntry, QuizMode } from '../types'
@@ -572,6 +573,23 @@ describe('QuizDashboardView replay', () => {
       const wrapper = await mountDashboard([{ ...testMeta, retiredAfter: retiredCert.retiredAfter }])
 
       expect(wrapper.find(`a[href="${links.repo}/issues/new"]`).exists()).toBe(true)
+    })
+
+    const { retiredAfter } = retiredCert
+
+    it.each([
+      { name: 'a retired cert', meta: { retiredAfter }, favorites: [], warns: true },
+      { name: 'a retired favorite', meta: { retiredAfter }, favorites: ['TEST'], warns: false },
+      { name: 'an active cert', meta: {}, favorites: [], warns: false },
+    ])('warns before a reset that $name will leave the lists: $warns', async ({ meta, favorites, warns }) => {
+      useUserFavoritesStore().certCodes = favorites
+      const wrapper = await mountDashboard([{ ...testMeta, ...meta }])
+
+      const reset = wrapper.findAll('button').find((button) => button.text() === texts.resetAll)
+      await reset!.trigger('click')
+
+      const message: string = wrapper.findComponent({ name: 'ConfirmModal' }).props('message')
+      expect(message.includes(texts.resetAllHidesCert('TEST'))).toBe(warns)
     })
   })
 })

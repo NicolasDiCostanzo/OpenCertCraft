@@ -25,6 +25,11 @@ export const retiredCert: CertBundleMeta = {
   replacedBy: activeCert.exam.code,
 }
 
+export const retiredNamesake: CertBundleMeta = {
+  ...retiredCert,
+  exam: { ...retiredCert.exam, name: activeCert.exam.name },
+}
+
 export const userDataCases: { name: string; seed: () => void }[] = [
   {
     name: 'history',

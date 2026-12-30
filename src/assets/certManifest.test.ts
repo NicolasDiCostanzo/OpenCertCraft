@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import certManifest from './cert-manifest.json'
-import type { CertBundle } from '../types'
+import type { CertBundle, CertManifestEntry } from '../types'
 import { isQuestionAnswerable, validateCertBundle } from '../utils/schemaValidator'
 
 const modules = import.meta.glob<{ default: unknown }>('./*questions.json', { eager: true })
@@ -20,6 +20,15 @@ describe('cert manifest', () => {
       const bundle = mod?.default as { exam: unknown; questions: unknown[] }
       expect(bundle.exam).toEqual(entry.exam)
       expect(bundle.questions).toHaveLength(entry.questionCount)
+    }
+  })
+
+  it('retires a cert on a real ISO date, in favour of a cert that stays available', () => {
+    const entries = certManifest as unknown as CertManifestEntry[]
+    const activeCodes = entries.filter((entry) => !entry.retiredAfter).map((entry) => entry.exam.code)
+    for (const { exam, retiredAfter, replacedBy } of entries) {
+      if (retiredAfter !== undefined) expect(new Date(retiredAfter).toJSON()?.slice(0, 10), exam.code).toBe(retiredAfter)
+      if (replacedBy !== undefined) expect(activeCodes, exam.code).toContain(replacedBy)
     }
   })
 

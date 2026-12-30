@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useQuizLoader } from '../composables/useQuizLoader'
 import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useQuizSessionStore } from '../stores/quizSession'
+import { useUserFavoritesStore } from '../stores/userFavorites'
 import { useUserPreferencesStore } from '../stores/userPreferences'
 import { useUserProgressStore } from '../stores/userProgress'
 import { texts } from '../texts/en'
@@ -39,7 +40,8 @@ const historyStore = useQuizHistoryStore()
 const progressStore = useUserProgressStore()
 const sessionStore = useQuizSessionStore()
 const preferences = useUserPreferencesStore()
-const { isListed } = useCertListing()
+const favoritesStore = useUserFavoritesStore()
+const { isListed, displayName } = useCertListing()
 
 const cert = computed(() => getCert(props.certCode))
 const entries = computed(() => historyStore.byCertCode(props.certCode))
@@ -79,6 +81,12 @@ const dismissedRetiredAfter = computed(() => {
 })
 const relatedCerts = computed(() =>
   familyCerts.value.filter((meta) => meta.exam.code !== props.certCode && isListed(meta)),
+)
+
+const resetMessage = computed(() =>
+  certMeta.value?.retiredAfter && !favoritesStore.isFavorite(props.certCode)
+    ? `${texts.resetAllMessage} ${texts.resetAllHidesCert(props.certCode)}`
+    : texts.resetAllMessage,
 )
 
 const deleteTargetId = ref<string | null>(null)
@@ -318,7 +326,7 @@ function reviewWrong() {
       <ul class="related__list">
         <li v-for="meta in relatedCerts" :key="meta.exam.code">
           <RouterLink :to="{ name: 'quiz-dashboard', params: { certCode: meta.exam.code } }">
-            {{ meta.exam.name }}
+            {{ displayName(meta.exam) }}
           </RouterLink>
         </li>
       </ul>
@@ -357,7 +365,7 @@ function reviewWrong() {
     <ConfirmModal
       v-if="showResetModal"
       :title="texts.resetAllTitle"
-      :message="texts.resetAllMessage"
+      :message="resetMessage"
       :confirm-label="texts.resetAll"
       :cancel-label="texts.cancel"
       @confirm="confirmReset"

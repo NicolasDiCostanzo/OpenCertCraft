@@ -55,6 +55,8 @@ import { newTestUserCredentials } from './helpers/testUser'
 
 const certManifest = certManifestJson as unknown as CertManifestEntry[]
 
+const listedForNewUser = certManifest.filter(({ retiredAfter }) => !retiredAfter)
+
 const { email, password } = newTestUserCredentials()
 
 const quizStartedAt = new Date('2025-06-15T10:00:00.000Z')
@@ -80,8 +82,8 @@ test.describe.serial('quiz journey on the DVA-C02 certification', () => {
 
     await page.getByRole('button', { name: texts.expandAllLabel }).click()
 
-    await expect(page.locator('.cert-card')).toHaveCount(certManifest.length)
-    for (const entry of certManifest) {
+    await expect(page.locator('.cert-card')).toHaveCount(listedForNewUser.length)
+    for (const entry of listedForNewUser) {
       await expect(certCard(page, entry.exam.code).getByRole('heading', { name: entry.exam.name, exact: true })).toBeVisible()
     }
   })

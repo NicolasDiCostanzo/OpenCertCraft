@@ -10,6 +10,7 @@ import ThemeFilter from '../components/filters/ThemeFilter.vue'
 import TimerPicker from '../components/filters/TimerPicker.vue'
 import Card from '../components/ui/BaseCard.vue'
 import PrimaryButton from '../components/ui/PrimaryButton.vue'
+import { useCertListing } from '../composables/useCertListing'
 import { useQuizConfiguration } from '../composables/useQuizConfiguration'
 import { useQuizLoader } from '../composables/useQuizLoader'
 import { texts } from '../texts/en'
@@ -17,6 +18,7 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
 
   const route = useRoute()
   const { getCert, activePool } = useQuizLoader()
+  const { displayName } = useCertListing()
 
   const certCode = computed(() => String(route.params.certCode))
   const cert = computed(() => getCert(certCode.value))
@@ -103,7 +105,7 @@ import type { QuizMode, ReplayMode, ThemeMatchMode } from '../types'
 
 <template>
   <section v-if="cert" class="configure-shell">
-    <h1 class="page-title">{{ cert.exam.name }}</h1>
+    <h1 class="page-title">{{ displayName(cert.exam) }}</h1>
 
     <Card padding="xl" radius="3xl" shadow border-top class="config-card">
       <h2 class="section-title">{{ texts.quickSetupLabel }}</h2>
