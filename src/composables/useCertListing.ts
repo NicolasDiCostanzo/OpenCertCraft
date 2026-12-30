@@ -1,7 +1,7 @@
 import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useUserFavoritesStore } from '../stores/userFavorites'
 import { useUserProgressStore } from '../stores/userProgress'
-import type { CertBundleMeta } from '../types'
+import type { CertBundleMeta, CertFamilyGroup } from '../types'
 
 export function useCertListing() {
   const historyStore = useQuizHistoryStore()
@@ -17,5 +17,11 @@ export function useCertListing() {
     )
   }
 
-  return { isListed }
+  function listedGroups(groups: CertFamilyGroup[]): CertFamilyGroup[] {
+    return groups
+      .map((group) => ({ ...group, certs: group.certs.filter(isListed) }))
+      .filter((group) => group.certs.length > 0)
+  }
+
+  return { isListed, listedGroups }
 }

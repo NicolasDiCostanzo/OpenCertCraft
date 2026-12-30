@@ -1,21 +1,27 @@
 <script setup lang="ts">
+  import { computed } from 'vue'
+  import { useCertListing } from '../../composables/useCertListing'
   import { texts } from '../../texts/en'
 import type { CertFamilyGroup } from '../../types'
 import { familyCertCount } from '../../assets/certFamilies'
 import CertCodeBadge from '../cert/CertCodeBadge.vue'
+import RetirementNotice from '../cert/RetirementNotice.vue'
 import Badge from '../ui/BaseBadge.vue'
 import Card from '../ui/BaseCard.vue'
 
   const { groups } = defineProps<{ groups: CertFamilyGroup[] }>()
+
+const { listedGroups } = useCertListing()
+const listed = computed(() => listedGroups(groups))
 </script>
 
 <template>
   <Card tag="details" padding="lg" class="available-exams" open>
     <summary class="available-exams__summary">
       <span class="available-exams__chevron" aria-hidden="true">▼</span>
-      <span>{{ texts.examsIncluded(familyCertCount(groups)) }}</span>
+      <span>{{ texts.examsIncluded(familyCertCount(listed)) }}</span>
     </summary>
-    <details v-for="group in groups" :key="group.familyId" class="available-exams__group" open>
+    <details v-for="group in listed" :key="group.familyId" class="available-exams__group" open>
       <summary class="available-exams__family">
         <span class="available-exams__chevron" aria-hidden="true">▼</span>
         <span>{{ group.label }}</span>
@@ -23,13 +29,16 @@ import Card from '../ui/BaseCard.vue'
       </summary>
       <ul class="available-exams__list">
         <li v-for="cert in group.certs" :key="cert.exam.code" class="available-exams__item">
-          <RouterLink
-            class="available-exams__name"
-            :to="{ name: 'quiz-dashboard', params: { certCode: cert.exam.code } }"
-          >
-            {{ cert.exam.name }}
-            <CertCodeBadge :code="cert.exam.code" />
-          </RouterLink>
+          <div>
+            <RouterLink
+              class="available-exams__name"
+              :to="{ name: 'quiz-dashboard', params: { certCode: cert.exam.code } }"
+            >
+              {{ cert.exam.name }}
+              <CertCodeBadge :code="cert.exam.code" />
+            </RouterLink>
+            <RetirementNotice v-if="cert.retiredAfter" :retired-after="cert.retiredAfter" />
+          </div>
           <Badge variant="weight">{{ texts.questionBankValue(cert.questionCount) }}</Badge>
         </li>
       </ul>
