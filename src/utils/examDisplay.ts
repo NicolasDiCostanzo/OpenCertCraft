@@ -13,6 +13,10 @@ export function formatPassingScore(passingScore: PassingScore): string {
   return `${passingScore.passingScore} / ${passingScore.scale} (${passingScorePercent(passingScore)}%)`
 }
 
+export function formatLongDate(isoDate: string): string {
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(isoDate))
+}
+
 export function areWeightsUniform(weights: Record<string, number>): boolean {
   const values = Object.values(weights)
   if (values.length <= 1) return true

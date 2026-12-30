@@ -16,6 +16,7 @@ import { breakdownByThemeAllTime, breakdownByTopicAllTime } from '../utils/score
 import CertFact from '../components/cert/CertFact.vue'
 import ExamFacts from '../components/cert/ExamFacts.vue'
 import MockExamTip from '../components/cert/MockExamTip.vue'
+import RetirementNotice from '../components/cert/RetirementNotice.vue'
 import SampleQuestions from '../components/cert/SampleQuestions.vue'
 import QuizHistoryList from '../components/history/QuizHistoryList.vue'
 import ReviewBreakdown from '../components/review/ReviewBreakdown.vue'
@@ -23,6 +24,7 @@ import ConfirmModal from '../components/ui/ConfirmModal.vue'
 import PrimaryButton from '../components/ui/PrimaryButton.vue'
 import SecondaryButton from '../components/ui/SecondaryButton.vue'
 import { useAccount } from '../composables/useAccount'
+import { useCertListing } from '../composables/useCertListing'
 
 const props = defineProps<{
   certCode: string
@@ -34,6 +36,7 @@ const { pushLocalData } = useAccount()
 const historyStore = useQuizHistoryStore()
 const progressStore = useUserProgressStore()
 const sessionStore = useQuizSessionStore()
+const { isListed } = useCertListing()
 
 const cert = computed(() => getCert(props.certCode))
 const entries = computed(() => historyStore.byCertCode(props.certCode))
@@ -63,12 +66,13 @@ const passingPercent = computed(() => {
 })
 
 const sampleQuestions = computed(() => pickSampleQuestions(cert.value?.questions ?? [], SAMPLE_QUESTION_COUNT))
-const relatedCerts = computed(() => {
-  const group = groupedCerts.find((candidate) =>
-    candidate.certs.some((meta) => meta.exam.code === props.certCode),
-  )
-  return group ? group.certs.filter((meta) => meta.exam.code !== props.certCode) : []
-})
+const familyCerts = computed(
+  () => groupedCerts.find((group) => group.certs.some((meta) => meta.exam.code === props.certCode))?.certs ?? [],
+)
+const retiredAfter = computed(() => familyCerts.value.find((meta) => meta.exam.code === props.certCode)?.retiredAfter)
+const relatedCerts = computed(() =>
+  familyCerts.value.filter((meta) => meta.exam.code !== props.certCode && isListed(meta)),
+)
 
 const deleteTargetId = ref<string | null>(null)
 const showResetModal = ref(false)
@@ -202,6 +206,7 @@ function reviewWrong() {
         <PrimaryButton size="sm" @click="startQuiz">{{ texts.startQuizCta }}</PrimaryButton>
       </div>
       <h1>{{ texts.seoCertHeading(cert.exam.name, cert.exam.code) }}</h1>
+      <RetirementNotice v-if="retiredAfter" :retired-after="retiredAfter" contact />
     </header>
 
     <section class="all-time">

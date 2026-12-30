@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { useUserFavoritesStore } from '../../stores/userFavorites'
 import type { CertBundleMeta, CertFamilyGroup } from '../../types'
 import CertSelector from './CertSelector.vue'
+import { activeCert, retiredCert, userDataCases } from './fixtures/retiredCerts.fixture'
 
 vi.mock('../../composables/useAccount', () => ({
   useAccount: () => ({ pushLocalDataDebounced: vi.fn() }),
@@ -86,5 +87,27 @@ describe('CertSelector favorites', () => {
     const wrapper = mount(CertSelector, { props: { groups }, global: { plugins: [router] } })
 
     expect(wrapper.find('.cert-family--favorites').text()).toContain('Tap the heart')
+  })
+})
+describe('CertSelector retired certs', () => {
+  const retiredGroups: CertFamilyGroup[] = [{ familyId: 'f', label: 'Family', certs: [activeCert, retiredCert] }]
+  const mountSelector = () => mount(CertSelector, { props: { groups: retiredGroups }, global: { plugins: [router] } })
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    useUserFavoritesStore().certCodes = []
+  })
+
+  it('hides a retired cert from a user with no data for it', () => {
+    const wrapper = mountSelector()
+
+    expect(wrapper.text()).toContain(activeCert.exam.name)
+    expect(wrapper.text()).not.toContain(retiredCert.exam.name)
+  })
+
+  it.each(userDataCases)('lists a retired cert for a user with $name on it', ({ seed }) => {
+    seed()
+
+    expect(mountSelector().text()).toContain(retiredCert.exam.name)
   })
 })

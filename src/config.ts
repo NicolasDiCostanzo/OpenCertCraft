@@ -7,6 +7,7 @@ export interface AwsConfig {
 
 export const links = {
   repo: 'https://github.com/NicolasDiCostanzo/opencertcraft',
+  newIssue: 'https://github.com/NicolasDiCostanzo/opencertcraft/issues/new',
   sponsor: 'https://github.com/sponsors/NicolasDiCostanzo',
 } as const
 
