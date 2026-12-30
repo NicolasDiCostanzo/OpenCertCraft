@@ -129,7 +129,7 @@ export function renderRobots(): string {
 export function renderSitemap(entries: CertManifestEntry[], lastModified: Record<string, string> = {}): string {
   const pages = [
     { path: '/', lastmod: undefined },
-    ...entries.map((entry) => ({
+    ...entries.filter((entry) => !entry.retiredAfter).map((entry) => ({
       path: certPath(entry.exam.code),
       lastmod: Object.hasOwn(lastModified, entry.exam.code) ? lastModified[entry.exam.code] : undefined,
     })),

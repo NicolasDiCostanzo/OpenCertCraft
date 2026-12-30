@@ -86,12 +86,13 @@
       "overview": "For solution architects who design and build production applications with Claude. Tests judgment on tradeoffs across Claude Code, the Agent SDK, the Claude API and MCP: agent orchestration, tool design, prompting and structured output, and context management. Anthropic recommends about six months of hands-on experience.",
       "officialUrl": "https://anthropic-partners.skilljar.com/page/partner-certifications"
     },
-    "questionCount": 382
+    "questionCount": 382,
+    "retiredAfter": "2027-06-30"
   },
   {
     "file": "CCA-F-exam-topics questions.json",
     "exam": {
-      "name": "Claude Certified Architect - Foundations (ExamTopics)",
+      "name": "Claude Certified Architect - Foundations",
       "code": "CCA-F-exam-topics",
       "totalQuestions": 60,
       "timeLimitMinutes": 120,

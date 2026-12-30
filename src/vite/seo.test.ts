@@ -133,6 +133,12 @@ describe('sitemap and robots', () => {
     expect(sitemap.match(/<url>/g)).toHaveLength(3)
   })
 
+  it('leaves retired certifications out', () => {
+    const sitemap = renderSitemap([entry(), { ...entry({ code: 'OLD-1' }), retiredAfter: '2027-06-30' }])
+    expect(sitemap).toContain('<loc>https://opencertcraft.com/certs/X-1</loc>')
+    expect(sitemap).not.toContain('/certs/OLD-1')
+  })
+
   it('adds lastmod only for certifications whose date is known', () => {
     const sitemap = renderSitemap([entry(), entry({ code: 'Y-2' })], { 'X-1': '2026-11-06' })
     expect(sitemap).toContain('<loc>https://opencertcraft.com/certs/X-1</loc><lastmod>2026-11-06</lastmod>')
