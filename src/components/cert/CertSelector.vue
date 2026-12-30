@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { useCertListing } from '../../composables/useCertListing';
 import { useUserFavoritesStore } from '../../stores/userFavorites';
 import { texts } from '../../texts/en';
 import type { CertBundleMeta, CertFamilyGroup } from '../../types';
@@ -10,6 +11,13 @@ const FAVORITES_ID = 'favorites'
 const props = defineProps<{ groups: CertFamilyGroup[] }>()
 
 const favoritesStore = useUserFavoritesStore()
+const { isListed } = useCertListing()
+
+const familyGroups = computed(() =>
+  props.groups
+    .map((group) => ({ ...group, certs: group.certs.filter(isListed) }))
+    .filter((group) => group.certs.length > 0),
+)
 
 const favoritesGroup = computed<CertFamilyGroup>(() => {
   const byCode = new Map(props.groups.flatMap((group) => group.certs).map((cert) => [cert.exam.code, cert]))
@@ -25,7 +33,7 @@ function defaultOpenIds(): Set<string> {
 
 const openIds = ref<Set<string>>(defaultOpenIds())
 
-const sections = computed<CertFamilyGroup[]>(() => [favoritesGroup.value, ...props.groups])
+const sections = computed<CertFamilyGroup[]>(() => [favoritesGroup.value, ...familyGroups.value])
 
 watch(
   () => props.groups,

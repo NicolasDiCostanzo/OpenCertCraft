@@ -2,6 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { activeCert, retiredCert } from '../components/cert/fixtures/retiredCerts.fixture'
+import { links } from '../config'
 import { useQuizHistoryStore } from '../stores/quizHistory'
 import { useQuizSessionStore } from '../stores/quizSession'
 import { useUserProgressStore } from '../stores/userProgress'
@@ -17,7 +19,7 @@ const defaultQuestions = [
 
 const { pushLocalData, bank } = vi.hoisted(() => ({
   pushLocalData: vi.fn(),
-  bank: { questions: [] as unknown[], examExtras: {} as Record<string, string> },
+  bank: { questions: [] as unknown[], examExtras: {} as Record<string, string>, groups: [] as unknown[] },
 }))
 
 vi.mock('../composables/useAccount', () => ({
@@ -26,7 +28,7 @@ vi.mock('../composables/useAccount', () => ({
 
 vi.mock('../composables/useQuizLoader', () => ({
   useQuizLoader: () => ({
-    groupedCerts: [],
+    groupedCerts: bank.groups,
     getCert: () => ({
       version: 1,
       exam: { name: 'Test', code: 'TEST', totalQuestions: 2, timeLimitMinutes: 10, passingScore: { passingScore: 700, scale: 1000 }, ...bank.examExtras },
@@ -57,6 +59,7 @@ describe('QuizDashboardView', () => {
     pushLocalData.mockClear()
     bank.questions = defaultQuestions
     bank.examExtras = {}
+    bank.groups = []
     useUserProgressStore().byExamCode = {}
     useQuizHistoryStore().entries = []
   })
@@ -547,5 +550,28 @@ describe('QuizDashboardView replay', () => {
 
     expect(wrapper.findComponent({ name: 'ConfirmModal' }).exists()).toBe(false)
     expect(sortedIds(sessionStore().session?.questions)).toEqual(['q1', 'q3'])
+  })
+
+  describe('retired certs', () => {
+    const testMeta = { exam: { ...activeCert.exam, code: 'TEST' }, questionCount: 1 }
+
+    async function mountDashboard(certs: unknown[]) {
+      bank.groups = [{ familyId: 'f', label: 'Family', certs }]
+      await router.push('/certs/TEST')
+      return mount(QuizDashboardView, { props: { certCode: 'TEST' }, global: { plugins: [pinia, router] } })
+    }
+
+    it('leaves a retired cert without user data out of the related certs', async () => {
+      const wrapper = await mountDashboard([testMeta, activeCert, retiredCert])
+
+      expect(wrapper.find('.related').text()).toContain(activeCert.exam.name)
+      expect(wrapper.find('.related').text()).not.toContain(retiredCert.exam.name)
+    })
+
+    it('links to a new GitHub issue on a retired cert', async () => {
+      const wrapper = await mountDashboard([{ ...testMeta, retiredAfter: retiredCert.retiredAfter }])
+
+      expect(wrapper.find(`a[href="${links.repo}/issues/new"]`).exists()).toBe(true)
+    })
   })
 })

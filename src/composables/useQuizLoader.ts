@@ -80,7 +80,7 @@ export function createCertRegistry(
   }
 
   function availableCertMetas(): CertBundleMeta[] {
-    return manifest.map(({ exam, questionCount }) => ({ exam, questionCount }))
+    return manifest.map(({ exam, questionCount, retiredAfter }) => ({ exam, questionCount, retiredAfter }))
   }
 
   function groupedCertMetas(): CertFamilyGroup[] {
