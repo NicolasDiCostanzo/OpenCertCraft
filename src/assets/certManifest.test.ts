@@ -32,6 +32,11 @@ describe('cert manifest', () => {
     }
   })
 
+  it('never shows two certs under the same code', () => {
+    const shown = (certManifest as unknown as CertManifestEntry[]).map((entry) => entry.displayCode ?? entry.exam.code)
+    expect(new Set(shown).size).toBe(shown.length)
+  })
+
   it.each(certManifest.map((entry) => [entry.exam.code, entry.exam] as const))(
     '%s declares an overview and an https link to its official exam guide',
     (_code, exam: { overview?: string; officialUrl?: string }) => {

@@ -18,7 +18,7 @@ const props = defineProps<{ cert: CertBundleMeta }>()
 
 const favoritesStore = useUserFavoritesStore()
 const { pushLocalDataDebounced } = useAccount()
-const { displayName, hasQuizData } = useCertListing()
+const { codeLabel, displayName, hasQuizData } = useCertListing()
 
 const isFavorite = computed(() => favoritesStore.isFavorite(props.cert.exam.code))
 
@@ -53,11 +53,11 @@ function confirmRemoval() {
       class="cert-card__link"
     >
       <h2>{{ cert.exam.name }}</h2>
-      <CertCodeBadge :code="cert.exam.code" />
+      <CertCodeBadge :code="codeLabel(cert.exam.code)" />
       <RetirementCardWarning
         v-if="cert.retiredAfter"
         :retired-after="cert.retiredAfter"
-        :replaced-by="cert.replacedBy"
+        :replaced-by="cert.replacedBy && codeLabel(cert.replacedBy)"
       />
       <ExamFacts :exam="cert.exam">
         <CertFact :label="texts.questionBankLabel" :value="String(cert.questionCount)" />
@@ -74,7 +74,7 @@ function confirmRemoval() {
     <ConfirmModal
       v-if="confirmingRemoval"
       :title="texts.favoriteRemove"
-      :message="texts.hidesRetiredCert(cert.exam.code)"
+      :message="texts.hidesRetiredCert(codeLabel(cert.exam.code))"
       :confirm-label="texts.favoriteRemove"
       :cancel-label="texts.cancel"
       @confirm="confirmRemoval"

@@ -11,7 +11,7 @@ import Card from '../ui/BaseCard.vue'
 
   const { groups } = defineProps<{ groups: CertFamilyGroup[] }>()
 
-const { listedGroups } = useCertListing()
+const { codeLabel, listedGroups } = useCertListing()
 const listed = computed(() => listedGroups(groups))
 </script>
 
@@ -35,7 +35,7 @@ const listed = computed(() => listedGroups(groups))
               :to="{ name: 'quiz-dashboard', params: { certCode: cert.exam.code } }"
             >
               {{ cert.exam.name }}
-              <CertCodeBadge :code="cert.exam.code" />
+              <CertCodeBadge :code="codeLabel(cert.exam.code)" />
             </RouterLink>
             <RetirementNotice v-if="cert.retiredAfter" :retired-after="cert.retiredAfter" />
           </div>

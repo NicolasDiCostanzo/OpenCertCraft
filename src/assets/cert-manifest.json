@@ -67,6 +67,7 @@
   },
   {
     "file": "CCA-F questions.json",
+    "displayCode": "CCA-F-legacy",
     "exam": {
       "name": "Claude Certified Architect - Foundations",
       "code": "CCA-F",
@@ -92,6 +93,7 @@
   },
   {
     "file": "CCA-F-exam-topics questions.json",
+    "displayCode": "CCA-F",
     "exam": {
       "name": "Claude Certified Architect - Foundations",
       "code": "CCA-F-exam-topics",

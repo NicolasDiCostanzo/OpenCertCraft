@@ -28,6 +28,13 @@ describe('resolvePageMeta', () => {
   it('identifies the certification in titles of cert-scoped private routes', () => {
     expect(resolvePageMeta('quiz-configure', 'CB-1', certs).title).toContain('CB-1')
   })
+
+  it.each(['quiz-dashboard', 'quiz-configure'])('titles the %s route with the display code', (route) => {
+    const { title } = resolvePageMeta(route, 'CB-1', [{ ...certs[0]!, displayCode: 'SHOWN' }])
+
+    expect(title).toContain('SHOWN')
+    expect(title).not.toContain('CB-1')
+  })
 })
 
 describe('applyPageMeta', () => {

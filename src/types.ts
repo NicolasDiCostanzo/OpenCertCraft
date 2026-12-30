@@ -41,6 +41,7 @@ export interface CertBundle {
 export interface CertBundleMeta {
   exam: ExamInfo
   questionCount: number
+  displayCode?: string
   retiredAfter?: string
   replacedBy?: string
 }

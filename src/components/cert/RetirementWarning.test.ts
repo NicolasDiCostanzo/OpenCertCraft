@@ -9,7 +9,14 @@ import type { CertBundleMeta } from '../../types'
 import CertSelectorView from '../../views/CertSelectorView.vue'
 import QuizDashboardView from '../../views/QuizDashboardView.vue'
 import WelcomeView from '../../views/WelcomeView.vue'
-import { activeCert, retiredCert, userDataCases } from './fixtures/retiredCerts.fixture'
+import CertCard from './CertCard.vue'
+import {
+  activeCert,
+  displayedActive,
+  displayedRetired,
+  retiredCert,
+  userDataCases,
+} from './fixtures/retiredCerts.fixture'
 
 const catalog = vi.hoisted(() => ({ certs: [] as CertBundleMeta[] }))
 
@@ -130,5 +137,37 @@ describe('retirement warning', () => {
     reload()
 
     expect(mountScreen(listScreens[0]!).find(WARNING).exists()).toBe(true)
+  })
+})
+
+const displayScreens: { name: string; read: () => string | Promise<string> }[] = [
+  ...[...listScreens, frameScreens[1]!].map((screen) => ({ name: screen.name, read: () => mountScreen(screen).text() })),
+  {
+    name: 'favorite removal confirmation',
+    read: async () => {
+      const wrapper = mount(CertCard, { props: { cert: displayedRetired }, global: { plugins: [router] } })
+      await wrapper.find('button.favorite-btn').trigger('click')
+      const modal = wrapper.findComponent({ name: 'ConfirmModal' })
+      const favoriteLabel = wrapper.find('button.favorite-btn').attributes('aria-label')
+      return `${wrapper.text()} ${favoriteLabel} ${modal.props('message')}`
+    },
+  },
+]
+
+describe('display code', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    catalog.certs = [displayedActive, displayedRetired]
+    reload()
+    seedUserData()
+  })
+
+  it.each(displayScreens)('replaces the exam code on the $name', async ({ read }) => {
+    const text = await read()
+
+    for (const { exam, displayCode } of [displayedActive, displayedRetired]) {
+      expect(text).toContain(displayCode)
+      expect(text).not.toContain(exam.code)
+    }
   })
 })

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
+import { useCertListing } from '../../composables/useCertListing'
 import { links } from '../../config'
 import { headerNoticesKey } from '../../headerNotices'
 import { useUserPreferencesStore } from '../../stores/userPreferences'
@@ -10,6 +11,7 @@ import IconWarning from '../icons/IconWarning.vue'
 
 const { certs } = defineProps<{ certs: CertBundleMeta[] }>()
 
+const { codeLabel } = useCertListing()
 const preferences = useUserPreferencesStore()
 const headerNotices = inject(headerNoticesKey, null)
 
@@ -30,8 +32,8 @@ const warnings = computed(() =>
           <div class="retirement-warning__bar">
             <IconWarning class="retirement-warning__icon" />
             <p class="retirement-warning__message">
-              <strong>{{ texts.retiredWarning(warning.code, formatLongDate(warning.retiredAfter)) }}</strong>
-              <template v-if="warning.replacedBy">{{ ' ' }}{{ texts.retiredReplacement(warning.replacedBy) }}</template>
+              <strong>{{ texts.retiredWarning(codeLabel(warning.code), formatLongDate(warning.retiredAfter)) }}</strong>
+              <template v-if="warning.replacedBy">{{ ' ' }}{{ texts.retiredReplacement(codeLabel(warning.replacedBy)) }}</template>
               {{ texts.retiredContactBefore }}
               <a :href="links.newIssue" target="_blank" rel="noopener noreferrer">{{ texts.retiredContactLink }}</a>
             </p>
