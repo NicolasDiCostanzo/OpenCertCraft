@@ -19,9 +19,9 @@ export function homeMeta(): PageMeta {
   return { title: texts.seoSiteTitle, canonicalPath: '/' }
 }
 
-export function certMeta(exam: ExamInfo): PageMeta {
+export function certMeta(exam: ExamInfo, code: string = exam.code): PageMeta {
   return {
-    title: texts.seoCertTitle(exam.name, exam.code),
+    title: texts.seoCertTitle(exam.name, code),
     canonicalPath: certPath(exam.code),
   }
 }

@@ -332,9 +332,12 @@ skipped it.
 |---|---|
 | `file` | The bundle's file name including the `.json` extension and the space: `"<CODE> questions.json"`. A mismatch throws at registry build time. |
 | `exam` | Copy the bundle's `exam` object **verbatim**. `certManifest.test.ts` asserts `bundle.exam` deep-equals `entry.exam`, so a single drifting field — a changed `passingScore`, a dropped `instructions` — fails the test suite. |
+| `displayCode` | Optional. The code users see instead of `exam.code`, which still keys URLs and user data. No two entries may show the same code. |
 | `questionCount` | `questions.length` in the bundle. Asserted with `toHaveLength`, so an off-by-one after deleting a question fails CI. It must also be at least `exam.totalQuestions` (answerable questions only). |
+| `retiredAfter` | Optional. ISO date (`YYYY-MM-DD`) announcing the removal of the cert, which is then hidden from users who have no history, progress or favorite for it. |
+| `replacedBy` | Optional. `exam.code` (not `displayCode`) of the cert that stays available; it must not be retired itself. |
 
-`src/assets/certManifest.test.ts` enforces all three, plus the reverse
+`src/assets/certManifest.test.ts` enforces these rules, plus the reverse
 direction: every `*questions.json` file on disk must have exactly one entry, and
 every entry must pass `validateCertBundle`. Run `npm run test:certs` to confirm
 both files agree — it is the fast gate to run after every bundle edit, and it

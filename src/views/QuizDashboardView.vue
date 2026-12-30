@@ -41,7 +41,7 @@ const progressStore = useUserProgressStore()
 const sessionStore = useQuizSessionStore()
 const preferences = useUserPreferencesStore()
 const favoritesStore = useUserFavoritesStore()
-const { hasProgress, isListed, displayName } = useCertListing()
+const { codeLabel, hasProgress, isListed, displayName } = useCertListing()
 
 const cert = computed(() => getCert(props.certCode))
 const entries = computed(() => historyStore.byCertCode(props.certCode))
@@ -85,7 +85,7 @@ const relatedCerts = computed(() =>
 
 function withRetirementWarning(message: string, removesAllData: boolean): string {
   const hidesCert = removesAllData && certMeta.value?.retiredAfter && !favoritesStore.isFavorite(props.certCode)
-  return hidesCert ? `${message} ${texts.hidesRetiredCert(props.certCode)}` : message
+  return hidesCert ? `${message} ${texts.hidesRetiredCert(codeLabel(props.certCode))}` : message
 }
 
 const deleteMessage = computed(() =>
@@ -225,7 +225,7 @@ function reviewWrong() {
         <PrimaryButton size="sm" @click="goHome">{{ texts.toCertsList }}</PrimaryButton>
         <PrimaryButton size="sm" @click="startQuiz">{{ texts.startQuizCta }}</PrimaryButton>
       </div>
-      <h1>{{ texts.seoCertHeading(cert.exam.name, cert.exam.code) }}</h1>
+      <h1>{{ texts.seoCertHeading(cert.exam.name, codeLabel(cert.exam.code)) }}</h1>
       <RetirementNotice v-if="dismissedRetiredAfter" :retired-after="dismissedRetiredAfter" contact />
     </header>
 
@@ -250,7 +250,7 @@ function reviewWrong() {
 
     <details class="about">
       <summary>
-        <h2>{{ texts.aboutExamTitle(cert.exam.code) }}</h2>
+        <h2>{{ texts.aboutExamTitle(codeLabel(cert.exam.code)) }}</h2>
       </summary>
       <div class="about__body">
         <p v-if="cert.exam.overview" class="about__overview">{{ cert.exam.overview }}</p>
@@ -349,7 +349,7 @@ function reviewWrong() {
     <ConfirmModal
       v-if="pendingReplay"
       :title="texts.replayConfirmTitle"
-      :message="texts.replayConfirmMessage(abandonedCertCode)"
+      :message="texts.replayConfirmMessage(abandonedCertCode && codeLabel(abandonedCertCode))"
       :confirm-label="texts.replayStart"
       :cancel-label="texts.cancel"
       @confirm="confirmReplay"

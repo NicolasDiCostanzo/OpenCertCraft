@@ -52,6 +52,13 @@ describe('renderCertPage', () => {
     expect(html).toMatch(/<meta property="og:title" content="X-1 practice test/)
   })
 
+  it('prerenders the display code while the URL keeps the exam code', () => {
+    const html = renderCertPage(template, { ...entry(), displayCode: 'SHOWN' }, BANK)
+    expect(html).toContain('<title>SHOWN practice test')
+    expect(html).toContain('(SHOWN) practice test</h1>')
+    expect(html).toContain('<link rel="canonical" href="https://opencertcraft.com/certs/X-1" />')
+  })
+
   it('prerenders a heading with the practice test wording and no paragraph repeating the meta description', () => {
     const html = renderCertPage(template, entry(), BANK)
     expect(html).toMatch(/<h1>[^<]*practice test<\/h1>/)

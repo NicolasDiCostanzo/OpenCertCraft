@@ -86,7 +86,7 @@ function certBody(entry: CertManifestEntry, samples: Question[]): string {
         .join('')}</ul>`
     : ''
   return (
-    `<main><h1>${escapeHtml(texts.seoCertHeading(exam.name, exam.code))}</h1>` +
+    `<main><h1>${escapeHtml(texts.seoCertHeading(exam.name, entry.displayCode ?? exam.code))}</h1>` +
     (exam.overview ? `<p>${escapeHtml(exam.overview)}</p>` : '') +
     (exam.officialUrl
       ? `<p><a href="${escapeHtml(exam.officialUrl)}" rel="noopener noreferrer">${escapeHtml(texts.officialGuideLabel)}</a></p>`
@@ -106,7 +106,7 @@ export function renderCertPage(
   if (!SAFE_CERT_CODE.test(exam.code)) {
     throw new Error(`Exam code "${exam.code}" cannot be used as a URL path segment.`)
   }
-  const meta = certMeta(exam)
+  const meta = certMeta(exam, entry.displayCode)
   const url = absoluteUrl(certPath(exam.code))
   let html = template.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(meta.title)}</title>`)
   html = replaceMetaContent(html, 'property', 'og:title', meta.title)

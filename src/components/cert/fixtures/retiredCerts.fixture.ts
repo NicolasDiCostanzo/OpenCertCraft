@@ -56,3 +56,7 @@ export const userDataCases: { name: string; seed: () => void }[] = [
     },
   },
 ]
+
+export const displayedActive: CertBundleMeta = { ...activeCert, displayCode: 'FLAGSHIP' }
+
+export const displayedRetired: CertBundleMeta = { ...retiredNamesake, displayCode: 'LEGACY' }
