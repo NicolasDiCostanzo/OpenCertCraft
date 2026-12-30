@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAccount } from '../../composables/useAccount'
 import { useCertListing } from '../../composables/useCertListing'
@@ -7,6 +7,7 @@ import { useUserFavoritesStore } from '../../stores/userFavorites'
 import { texts } from '../../texts/en'
 import type { CertBundleMeta } from '../../types'
 import Card from '../ui/BaseCard.vue'
+import ConfirmModal from '../ui/ConfirmModal.vue'
 import CertCodeBadge from './CertCodeBadge.vue'
 import CertFact from './CertFact.vue'
 import ExamFacts from './ExamFacts.vue'
@@ -17,13 +18,26 @@ const props = defineProps<{ cert: CertBundleMeta }>()
 
 const favoritesStore = useUserFavoritesStore()
 const { pushLocalDataDebounced } = useAccount()
-const { displayName } = useCertListing()
+const { displayName, hasQuizData } = useCertListing()
 
 const isFavorite = computed(() => favoritesStore.isFavorite(props.cert.exam.code))
+
+const confirmingRemoval = shallowRef(false)
 
 function toggleFavorite() {
   favoritesStore.toggleFavorite(props.cert.exam.code)
   void pushLocalDataDebounced()
+}
+
+function requestToggle() {
+  const hidesCert = props.cert.retiredAfter && isFavorite.value && !hasQuizData(props.cert.exam.code)
+  if (hidesCert) confirmingRemoval.value = true
+  else toggleFavorite()
+}
+
+function confirmRemoval() {
+  confirmingRemoval.value = false
+  toggleFavorite()
 }
 </script>
 
@@ -55,7 +69,16 @@ function toggleFavorite() {
       class="cert-card__favorite"
       :active="isFavorite"
       :cert-name="displayName(cert.exam)"
-      @toggle="toggleFavorite"
+      @toggle="requestToggle"
+    />
+    <ConfirmModal
+      v-if="confirmingRemoval"
+      :title="texts.favoriteRemove"
+      :message="texts.hidesRetiredCert(cert.exam.code)"
+      :confirm-label="texts.favoriteRemove"
+      :cancel-label="texts.cancel"
+      @confirm="confirmRemoval"
+      @cancel="confirmingRemoval = false"
     />
   </div>
 </template>

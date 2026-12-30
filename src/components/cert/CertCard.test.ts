@@ -6,6 +6,7 @@ import { useUserFavoritesStore } from '../../stores/userFavorites'
 import { texts } from '../../texts/en'
 import type { CertBundleMeta } from '../../types'
 import CertCard from './CertCard.vue'
+import { retiredCert } from './fixtures/retiredCerts.fixture'
 
 const { pushLocalDataDebounced } = vi.hoisted(() => ({ pushLocalDataDebounced: vi.fn() }))
 
@@ -99,5 +100,28 @@ describe('CertCard favorite toggle', () => {
 
     expect(button.attributes('aria-label')).toContain(cert.exam.name)
     expect(button.attributes('aria-label')).toContain(texts.favoriteRemove)
+  })
+})
+describe('CertCard favorite removal on a retired cert', () => {
+  const { code } = retiredCert.exam
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it.each([
+    { answer: 'cancel', stays: true },
+    { answer: 'confirm', stays: false },
+  ])('asks before hiding the cert, and on $answer keeps the favorite: $stays', async ({ answer, stays }) => {
+    useUserFavoritesStore().certCodes = [code]
+    const wrapper = mount(CertCard, { props: { cert: retiredCert }, global: { plugins: [router] } })
+
+    await wrapper.find('button.favorite-btn').trigger('click')
+    expect(useUserFavoritesStore().isFavorite(code)).toBe(true)
+    wrapper.findComponent({ name: 'ConfirmModal' }).vm.$emit(answer)
+    await wrapper.vm.$nextTick()
+
+    expect(useUserFavoritesStore().isFavorite(code)).toBe(stays)
+    expect(wrapper.findComponent({ name: 'ConfirmModal' }).exists()).toBe(false)
   })
 })

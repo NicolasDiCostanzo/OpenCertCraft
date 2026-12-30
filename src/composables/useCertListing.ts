@@ -11,13 +11,16 @@ export function useCertListing() {
   const progressStore = useUserProgressStore()
   const favoritesStore = useUserFavoritesStore()
 
+  function hasProgress(code: string): boolean {
+    return Object.keys(progressStore.byExamCode[code] ?? {}).length > 0
+  }
+
+  function hasQuizData(code: string): boolean {
+    return historyStore.byCertCode(code).length > 0 || hasProgress(code)
+  }
+
   function isListed({ exam, retiredAfter }: CertBundleMeta): boolean {
-    return (
-      !retiredAfter ||
-      favoritesStore.isFavorite(exam.code) ||
-      historyStore.byCertCode(exam.code).length > 0 ||
-      Object.keys(progressStore.byExamCode[exam.code] ?? {}).length > 0
-    )
+    return !retiredAfter || favoritesStore.isFavorite(exam.code) || hasQuizData(exam.code)
   }
 
   function listedGroups(groups: CertFamilyGroup[]): CertFamilyGroup[] {
@@ -26,12 +29,15 @@ export function useCertListing() {
       .filter((group) => group.certs.length > 0)
   }
 
-  function displayName({ name, code }: CertBundleMeta['exam']): string {
+  function displayName({ name, code }: CertBundleMeta['exam'], viewedCode?: string): string {
     const hasListedNamesake = groupedCerts
       .flatMap((group) => group.certs)
-      .some((meta) => meta.exam.code !== code && meta.exam.name === name && isListed(meta))
+      .some(
+        (meta) =>
+          meta.exam.code !== code && meta.exam.name === name && (meta.exam.code === viewedCode || isListed(meta)),
+      )
     return hasListedNamesake ? texts.certNameWithCode(name, code) : name
   }
 
-  return { isListed, listedGroups, displayName }
+  return { hasProgress, hasQuizData, isListed, listedGroups, displayName }
 }

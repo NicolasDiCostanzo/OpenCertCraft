@@ -41,7 +41,7 @@ const progressStore = useUserProgressStore()
 const sessionStore = useQuizSessionStore()
 const preferences = useUserPreferencesStore()
 const favoritesStore = useUserFavoritesStore()
-const { isListed, displayName } = useCertListing()
+const { hasProgress, isListed, displayName } = useCertListing()
 
 const cert = computed(() => getCert(props.certCode))
 const entries = computed(() => historyStore.byCertCode(props.certCode))
@@ -83,11 +83,15 @@ const relatedCerts = computed(() =>
   familyCerts.value.filter((meta) => meta.exam.code !== props.certCode && isListed(meta)),
 )
 
-const resetMessage = computed(() =>
-  certMeta.value?.retiredAfter && !favoritesStore.isFavorite(props.certCode)
-    ? `${texts.resetAllMessage} ${texts.resetAllHidesCert(props.certCode)}`
-    : texts.resetAllMessage,
+function withRetirementWarning(message: string, removesAllData: boolean): string {
+  const hidesCert = removesAllData && certMeta.value?.retiredAfter && !favoritesStore.isFavorite(props.certCode)
+  return hidesCert ? `${message} ${texts.hidesRetiredCert(props.certCode)}` : message
+}
+
+const deleteMessage = computed(() =>
+  withRetirementWarning(texts.deleteQuizMessage, entries.value.length === 1 && !hasProgress(props.certCode)),
 )
+const resetMessage = computed(() => withRetirementWarning(texts.resetAllMessage, true))
 
 const deleteTargetId = ref<string | null>(null)
 const showResetModal = ref(false)
@@ -326,7 +330,7 @@ function reviewWrong() {
       <ul class="related__list">
         <li v-for="meta in relatedCerts" :key="meta.exam.code">
           <RouterLink :to="{ name: 'quiz-dashboard', params: { certCode: meta.exam.code } }">
-            {{ displayName(meta.exam) }}
+            {{ displayName(meta.exam, props.certCode) }}
           </RouterLink>
         </li>
       </ul>
@@ -335,7 +339,7 @@ function reviewWrong() {
     <ConfirmModal
       v-if="deleteTargetId"
       :title="texts.deleteQuizTitle"
-      :message="texts.deleteQuizMessage"
+      :message="deleteMessage"
       :confirm-label="texts.delete"
       :cancel-label="texts.cancel"
       @confirm="confirmDelete"

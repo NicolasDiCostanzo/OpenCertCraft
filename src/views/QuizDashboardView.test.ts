@@ -589,7 +589,24 @@ describe('QuizDashboardView replay', () => {
       await reset!.trigger('click')
 
       const message: string = wrapper.findComponent({ name: 'ConfirmModal' }).props('message')
-      expect(message.includes(texts.resetAllHidesCert('TEST'))).toBe(warns)
+      expect(message.includes(texts.hidesRetiredCert('TEST'))).toBe(warns)
+    })
+
+    it.each([
+      { name: 'the only entry and no progress', entryIds: ['h1'], answered: false, warns: true },
+      { name: 'the only entry but some progress', entryIds: ['h1'], answered: true, warns: false },
+      { name: 'one of two entries', entryIds: ['h1', 'h2'], answered: false, warns: false },
+    ])('warns before deleting $name: $warns', async ({ entryIds, answered, warns }) => {
+      useUserFavoritesStore().certCodes = []
+      useQuizHistoryStore().entries = entryIds.map((id) => ({ ...makeMergeEntry(id, 1, 2, {}), certCode: 'TEST' }))
+      if (answered) useUserProgressStore().recordAnswer('TEST', 'q1', true)
+      const wrapper = await mountDashboard([{ ...testMeta, retiredAfter }])
+
+      wrapper.findComponent({ name: 'QuizHistoryList' }).vm.$emit('request-delete', 'h1')
+      await wrapper.vm.$nextTick()
+
+      const message: string = wrapper.findComponent({ name: 'ConfirmModal' }).props('message')
+      expect(message.includes(texts.hidesRetiredCert('TEST'))).toBe(warns)
     })
   })
 })
