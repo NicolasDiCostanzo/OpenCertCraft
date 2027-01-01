@@ -6,7 +6,7 @@ export interface CertFamily {
 
 export const CERT_FAMILIES: readonly CertFamily[] = [
   { id: 'aws', label: 'AWS', codes: ['DVA-C02', 'DVA-C03', 'CLF-C02', 'SAA-C03'] },
-  { id: 'azure', label: 'Microsoft Azure', codes: ['AZ-900'] },
+  { id: 'azure', label: 'Microsoft Azure', codes: ['AZ-900', 'AZ-104'] },
   { id: 'anthropic', label: 'Anthropic', codes: ['CCA-F', 'CCA-F-exam-topics', 'CCAO-F', 'CCAR-P', 'CCDV-F'] },
   { id: 'gcp', label: 'Google Cloud', codes: ['GCP-ACE'] },
   { id: 'kubernetes', label: 'Kubernetes', codes: ['CKA', 'CKS'] },

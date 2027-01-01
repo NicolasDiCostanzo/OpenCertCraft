@@ -209,6 +209,29 @@
     "questionCount": 408
   },
   {
+    "file": "AZ-104 questions.json",
+    "exam": {
+      "name": "Microsoft Azure Administrator",
+      "code": "AZ-104",
+      "totalQuestions": 50,
+      "timeLimitMinutes": 120,
+      "passingScore": {
+        "passingScore": 700,
+        "scale": 1000
+      },
+      "weights": {
+        "Manage Azure identities and governance": 24.32,
+        "Implement and manage storage": 18.92,
+        "Deploy and manage Azure compute resources": 24.32,
+        "Implement and manage virtual networking": 18.92,
+        "Monitor and maintain Azure resources": 13.51
+      },
+      "overview": "For Azure administrators who implement, manage and monitor an organization's Azure environment. Covers identities and governance, storage, compute, virtual networking, and monitoring and maintaining resources, with experience expected in PowerShell, the Azure CLI, the portal and ARM or Bicep templates.",
+      "officialUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104"
+    },
+    "questionCount": 500
+  },
+  {
     "file": "GCP-ACE questions.json",
     "exam": {
       "name": "Google Cloud Associate Cloud Engineer",

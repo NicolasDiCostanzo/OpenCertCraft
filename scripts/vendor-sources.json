@@ -30,6 +30,12 @@
       "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900"
     ]
   },
+  "AZ-104": {
+    "vendor": "Microsoft",
+    "guide": [
+      "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104"
+    ]
+  },
   "CKA": {
     "vendor": "CNCF",
     "guide": [
