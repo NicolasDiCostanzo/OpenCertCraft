@@ -2,6 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classifyFindings, hasFindings, loadBaseline, mergeSnapshots, priorVerdict, REVIEW_STATUS } from './llm-baseline.mjs';
+import { extractGuideText } from './llm-guide.mjs';
 import { buildReport } from './llm-report.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -10,23 +11,9 @@ const SOURCES_PATH = join(ROOT, 'scripts', 'vendor-sources.json');
 const DEFAULT_MODEL = 'claude-haiku-4-5-20251001';
 
 const FETCH_TIMEOUT_MS = 30000;
-const MAX_GUIDE_CHARS = 60000;
 const MAX_BUNDLE_CHARS = 20000;
 const MAX_PDF_BYTES = 20 * 1024 * 1024;
-
-function stripHtml(html) {
-  return html
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/[ \t]+/g, ' ')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
+const MAX_HTML_BYTES = 5 * 1024 * 1024;
 
 async function readAllBytes(response, maxBytes) {
   const reader = response.body?.getReader();
@@ -72,22 +59,11 @@ async function fetchGuideText(url) {
       if (!(bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46)) return { ok: false, reason: 'NOT_PDF' };
       return { ok: true, pdf: Buffer.from(bytes).toString('base64') };
     }
-    const reader = response.body?.getReader();
-    if (!reader) return { ok: false, reason: 'EMPTY_PAGE' };
-    const decoder = new TextDecoder();
-    let text = '';
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      text += decoder.decode(value, { stream: true });
-      if (text.length > MAX_GUIDE_CHARS) {
-        await reader.cancel().catch(() => undefined);
-        break;
-      }
-    }
-    text += decoder.decode();
+    const bytes = await readAllBytes(response, MAX_HTML_BYTES);
+    if (bytes === undefined) return { ok: false, reason: 'PAGE_TOO_LARGE' };
+    const text = extractGuideText(new TextDecoder().decode(bytes));
     if (text.length < 500) return { ok: false, reason: 'EMPTY_PAGE' };
-    return { ok: true, text: stripHtml(text).slice(0, MAX_GUIDE_CHARS) };
+    return { ok: true, text };
   } catch (error) {
     return { ok: false, reason: error.name === 'AbortError' ? 'TIMEOUT' : String(error.message ?? error) };
   } finally {
