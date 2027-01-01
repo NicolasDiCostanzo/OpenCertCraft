@@ -232,6 +232,31 @@
     "questionCount": 500
   },
   {
+    "file": "TA-004 questions.json",
+    "exam": {
+      "name": "HashiCorp Certified: Terraform Associate (004)",
+      "code": "TA-004",
+      "totalQuestions": 57,
+      "timeLimitMinutes": 60,
+      "passingScore": {
+        "passingScore": 70
+      },
+      "weights": {
+        "Infrastructure as Code (IaC) with Terraform": 12.5,
+        "Terraform fundamentals": 12.5,
+        "Core Terraform workflow": 12.5,
+        "Terraform configuration": 12.5,
+        "Terraform modules": 12.5,
+        "Terraform state management": 12.5,
+        "Maintain infrastructure with Terraform": 12.5,
+        "HCP Terraform": 12.5
+      },
+      "overview": "For people who want to show foundational Terraform knowledge and skills, tested on Terraform 1.12. Covers infrastructure as code concepts, providers and state, the core workflow, configuration, modules, state management, maintaining infrastructure and HCP Terraform.",
+      "officialUrl": "https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004"
+    },
+    "questionCount": 107
+  },
+  {
     "file": "GCP-ACE questions.json",
     "exam": {
       "name": "Google Cloud Associate Cloud Engineer",

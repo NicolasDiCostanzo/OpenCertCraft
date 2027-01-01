@@ -36,6 +36,12 @@
       "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104"
     ]
   },
+  "TA-004": {
+    "vendor": "HashiCorp",
+    "guide": [
+      "https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004"
+    ]
+  },
   "CKA": {
     "vendor": "CNCF",
     "guide": [
