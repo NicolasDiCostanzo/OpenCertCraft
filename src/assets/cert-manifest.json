@@ -280,6 +280,30 @@
     "questionCount": 107
   },
   {
+    "file": "DBX-DEA questions.json",
+    "exam": {
+      "name": "Databricks Certified Data Engineer Associate",
+      "code": "DBX-DEA",
+      "totalQuestions": 45,
+      "timeLimitMinutes": 90,
+      "passingScore": {
+        "passingScore": 80
+      },
+      "weights": {
+        "Databricks Intelligence Platform": 6,
+        "Data Ingestion and Loading": 21,
+        "Data Transformation and Modeling": 22,
+        "Working with Lakeflow Jobs": 16,
+        "Implementing CI/CD": 10,
+        "Troubleshooting, Monitoring, and Optimization": 10,
+        "Governance and Security": 15
+      },
+      "overview": "Covers foundational data engineering on the Databricks Platform: data ingestion, transformation and modeling, Lakeflow Jobs, CI/CD, troubleshooting and optimization, and governance and security. Databricks publishes no passing score: the 80% used here is a practice target.",
+      "officialUrl": "https://www.databricks.com/learn/certification/data-engineer-associate"
+    },
+    "questionCount": 205
+  },
+  {
     "file": "GCP-ACE questions.json",
     "exam": {
       "name": "Google Cloud Associate Cloud Engineer",
