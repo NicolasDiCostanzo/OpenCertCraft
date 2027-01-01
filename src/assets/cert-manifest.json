@@ -188,6 +188,27 @@
     "questionCount": 143
   },
   {
+    "file": "AZ-900 questions.json",
+    "exam": {
+      "name": "Microsoft Azure Fundamentals",
+      "code": "AZ-900",
+      "totalQuestions": 40,
+      "timeLimitMinutes": 45,
+      "passingScore": {
+        "passingScore": 700,
+        "scale": 1000
+      },
+      "weights": {
+        "Describe cloud concepts": 28.21,
+        "Describe Azure architecture and services": 38.46,
+        "Describe Azure management and governance": 33.33
+      },
+      "overview": "For technology professionals who want to show foundational knowledge of cloud concepts and Microsoft Azure. Covers cloud concepts, Azure architecture and services (compute, networking, storage, identity and security), and the tools used to manage and govern Azure.",
+      "officialUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900"
+    },
+    "questionCount": 408
+  },
+  {
     "file": "GCP-ACE questions.json",
     "exam": {
       "name": "Google Cloud Associate Cloud Engineer",
