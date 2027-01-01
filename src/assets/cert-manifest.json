@@ -66,6 +66,28 @@
     "questionCount": 716
   },
   {
+    "file": "SAA-C03 questions.json",
+    "exam": {
+      "name": "AWS Certified Solutions Architect - Associate",
+      "code": "SAA-C03",
+      "totalQuestions": 65,
+      "timeLimitMinutes": 130,
+      "passingScore": {
+        "passingScore": 720,
+        "scale": 1000
+      },
+      "weights": {
+        "Design Secure Architectures": 30,
+        "Design Resilient Architectures": 26,
+        "Design High-Performing Architectures": 24,
+        "Design Cost-Optimized Architectures": 20
+      },
+      "overview": "For people in a solutions architect role, with at least a year of hands-on experience designing on AWS. Covers designing secure, resilient, high-performing and cost-optimized architectures based on the AWS Well-Architected Framework, and reviewing existing solutions to improve them.",
+      "officialUrl": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html"
+    },
+    "questionCount": 199
+  },
+  {
     "file": "CCA-F questions.json",
     "displayCode": "CCA-F-legacy",
     "exam": {

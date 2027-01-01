@@ -18,6 +18,12 @@
       "https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf"
     ]
   },
+  "SAA-C03": {
+    "vendor": "AWS",
+    "guide": [
+      "https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf"
+    ]
+  },
   "CKA": {
     "vendor": "CNCF",
     "guide": [
