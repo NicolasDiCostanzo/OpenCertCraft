@@ -42,6 +42,12 @@
       "https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004"
     ]
   },
+  "AIF-C01": {
+    "vendor": "AWS",
+    "guide": [
+      "https://docs.aws.amazon.com/pdfs/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.pdf"
+    ]
+  },
   "CKA": {
     "vendor": "CNCF",
     "guide": [

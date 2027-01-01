@@ -66,6 +66,29 @@
     "questionCount": 716
   },
   {
+    "file": "AIF-C01 questions.json",
+    "exam": {
+      "name": "AWS Certified AI Practitioner",
+      "code": "AIF-C01",
+      "totalQuestions": 65,
+      "timeLimitMinutes": 90,
+      "passingScore": {
+        "passingScore": 700,
+        "scale": 1000
+      },
+      "weights": {
+        "Fundamentals of AI and ML": 20,
+        "Fundamentals of GenAI": 24,
+        "Applications of Foundation Models": 28,
+        "Guidelines for Responsible AI": 14,
+        "Security, Compliance, and Governance for AI Solutions": 14
+      },
+      "overview": "For people with up to six months of exposure to AI and machine learning on AWS who use these solutions without necessarily building them. Covers the fundamentals of AI, ML and generative AI, applications of foundation models, responsible AI, and the security, compliance and governance of AI solutions.",
+      "officialUrl": "https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html"
+    },
+    "questionCount": 408
+  },
+  {
     "file": "SAA-C03 questions.json",
     "exam": {
       "name": "AWS Certified Solutions Architect - Associate",

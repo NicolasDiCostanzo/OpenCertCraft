@@ -30,7 +30,7 @@ Built with **Vue 3 + TypeScript + Vite**, pinned with **Pinia**. The frontend is
 The **question text and answer keys** come from the community-shared sources themselves, with some reformatting on import (for example, reshuffled options, or yes/no statement sets turned into multi-select questions). How much a key has been corroborated depends on the source:
 
 - **Sources with community votes:** the key is the most-accepted community answer, checked against vote counts where available, and flagged for review when the source was ambiguous.
-- **Public GitHub question banks** (SAA-C03, AZ-900, AZ-104, TA-004 and part of DVA-C03): there are no votes, the key is the repository's own, and only a sample from each was checked against the official documentation. We don't know how these banks were written, including whether an LLM was involved.
+- **Public GitHub question banks** (AIF-C01, SAA-C03, AZ-900, AZ-104, TA-004 and part of DVA-C03): there are no votes, the key is the repository's own, and only a sample from each was checked against the official documentation. We don't know how these banks were written, including whether an LLM was involved.
 
 Either way, a key is only as good as its source.
 
