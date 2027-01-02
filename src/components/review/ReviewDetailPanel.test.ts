@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
+import { texts } from '../../texts/en'
 import { buildExplainUrl } from '../../utils/explainPrompt'
 import {
   correctSingle,
@@ -29,6 +30,14 @@ describe('ReviewDetailPanel explain link', () => {
 
     expect(link.exists()).toBe(true)
     expect(link.attributes('href')).toBe(buildExplainUrl(singleQuestion, answer, CERT_NAME))
+  })
+
+  it.each([
+    { label: 'unanswered', answer: null, shown: true },
+    { label: 'wrong', answer: wrongSingle, shown: true },
+    { label: 'correct', answer: correctSingle, shown: false },
+  ])('correct answer visibility for a $label question: $shown', ({ answer, shown }) => {
+    expect(mountPanel(answer).text().includes(texts.correctAnswer)).toBe(shown)
   })
 
   it('shows an empty selection like an unanswered question', () => {

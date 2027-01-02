@@ -73,8 +73,8 @@ function goPrev() {
 
 function finishQuiz() {
   if (!session.value || session.value.finished) return
-  for (const [questionId, answer] of Object.entries(session.value.answers)) {
-    progressStore.recordAnswer(session.value.certCode, questionId, answer.correct)
+  for (const { id } of session.value.questions) {
+    progressStore.recordAnswer(session.value.certCode, id, session.value.answers[id]?.correct ?? false)
   }
   const cert = getCert(certCode.value)
   if (!cert) return

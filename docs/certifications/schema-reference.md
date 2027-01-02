@@ -214,9 +214,9 @@ Progress is **not** part of the cert bundle. It is per-browser, per-user state s
 ```ts
 interface QuestionProgress {
   questionId: string            // matches Question.id
-  attempts: number              // total times answered
+  attempts: number              // total times asked in a finished quiz, answered or not
   timesCorrect: number
-  timesWrong: number
+  timesWrong: number            // includes unanswered questions
   flagged: boolean              // user-marked for review
   lastSeenAt: number            // epoch ms
 }
