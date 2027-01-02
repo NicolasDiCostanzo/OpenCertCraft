@@ -18,6 +18,42 @@
       "https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf"
     ]
   },
+  "SAA-C03": {
+    "vendor": "AWS",
+    "guide": [
+      "https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf"
+    ]
+  },
+  "AZ-900": {
+    "vendor": "Microsoft",
+    "guide": [
+      "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900"
+    ]
+  },
+  "AZ-104": {
+    "vendor": "Microsoft",
+    "guide": [
+      "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104"
+    ]
+  },
+  "TA-004": {
+    "vendor": "HashiCorp",
+    "guide": [
+      "https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004"
+    ]
+  },
+  "AIF-C01": {
+    "vendor": "AWS",
+    "guide": [
+      "https://docs.aws.amazon.com/pdfs/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.pdf"
+    ]
+  },
+  "DBX-DEA": {
+    "vendor": "Databricks",
+    "guide": [
+      "https://www.databricks.com/sites/default/files/2026-10/Databricks-Certified-Data-Engineer-Associate-Exam-Guide-August-2026.pdf"
+    ]
+  },
   "CKA": {
     "vendor": "CNCF",
     "guide": [

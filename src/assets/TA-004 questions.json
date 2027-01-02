@@ -1,0 +1,2020 @@
+{
+  "version": 2,
+  "exam": {
+    "name": "HashiCorp Certified: Terraform Associate (004)",
+    "code": "TA-004",
+    "totalQuestions": 57,
+    "timeLimitMinutes": 60,
+    "passingScore": {
+      "passingScore": 70
+    },
+    "weights": {
+      "Infrastructure as Code (IaC) with Terraform": 12.5,
+      "Terraform fundamentals": 12.5,
+      "Core Terraform workflow": 12.5,
+      "Terraform configuration": 12.5,
+      "Terraform modules": 12.5,
+      "Terraform state management": 12.5,
+      "Maintain infrastructure with Terraform": 12.5,
+      "HCP Terraform": 12.5
+    },
+    "overview": "For people who want to show foundational Terraform knowledge and skills, tested on Terraform 1.12. Covers infrastructure as code concepts, providers and state, the core workflow, configuration, modules, state management, maintaining infrastructure and HCP Terraform.",
+    "officialUrl": "https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004"
+  },
+  "themes": {
+    "skills": [
+      "apply",
+      "complex-types",
+      "custom-conditions",
+      "dependencies",
+      "destroy",
+      "drift",
+      "expressions-functions",
+      "formatting",
+      "hcp-governance",
+      "hcp-infrastructure",
+      "hcp-integration",
+      "hcp-workspaces-projects",
+      "iac-advantages",
+      "iac-basics",
+      "import",
+      "init",
+      "local-backend",
+      "logging",
+      "module-scope",
+      "module-sources",
+      "module-usage",
+      "module-versions",
+      "multi-cloud",
+      "multiple-providers",
+      "plan",
+      "provider-versions",
+      "providers",
+      "references",
+      "remote-state",
+      "resources-data-sources",
+      "sensitive-data",
+      "state-basics",
+      "state-inspection",
+      "state-locking",
+      "validate",
+      "variables-outputs",
+      "workflow"
+    ]
+  },
+  "questions": [
+    {
+      "id": "1",
+      "question": "Complete the sentence. Infrastructure as Code (IaC) is ________.",
+      "options": [
+        "the practice of documenting infrastructure in a wiki so that engineers can rebuild it by hand",
+        "the practice of defining, provisioning and managing infrastructure through machine-readable configuration files that can be versioned, reviewed and reused",
+        "a scripting technique that can only configure software on servers that already exist",
+        "a monitoring practice that records every change made through a cloud provider's web console"
+      ],
+      "answers": "B",
+      "topic": "Infrastructure as Code (IaC) with Terraform",
+      "explanation": "Infrastructure as Code means you describe infrastructure (networks, servers, databases, DNS records, permissions) in configuration files that a tool reads and acts on. Because the definition is code, it can live in version control, go through code review, be reused through modules, and be applied the same way every time. Terraform does this with HCL files and a plan/apply workflow.\n\nA is wrong: a wiki page is documentation that a human follows by hand. Nothing is machine-readable or executable, so it drifts from reality the moment someone forgets a step.\n\nC is wrong: IaC isn't limited to configuring software on existing servers. That describes configuration management tools in their traditional role. Terraform creates the servers, networks and everything else in the first place.\n\nD is wrong: recording console changes is auditing (for example, a cloud's activity log). It tells you what happened, but it doesn't define or create anything.",
+      "themes": {
+        "skills": [
+          "iac-basics"
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "question": "How does Terraform create and manage resources on a platform such as AWS or Azure?",
+      "options": [
+        "Terraform converts the configuration into the cloud's native template format (such as CloudFormation or ARM) and submits it",
+        "Terraform requires an agent to be installed on every server it manages, and the agent makes the changes locally",
+        "The Terraform binary contains built-in code for every supported cloud API, and it's updated whenever a cloud adds a service",
+        "Through provider plugins, which are separate executables that Terraform downloads during `terraform init` and that translate resource definitions into calls to the platform's API"
+      ],
+      "answers": "D",
+      "topic": "Terraform fundamentals",
+      "explanation": "Terraform Core knows nothing about AWS, Azure or any other API. Every platform is supported through a provider: a separate plugin binary that `terraform init` downloads from a registry. Terraform Core runs the provider as a child process and talks to it over RPC. The provider defines the resource types and data sources, and turns \"create this `aws_instance`\" into the right API calls.\n\nA is wrong: Terraform doesn't generate CloudFormation or ARM templates. It calls the platform APIs directly through the provider.\n\nB is wrong: Terraform is agentless. It runs wherever you run the CLI (or on HCP Terraform workers) and talks to APIs over the network.\n\nC is wrong: providers are released separately from Terraform, on their own schedule. That's why you version them independently in `required_providers`, and why a new cloud service can appear in a provider without a new Terraform release.",
+      "themes": {
+        "skills": [
+          "providers"
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "question": "Your configuration needs the ID of a VPC that another team created and manages with their own configuration. You must not take over management of the VPC. Which block should you use?",
+      "options": [
+        "An `output` block",
+        "A `resource` block with `lifecycle { prevent_destroy = true }`",
+        "An `import` block",
+        "A `data` block"
+      ],
+      "answers": "D",
+      "topic": "Terraform configuration",
+      "explanation": "A `data` block reads information about an object that exists outside this configuration, such as a VPC owned by another team, and makes its attributes available, for example `data.aws_vpc.shared.id`. Terraform never creates, changes or destroys anything through a data source, so the other team keeps full ownership.\n\nA is wrong: an `output` block exposes values from your configuration. It can't look anything up.\n\nB is wrong: a `resource` block means *this* configuration manages the object. Terraform would try to create a new VPC. `prevent_destroy` only stops Terraform destroying it, it doesn't change who owns it.\n\nC is wrong: an `import` block brings an existing object under management by *this* configuration. That's exactly what you were told not to do, and two configurations managing one VPC will fight each other.",
+      "themes": {
+        "skills": [
+          "resources-data-sources"
+        ]
+      }
+    },
+    {
+      "id": "4",
+      "question": "Two engineers run `terraform apply` at the same moment against the same configuration. The state is stored in an S3 backend with `use_lockfile = true`. What happens?",
+      "options": [
+        "Terraform merges the two sets of changes into one state file when both runs finish",
+        "The first run acquires the state lock, and the second run fails with an error saying it couldn't acquire the state lock",
+        "Both applies run, and whichever finishes last overwrites the state written by the other",
+        "The second run is automatically queued and starts as soon as the first one finishes"
+      ],
+      "answers": "B",
+      "topic": "Terraform state management",
+      "explanation": "With a backend that supports locking, Terraform acquires a lock before any operation that could write state (plan, apply, destroy, import and others). With `use_lockfile = true`, the S3 backend creates a lock file object next to the state. The second engineer's run can't get the lock and fails with \"Error acquiring the state lock\", showing who holds the lock. By default Terraform doesn't wait; you can add `-lock-timeout=5m` to make it retry for a while.\n\nA is wrong: Terraform never merges state files. State is written as one snapshot.\n\nC is wrong: this is exactly the \"last write wins\" corruption that locking exists to prevent.\n\nD is wrong: automatic queueing is how HCP Terraform workspaces behave (runs queue one at a time in a workspace). A plain S3 backend doesn't queue anything.",
+      "themes": {
+        "skills": [
+          "state-locking"
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "question": "Which two statements describe advantages of using Infrastructure as Code? (Choose two.)",
+      "options": [
+        "Infrastructure changes can be reviewed, versioned and rolled back through version control",
+        "The same configuration can create consistent, repeatable environments, such as development, test and production",
+        "It removes the need to keep any record of which resources exist",
+        "It removes the need to understand the underlying cloud platform",
+        "It guarantees that cloud costs will go down"
+      ],
+      "answers": [
+        "A",
+        "B"
+      ],
+      "topic": "Infrastructure as Code (IaC) with Terraform",
+      "explanation": "Putting infrastructure in code brings software engineering practices to it. Changes go through version control and review, so you have history and can return to a known-good version (A). And because the same configuration (often with different variable values) builds each environment, development, test and production stay consistent and repeatable (B).\n\nC is wrong: Terraform specifically keeps a record of what it manages, in state. IaC doesn't remove the need for an inventory.\n\nD is wrong: you still need to understand the platform. Terraform resources map closely to the provider's real API objects, so you have to know what a subnet or a security group is.\n\nE is wrong: IaC can help control cost (for example, by making it easy to destroy test environments), but it guarantees nothing. You can just as easily deploy expensive resources faster.",
+      "themes": {
+        "skills": [
+          "iac-advantages"
+        ]
+      }
+    },
+    {
+      "id": "6",
+      "question": "In the output of `terraform plan`, a resource is shown with the prefix `-/+`. What does this mean?",
+      "options": [
+        "A data source will be read during the apply",
+        "The existing resource will be destroyed, and then a replacement will be created",
+        "The resource will be updated in place",
+        "A replacement will be created first, and then the existing resource will be destroyed"
+      ],
+      "answers": "B",
+      "topic": "Core Terraform workflow",
+      "explanation": "`-/+` means destroy, then create a replacement. You see it when you change an argument that the provider can't update in place, such as an instance's AMI. The plan marks the argument that triggered it with `# forces replacement`. Because the old object is destroyed first, there's a short gap with no object at all.\n\nA is wrong: a data source read is shown as `<=`.\n\nC is wrong: an in-place update is shown as `~`.\n\nD is wrong: create-then-destroy is shown as `+/-`. You only get it when the resource has `lifecycle { create_before_destroy = true }`.",
+      "themes": {
+        "skills": [
+          "plan"
+        ]
+      }
+    },
+    {
+      "id": "7",
+      "question": "A variable named `region` is declared with `default = \"us-east-1\"`. The environment variable `TF_VAR_region` is set to `eu-west-1`. The file `terraform.tfvars` contains `region = \"us-west-2\"`. You run `terraform apply -var=\"region=ap-south-1\"`. Which value does Terraform use?",
+      "options": [
+        "`us-east-1`",
+        "`eu-west-1`",
+        "`ap-south-1`",
+        "`us-west-2`"
+      ],
+      "answers": "C",
+      "topic": "Terraform configuration",
+      "explanation": "Terraform loads variable values in a fixed order, and later sources override earlier ones: the default in the declaration, then `TF_VAR_` environment variables, then `terraform.tfvars`, then `terraform.tfvars.json`, then any `*.auto.tfvars` files (in lexical order), and finally `-var` and `-var-file` options on the command line, in the order you give them. A `-var` on the command line wins.\n\nA is wrong: the default is used only if nothing else sets a value.\n\nB is wrong: `TF_VAR_region` beats only the default.\n\nD is wrong: `terraform.tfvars` beats the environment variable and the default, but loses to `-var`.",
+      "themes": {
+        "skills": [
+          "variables-outputs"
+        ]
+      }
+    },
+    {
+      "id": "8",
+      "question": "Which option lists the HCP Terraform organizational hierarchy from the largest container to the smallest?",
+      "options": [
+        "Organization, project, workspace",
+        "Workspace, project, organization",
+        "Project, organization, workspace",
+        "Organization, workspace, project"
+      ],
+      "answers": "A",
+      "topic": "HCP Terraform",
+      "explanation": "An organization is the top-level container: it holds teams, settings, the private registry, policies and billing. Inside it, projects group related workspaces, and you can grant team access and attach variable sets at project level. Workspaces sit inside projects; each has its own state, variables and run history.\n\nB is wrong: it lists the hierarchy upside down.\n\nC is wrong: projects live inside an organization, not the other way round.\n\nD is wrong: workspaces belong to projects, not projects to workspaces.",
+      "themes": {
+        "skills": [
+          "hcp-workspaces-projects"
+        ]
+      }
+    },
+    {
+      "id": "9",
+      "question": "A `required_providers` block contains `version = \"~> 5.2\"` for the AWS provider. Which provider versions does this constraint allow?",
+      "options": [
+        "Any version that is 5.2.0 or later, including 6.x and above",
+        "Any version that is 5.2.0 or later, but earlier than 6.0.0",
+        "Exactly version 5.2.0",
+        "Only versions 5.2.0 to 5.2.x"
+      ],
+      "answers": "B",
+      "topic": "Terraform fundamentals",
+      "explanation": "The pessimistic constraint operator `~>` allows only the rightmost version component you wrote to increase. With `~> 5.2`, the rightmost component is the minor version, so 5.2, 5.3 ... 5.99 are allowed, but 6.0 isn't. It's the same as `>= 5.2.0, < 6.0.0`.\n\nA is wrong: `~>` always sets an upper bound. Without one, you'd write `>= 5.2`.\n\nC is wrong: an exact pin is written `= 5.2.0` or just `5.2.0`.\n\nD is wrong: that's what `~> 5.2.0` would mean (only the patch number may increase).",
+      "themes": {
+        "skills": [
+          "provider-versions"
+        ]
+      }
+    },
+    {
+      "id": "10",
+      "question": "For which module source type can you use the `version` argument inside a `module` block?",
+      "options": [
+        "An HTTP URL that points to a zip archive",
+        "A module registry, such as the public Terraform Registry or an HCP Terraform private registry",
+        "A generic Git repository URL",
+        "A local path, such as `./modules/network`"
+      ],
+      "answers": "B",
+      "topic": "Terraform modules",
+      "explanation": "The `version` argument in a `module` block works only for modules installed from a registry: the public Terraform Registry or a private registry (such as HCP Terraform's). The registry knows the module's published versions, so Terraform can pick the newest one that matches your constraint.\n\nA is wrong: an HTTP archive URL points to one specific file. To change version, you change the URL.\n\nC is wrong: for Git sources you pin with the `ref` query parameter in the URL, such as `?ref=v1.2.0`. Using `version` with a Git source gives an error.\n\nD is wrong: local path modules are read straight from disk. There's nothing to version; they change when the files change.",
+      "themes": {
+        "skills": [
+          "module-sources"
+        ]
+      }
+    },
+    {
+      "id": "11",
+      "question": "A `terraform apply` is failing with an unclear error. You want Terraform to write the most detailed log it can produce to the file `./terraform-debug.log`. What should you do before running the command again?",
+      "options": [
+        "Run `terraform apply -verbose > ./terraform-debug.log`",
+        "Set `TF_LOG=DEBUG` and nothing else",
+        "Set `TF_LOG=TRACE` and `TF_LOG_PATH=./terraform-debug.log`",
+        "Set `TF_LOG_PATH=./terraform-debug.log` and nothing else"
+      ],
+      "answers": "C",
+      "topic": "Maintain infrastructure with Terraform",
+      "explanation": "`TF_LOG` turns logging on and sets the level. `TRACE` is the most verbose level (the others are `DEBUG`, `INFO`, `WARN` and `ERROR`, and `JSON` gives trace-level output in JSON format). `TF_LOG_PATH` sends the log to a file instead of standard error. You need both: `TF_LOG_PATH` on its own does nothing, because logging is only on when `TF_LOG` is set.\n\nA is wrong: Terraform has no `-verbose` flag. Logging is controlled by environment variables.\n\nB is wrong: `DEBUG` is less detailed than `TRACE`, and without `TF_LOG_PATH` the logs go to the terminal, not to the file.\n\nD is wrong: without `TF_LOG`, no log is written.",
+      "themes": {
+        "skills": [
+          "logging"
+        ]
+      }
+    },
+    {
+      "id": "12",
+      "question": "A configuration contains `resource \"aws_instance\" \"web\"` with `count = 3`. Which expression returns the public IP address of the first instance?",
+      "options": [
+        "`aws_instance.web.public_ip`",
+        "`aws_instance[\"web\"][0].public_ip`",
+        "`aws_instance.web[0].public_ip`",
+        "`aws_instance.web[1].public_ip`"
+      ],
+      "answers": "C",
+      "topic": "Terraform configuration",
+      "explanation": "A resource with `count` becomes a list of instances, indexed from zero. The first one is `aws_instance.web[0]`, and its public IP is `aws_instance.web[0].public_ip`.\n\nA is wrong: once a resource has `count`, you must use an index. Without one you'd get an error saying the resource has `count` set.\n\nB is wrong: the reference syntax is `<TYPE>.<NAME>[<INDEX>]`. Map-style keys like `[\"web\"]` are used for instances created with `for_each`, and they go after the name, not after the type.\n\nD is wrong: index `1` is the second instance. Indexes start at 0.",
+      "themes": {
+        "skills": [
+          "references"
+        ]
+      }
+    },
+    {
+      "id": "13",
+      "question": "True or false? `terraform validate` contacts the provider APIs to confirm that the AMI IDs, instance types and regions used in the configuration actually exist.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answers": "B",
+      "topic": "Core Terraform workflow",
+      "explanation": "`terraform validate` checks the configuration itself: HCL syntax, argument names and types, references to things that exist in the configuration, and so on. It doesn't access remote services: no state, no provider APIs. So it can't tell you that an AMI ID doesn't exist or an instance type isn't offered in a region. You find those problems at plan or apply time, when the provider calls the API.",
+      "themes": {
+        "skills": [
+          "validate"
+        ]
+      }
+    },
+    {
+      "id": "14",
+      "question": "A configuration has no `backend` block and no `cloud` block. After the first successful `terraform apply`, where is the state stored, and what happens to it on the next apply?",
+      "options": [
+        "In `terraform.tfstate` in the working directory; before it's updated, the previous version is saved as `terraform.tfstate.backup`",
+        "In `.terraform/terraform.tfstate`; it is overwritten without a backup",
+        "In HCP Terraform, in a workspace that Terraform creates automatically",
+        "In `~/.terraform.d/terraform.tfstate`, shared by every configuration on the machine"
+      ],
+      "answers": "A",
+      "topic": "Terraform state management",
+      "explanation": "With no `backend` or `cloud` block, Terraform uses the local backend. State is written to `terraform.tfstate` in the working directory. Each time the state is updated, Terraform first keeps the previous version as `terraform.tfstate.backup`, which is handy for recovering from a mistake.\n\nB is wrong: `.terraform/terraform.tfstate` exists when you use a remote backend, but it holds the cached backend configuration, not your resources' state. Easily confused, often tested.\n\nC is wrong: HCP Terraform is used only if you configure a `cloud` block.\n\nD is wrong: `~/.terraform.d` holds CLI-level things such as credentials and an optional plugin cache. State is per configuration, never shared like that.",
+      "themes": {
+        "skills": [
+          "local-backend"
+        ]
+      }
+    },
+    {
+      "id": "15",
+      "question": "An `aws_eip` resource has the argument `instance = aws_instance.web.id`. Neither resource uses `depends_on`. What does Terraform do?",
+      "options": [
+        "It creates the resources in alphabetical order of their resource types",
+        "It returns an error, because `depends_on` is required whenever one resource refers to another",
+        "It creates both resources in parallel, because there's no explicit dependency",
+        "It infers a dependency from the reference, and creates the instance before the Elastic IP"
+      ],
+      "answers": "D",
+      "topic": "Terraform configuration",
+      "explanation": "When one resource's argument refers to another resource's attribute, Terraform builds an implicit dependency in its dependency graph. It creates the instance first (because the Elastic IP needs its ID), and destroys in the reverse order. This is the normal and preferred way to express ordering.\n\nA is wrong: Terraform doesn't order by name. File order and block order don't matter either.\n\nB is wrong: `depends_on` is only for hidden dependencies that Terraform can't see from references.\n\nC is wrong: Terraform creates independent resources in parallel, but these two aren't independent; the reference links them.",
+      "themes": {
+        "skills": [
+          "dependencies"
+        ]
+      }
+    },
+    {
+      "id": "16",
+      "question": "Which two are purposes of Terraform state? (Choose two.)",
+      "options": [
+        "Tracking metadata, such as dependencies, so that Terraform can destroy objects in the right order even after they've been removed from the configuration",
+        "Mapping the resources in the configuration to the real-world objects they manage, such as their IDs",
+        "Holding the provider checksums used to verify downloads",
+        "Storing the provider plugin binaries",
+        "Storing a copy of the HCL source code so that the configuration can be rebuilt if it's lost"
+      ],
+      "answers": [
+        "A",
+        "B"
+      ],
+      "topic": "Terraform fundamentals",
+      "explanation": "State is Terraform's record of the world it manages. It maps each resource address (such as `aws_instance.web`) to a real object ID (B). It also stores metadata, including dependencies, so that when you delete a resource block, Terraform still knows the object exists and in what order to destroy it (A). It also caches attribute values, which helps performance on large configurations.\n\nC is wrong: provider checksums are stored in the dependency lock file, `.terraform.lock.hcl`.\n\nD is wrong: provider binaries live in `.terraform/providers` (or a plugin cache), not in state.\n\nE is wrong: state doesn't contain your HCL. Your configuration lives in version control.",
+      "themes": {
+        "skills": [
+          "state-basics"
+        ]
+      }
+    },
+    {
+      "id": "17",
+      "question": "You want to connect a working directory to an HCP Terraform workspace so that `terraform plan` and `terraform apply` run in HCP Terraform (the CLI-driven workflow). What do you add to the configuration?",
+      "options": [
+        "A `terraform_remote_state` data source that points at `app.terraform.io`",
+        "A `backend \"local\"` block with a `hostname` argument",
+        "A `provider \"hcp\"` block with an `organization` argument",
+        "A `cloud` block inside the `terraform` block, naming the organization and the workspace"
+      ],
+      "answers": "D",
+      "topic": "HCP Terraform",
+      "explanation": "The `cloud` block goes inside the top-level `terraform` block:\n\n```hcl\nterraform {\n  cloud {\n    organization = \"acme\"\n    workspaces {\n      name = \"network-prod\"\n    }\n  }\n}\n```\n\nAfter `terraform login` and `terraform init`, plans and applies started from your CLI run in HCP Terraform, and the workspace stores the state. Instead of `name`, you can use `tags` to select a group of workspaces.\n\nA is wrong: `terraform_remote_state` only reads another configuration's outputs. It doesn't change where your runs or state happen.\n\nB is wrong: the local backend keeps state on disk and has no `hostname` argument.\n\nC is wrong: there's an `hcp` provider for managing HashiCorp Cloud Platform resources, but it doesn't connect your working directory to HCP Terraform.",
+      "themes": {
+        "skills": [
+          "hcp-integration"
+        ]
+      }
+    },
+    {
+      "id": "18",
+      "question": "An input variable must hold one server definition with three attributes: `name` (a string), `cpu` (a number) and `public` (a boolean). Each attribute must keep its own type. Which type constraint should you use?",
+      "options": [
+        "`map(string)`",
+        "`tuple([string, number, bool])`",
+        "`object({ name = string, cpu = number, public = bool })`",
+        "`list(any)`"
+      ],
+      "answers": "C",
+      "topic": "Terraform configuration",
+      "explanation": "An `object` type has named attributes, and each attribute has its own type. That's exactly a server definition with a string, a number and a boolean, and you refer to the parts by name, such as `var.server.cpu`.\n\nA is wrong: a map has one element type for every value. Terraform would convert the number and the boolean to strings, so you'd lose the types.\n\nB is wrong: a tuple does allow a different type in each position, but the elements have no names. You'd have to write `var.server[1]` and remember that 1 means CPU. The question asks for attributes, which means object.\n\nD is wrong: `list(any)` is an ordered sequence with no attribute names, and Terraform still needs all elements to share one type.",
+      "themes": {
+        "skills": [
+          "complex-types"
+        ]
+      }
+    },
+    {
+      "id": "19",
+      "question": "A company runs workloads on AWS, on Azure, and on VMware vSphere in its own datacenter. Why is Terraform a good fit?",
+      "options": [
+        "Terraform uses one language and one workflow for all three platforms through their providers, and one configuration can pass values between them",
+        "Terraform allows only one provider per configuration, which keeps each platform isolated",
+        "Terraform turns every cloud's resources into one generic resource type, so the same block deploys unchanged to any platform",
+        "Terraform automatically moves workloads between clouds when one provider has an outage"
+      ],
+      "answers": "A",
+      "topic": "Infrastructure as Code (IaC) with Terraform",
+      "explanation": "Terraform's value in multi-cloud and hybrid setups is one workflow (write, plan, apply), one language (HCL) and one state model for every platform that has a provider. A single configuration can use the AWS, Azure and vSphere providers together and pass values between them, for example an on-premises IP address into a cloud firewall rule.\n\nB is wrong: a configuration can use as many providers as you need.\n\nC is wrong: Terraform does not abstract clouds into generic resources. An `aws_instance` and an `azurerm_linux_virtual_machine` are different resource types with different arguments. You learn each platform's resources; what's shared is the workflow.\n\nD is wrong: Terraform doesn't move workloads or provide failover. It provisions infrastructure when you run it.",
+      "themes": {
+        "skills": [
+          "multi-cloud"
+        ]
+      }
+    },
+    {
+      "id": "20",
+      "question": "You need one map that contains every entry from `var.common_tags` plus the entry `Name = \"web\"`. Which expression should you use?",
+      "options": [
+        "`concat(var.common_tags, { Name = \"web\" })`",
+        "`lookup(var.common_tags, \"Name\", \"web\")`",
+        "`merge(var.common_tags, { Name = \"web\" })`",
+        "`join(var.common_tags, { Name = \"web\" })`"
+      ],
+      "answers": "C",
+      "topic": "Terraform configuration",
+      "explanation": "`merge()` takes any number of maps (or objects) and returns one map containing all their entries. If the same key appears more than once, the last argument wins, so you can also use it to override a default tag.\n\nA is wrong: `concat()` joins lists, not maps.\n\nB is wrong: `lookup()` returns the value of one key from a map, with a default if it's missing. It doesn't combine anything.\n\nD is wrong: `join()` builds a string from a list, using a separator, such as `join(\",\", var.names)`.",
+      "themes": {
+        "skills": [
+          "expressions-functions"
+        ]
+      }
+    },
+    {
+      "id": "21",
+      "question": "An S3 bucket named `acme-logs` was created by hand in the AWS console. You're using Terraform 1.12. You want Terraform to manage the bucket, and you'd like Terraform to write a starting resource block for you. What should you do?",
+      "options": [
+        "Add an `import` block with `to = aws_s3_bucket.logs` and `id = \"acme-logs\"`, run `terraform plan -generate-config-out=generated.tf`, review the generated file, then apply",
+        "Run `terraform state push` with a JSON file that describes the bucket",
+        "Add a `resource \"aws_s3_bucket\" \"logs\"` block with `bucket = \"acme-logs\"` and run `terraform apply`; Terraform detects that the bucket exists and adopts it",
+        "Run `terraform import aws_s3_bucket.logs acme-logs`, which writes the resource block into your configuration"
+      ],
+      "answers": "A",
+      "topic": "Maintain infrastructure with Terraform",
+      "explanation": "Since Terraform 1.5 the recommended way to import is the declarative `import` block:\n\n```hcl\nimport {\n  to = aws_s3_bucket.logs\n  id = \"acme-logs\"\n}\n```\n\nRunning `terraform plan -generate-config-out=generated.tf` makes Terraform write a starting `resource` block for any import target that has no block yet. You review and tidy that file, then `terraform apply` performs the import. Import is planned like any other change, so you see what will happen before anything is written to state.\n\nB is wrong: `terraform state push` uploads a whole state file, overwriting what's there. Hand-crafting state JSON is fragile and unsupported for this.\n\nC is wrong: Terraform doesn't adopt existing objects. It would plan to create a bucket, and the API would reject it because the name already exists.\n\nD is wrong: `terraform import` does import into state, but it doesn't write configuration. You must write the resource block yourself first.",
+      "themes": {
+        "skills": [
+          "import"
+        ]
+      }
+    },
+    {
+      "id": "22",
+      "question": "The root module declares `variable \"environment\"`. A child module called `network` contains a resource that refers to `var.environment`, but the child module doesn't declare a variable named `environment`. What happens?",
+      "options": [
+        "Terraform prompts for a value for the child module's variable",
+        "Terraform reports an error. The child module must declare its own `environment` variable, and the root module must pass a value in the `module` block",
+        "The child module uses an empty string for `var.environment`",
+        "The child module inherits `var.environment` from the root module automatically"
+      ],
+      "answers": "B",
+      "topic": "Terraform modules",
+      "explanation": "Every module has its own variable scope. A child module can only see the variables it declares itself, and the calling module passes values through arguments in the `module` block:\n\n```hcl\nmodule \"network\" {\n  source      = \"./modules/network\"\n  environment = var.environment\n}\n```\n\nInside the child, `variable \"environment\" {}` must exist. Values flow down through input variables and back up through outputs. Nothing is shared implicitly.\n\nA is wrong: Terraform only prompts for undeclared values of root module variables. Here the problem is a reference to a variable that doesn't exist at all.\n\nC is wrong: an undeclared variable is an error, not an empty value.\n\nD is wrong: there's no inheritance of variables between modules. This is deliberate, so a module is self-contained and reusable.",
+      "themes": {
+        "skills": [
+          "module-scope"
+        ]
+      }
+    },
+    {
+      "id": "23",
+      "question": "You run `terraform plan -out=tfplan`. Before you apply it, a teammate applies a different change to the same workspace, which updates the state. You then run `terraform apply tfplan`. What happens?",
+      "options": [
+        "Terraform silently creates a new plan and applies it",
+        "Terraform asks for confirmation, then applies your saved plan",
+        "Terraform refuses to apply, because the saved plan is stale; you must create a new plan",
+        "Terraform applies your saved plan without prompting and overwrites your teammate's changes"
+      ],
+      "answers": "C",
+      "topic": "Core Terraform workflow",
+      "explanation": "A saved plan records the state it was based on. If the state has changed since (here, because your teammate applied), Terraform rejects the plan as stale and tells you to create a new one. This protects you from applying decisions based on an out-of-date view of the world.\n\nA is wrong: Terraform never silently re-plans when you give it a plan file. Running `terraform apply` without a plan file would create a fresh plan, but it would then ask for confirmation.\n\nB is wrong: a saved plan is applied without an interactive approval prompt; the approval is the act of running `apply` with the file. And here it isn't applied at all.\n\nD is wrong: it's true that applying a saved plan normally doesn't prompt, but Terraform checks for staleness first. Overwriting a teammate's work is exactly what it prevents.",
+      "themes": {
+        "skills": [
+          "apply"
+        ]
+      }
+    },
+    {
+      "id": "24",
+      "question": "A configuration includes a `check` block with an `assert` that verifies the application's health endpoint returns HTTP 200. During `terraform apply` the assertion fails. What happens?",
+      "options": [
+        "Terraform stops the apply before making any changes",
+        "Terraform destroys the resource that the check refers to",
+        "The apply fails, and Terraform rolls back all the changes it made",
+        "Terraform reports a warning, and the apply still completes"
+      ],
+      "answers": "D",
+      "topic": "Terraform configuration",
+      "explanation": "`check` blocks are for validation that shouldn't block your workflow. When an assertion in a `check` block fails, Terraform reports a warning and carries on. That's the key difference from preconditions and postconditions, which produce errors and stop the operation. Checks run at the end of plan and apply, and HCP Terraform can also evaluate them continuously as part of health assessments.\n\nA is wrong: a failing `check` never stops anything. Even a failing precondition only stops the operation for that resource.\n\nB is wrong: no custom condition destroys resources.\n\nC is wrong: Terraform never rolls back. Even when an apply fails, the changes already made stay in place and are recorded in state.",
+      "themes": {
+        "skills": [
+          "custom-conditions"
+        ]
+      }
+    },
+    {
+      "id": "25",
+      "question": "Somebody added a tag to an EC2 instance in the AWS console. You want Terraform's state to record the instance's current real-world attributes, but you don't want to change any infrastructure. Which command should you run?",
+      "options": [
+        "`terraform plan -refresh=false`",
+        "`terraform apply`",
+        "`terraform apply -refresh-only`",
+        "`terraform state push`"
+      ],
+      "answers": "C",
+      "topic": "Terraform state management",
+      "explanation": "`terraform apply -refresh-only` reads the current attributes of every managed object from the providers, shows you what changed outside Terraform, and, after you approve, updates the state only. No infrastructure changes. Remember that the configuration still doesn't contain the tag, so the next normal plan will propose removing it, unless you add the tag to the configuration or tell Terraform to ignore it.\n\nA is wrong: `-refresh=false` tells plan to skip reading real-world values, the opposite of what you want, and a plan changes nothing anyway.\n\nB is wrong: a normal apply makes reality match the configuration, so it would remove the manually added tag.\n\nD is wrong: `state push` overwrites the remote state with a local file. It doesn't read anything from the cloud.",
+      "themes": {
+        "skills": [
+          "drift"
+        ]
+      }
+    },
+    {
+      "id": "26",
+      "question": "Which Sentinel policy enforcement level stops a run when the policy fails and cannot be overridden?",
+      "options": [
+        "advisory",
+        "hard-mandatory",
+        "strict",
+        "soft-mandatory"
+      ],
+      "answers": "B",
+      "topic": "HCP Terraform",
+      "explanation": "Sentinel has three enforcement levels. Hard-mandatory stops the run when the policy fails, and nobody can override it; you have to fix the configuration or change the policy. Soft-mandatory also stops the run, but a user with the right permission can override the failure. Advisory only logs a warning.\n\nA is wrong: advisory never blocks a run.\n\nC is wrong: \"strict\" isn't an enforcement level. (OPA policies use their own levels, advisory and mandatory.)\n\nD is wrong: soft-mandatory can be overridden.",
+      "themes": {
+        "skills": [
+          "hcp-governance"
+        ]
+      }
+    },
+    {
+      "id": "27",
+      "question": "A configuration has two `provider \"aws\"` blocks. The second one has `alias = \"west\"` and `region = \"us-west-2\"`. How do you make a resource use the second provider configuration?",
+      "options": [
+        "Add `region = aws.west` to the resource block",
+        "Add `provider = aws.west` to the resource block",
+        "Add `provider = \"west\"` to the resource block",
+        "Add `alias = \"west\"` to the resource block"
+      ],
+      "answers": "B",
+      "topic": "Terraform fundamentals",
+      "explanation": "An aliased provider configuration is referred to as `<PROVIDER>.<ALIAS>`, without quotes, in the resource's `provider` meta-argument:\n\n```hcl\nresource \"aws_s3_bucket\" \"replica\" {\n  provider = aws.west\n  bucket   = \"acme-replica-example\"\n}\n```\n\nResources without a `provider` argument use the default (un-aliased) configuration.\n\nA is wrong: `region` is a provider argument. You don't select a provider by setting a region on a resource.\n\nC is wrong: the value is a reference, not a string, and it must include the provider name: `aws.west`.\n\nD is wrong: `alias` belongs in the `provider` block, not in resources.",
+      "themes": {
+        "skills": [
+          "multiple-providers"
+        ]
+      }
+    },
+    {
+      "id": "28",
+      "question": "True or false? If you set `sensitive = true` on an output, the output's value isn't written to the state file.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answers": "B",
+      "topic": "Terraform configuration",
+      "explanation": "`sensitive = true` only redacts the value in Terraform's CLI output: plan and apply show `(sensitive value)` instead. The real value is still stored in the state file in plain text, because Terraform needs it there. That's why you protect state itself: a remote backend with encryption at rest, tight access control, and never committing state to Git. To keep a value out of state entirely, you need ephemeral values or write-only arguments.",
+      "themes": {
+        "skills": [
+          "sensitive-data"
+        ]
+      }
+    },
+    {
+      "id": "29",
+      "question": "Which command is equivalent to `terraform destroy`?",
+      "options": [
+        "`terraform apply -destroy`",
+        "`terraform plan -destroy`",
+        "`terraform state rm` for every resource",
+        "`terraform apply -replace`"
+      ],
+      "answers": "A",
+      "topic": "Core Terraform workflow",
+      "explanation": "`terraform destroy` is a convenience alias for `terraform apply -destroy`. Both build a plan that destroys every resource managed by the configuration, show it, and ask you to confirm (unless you add `-auto-approve`).\n\nB is wrong: `terraform plan -destroy` only previews a destroy. Nothing is changed. Useful, but not equivalent.\n\nC is wrong: `terraform state rm` makes Terraform forget objects, but leaves them running in the cloud.\n\nD is wrong: `-replace` destroys and recreates a specific resource; it doesn't destroy everything.",
+      "themes": {
+        "skills": [
+          "destroy"
+        ]
+      }
+    },
+    {
+      "id": "30",
+      "question": "You want to rename `aws_instance.app` to `aws_instance.web` in your configuration without destroying and recreating the instance. Which two approaches work? (Choose two.)",
+      "options": [
+        "Rename the block and run `terraform state mv aws_instance.app aws_instance.web`",
+        "Rename the block and add a `moved` block with `from = aws_instance.app` and `to = aws_instance.web`",
+        "Rename the block and run `terraform apply`; Terraform detects the rename automatically",
+        "Run `terraform taint aws_instance.app`",
+        "Run `terraform apply -replace=aws_instance.web`"
+      ],
+      "answers": [
+        "A",
+        "B"
+      ],
+      "topic": "Maintain infrastructure with Terraform",
+      "explanation": "If you just rename a block, Terraform sees one resource disappear and a new one appear, and plans destroy and create. To tell Terraform it's the same object at a new address, either add a `moved` block (B), which is declarative, shows up in the plan, and works for everyone who uses the configuration, including module consumers; or run `terraform state mv` (A), which changes the state immediately and directly. The `moved` block is the recommended modern approach, especially in shared code.\n\nC is wrong: Terraform doesn't guess renames. Without `moved` or `state mv`, the plan shows `-` for the old address and `+` for the new one.\n\nD is wrong: `taint` also marks a resource for replacement (and is deprecated in favor of `-replace`).\n\nE is wrong: `-replace` forces destruction and recreation, the opposite of what you want.",
+      "themes": {
+        "skills": [
+          "state-inspection"
+        ]
+      }
+    },
+    {
+      "id": "31",
+      "question": "A child module called with `module \"vpc\"` declares `output \"vpc_id\"`. How do you refer to that value in the root module?",
+      "options": [
+        "`vpc.outputs.vpc_id`",
+        "`module.vpc.vpc_id`",
+        "`output.vpc.vpc_id`",
+        "`var.vpc_id`"
+      ],
+      "answers": "B",
+      "topic": "Terraform modules",
+      "explanation": "Outputs of a child module are accessed as `module.<MODULE_NAME>.<OUTPUT_NAME>`. Here that's `module.vpc.vpc_id`, which you can pass to other resources or modules, such as `vpc_id = module.vpc.vpc_id`.\n\nA is wrong: the module name alone isn't a valid reference, and there's no `outputs` attribute.\n\nC is wrong: there's no `output.` prefix in Terraform references.\n\nD is wrong: `var.` refers to the current module's own input variables.",
+      "themes": {
+        "skills": [
+          "module-usage"
+        ]
+      }
+    },
+    {
+      "id": "32",
+      "question": "`var.users` is a `list(string)`. You want to create one `aws_iam_user` for each name, keyed by the name, so that removing a name from the middle of the list doesn't affect the other users. Which argument should you use?",
+      "options": [
+        "`for_each = var.users`",
+        "`for_each = toset(var.users)`",
+        "`count = var.users`",
+        "`for_each = length(var.users)`"
+      ],
+      "answers": "B",
+      "topic": "Terraform configuration",
+      "explanation": "`for_each` accepts a map or a set of strings. `toset()` converts the list into a set, and each instance is then keyed by the user name (`aws_iam_user.this[\"alice\"]`). Removing one name only affects that one user. With `count`, users are keyed by position, so removing a name from the middle shifts every later index and Terraform would plan to change or recreate users that you didn't touch.\n\nA is wrong: `for_each` doesn't accept a list directly. You get an error asking for a map or set of strings.\n\nC is wrong: `count` needs a whole number, not a list. Even `count = length(var.users)` would key by index, which is the problem the question wants to avoid.\n\nD is wrong: `length()` returns a number, and `for_each` doesn't accept a number.",
+      "themes": {
+        "skills": [
+          "expressions-functions"
+        ]
+      }
+    },
+    {
+      "id": "33",
+      "question": "A `backend \"s3\"` block contains `region = var.region`. `terraform init` fails. Why, and what's the usual fix?",
+      "options": [
+        "Backend blocks can't refer to input variables or locals; supply the value at init time with partial configuration, for example `-backend-config=\"region=eu-west-1\"`",
+        "The reference must be quoted, as `\"${var.region}\"`",
+        "The variable must be declared in a file that sorts alphabetically before the file containing the `terraform` block",
+        "Backend blocks can refer to locals but not variables; move the value into a `locals` block"
+      ],
+      "answers": "A",
+      "topic": "Terraform state management",
+      "explanation": "The backend is initialized before Terraform evaluates variables, so a `backend` block can only contain literal values. The standard fix is partial configuration: leave the varying arguments out of the block and provide them when you initialize, either as `-backend-config=\"key=value\"` options or as a file (`-backend-config=prod.s3.tfbackend`). This is also how teams keep different environments' backend settings out of the shared code.\n\nB is wrong: quoting and `${}` interpolation don't change anything. Any reference is rejected.\n\nC is wrong: file order makes no difference in Terraform; all `.tf` files in a directory are loaded together.\n\nD is wrong: locals aren't allowed in backend blocks either.",
+      "themes": {
+        "skills": [
+          "remote-state"
+        ]
+      }
+    },
+    {
+      "id": "34",
+      "question": "What is the order of the core Terraform workflow?",
+      "options": [
+        "Write, apply, validate",
+        "Plan, write, apply",
+        "Init, apply, plan",
+        "Write, plan, apply"
+      ],
+      "answers": "D",
+      "topic": "Core Terraform workflow",
+      "explanation": "HashiCorp describes the core workflow as write, plan, apply. You write configuration, you run `terraform plan` to see what Terraform will do, and you run `terraform apply` to make it happen. `terraform init` is the one-time setup that makes the working directory ready, and commands such as `fmt` and `validate` support the \"write\" stage.\n\nA is wrong: validation belongs to the write stage, before plan and apply, not after.\n\nB is wrong: you can't plan something you haven't written.\n\nC is wrong: applying before planning skips the review step, which is the whole point of the plan.",
+      "themes": {
+        "skills": [
+          "workflow"
+        ]
+      }
+    },
+    {
+      "id": "35",
+      "question": "An HCP Terraform workspace uses the VCS-driven workflow and is connected to the `main` branch. A developer opens a pull request against `main`. What does HCP Terraform do?",
+      "options": [
+        "It applies the pull request's changes immediately",
+        "Nothing; runs are only triggered when someone clicks \"Start new run\"",
+        "It runs a destroy plan to show what would be removed",
+        "It runs a speculative plan, which can't be applied, and reports the result on the pull request"
+      ],
+      "answers": "D",
+      "topic": "HCP Terraform",
+      "explanation": "In the VCS-driven workflow, HCP Terraform watches the connected repository. A pull request triggers a speculative plan: a plan-only run that can't be applied. The result appears as a status check on the pull request, so reviewers can see exactly what the change would do. When the pull request is merged into the connected branch, HCP Terraform starts a normal run, which can be applied (automatically, or after manual confirmation, depending on the workspace's apply method).\n\nA is wrong: nothing is applied from an unmerged pull request.\n\nB is wrong: VCS-driven workspaces start runs automatically from repository events; that's the point.\n\nC is wrong: destroy runs are only queued deliberately.",
+      "themes": {
+        "skills": [
+          "hcp-infrastructure"
+        ]
+      }
+    },
+    {
+      "id": "36",
+      "question": "Changing an argument on a resource forces Terraform to replace it. The service must stay available, so the new object must exist before the old one is destroyed. What should you add to the resource?",
+      "options": [
+        "`lifecycle { prevent_destroy = true }`",
+        "`depends_on = [self]`",
+        "`lifecycle { ignore_changes = all }`",
+        "`lifecycle { create_before_destroy = true }`"
+      ],
+      "answers": "D",
+      "topic": "Terraform configuration",
+      "explanation": "By default, Terraform destroys an object before creating its replacement. `create_before_destroy = true` reverses that: the replacement is created first, references move to it, and then the old object is destroyed. In the plan, the symbol changes from `-/+` to `+/-`. Watch out for names that must be unique; you often need a name prefix or a random suffix so both can exist at once.\n\nA is wrong: `prevent_destroy` makes any plan that would destroy the resource fail. You'd be unable to apply the change at all.\n\nB is wrong: `depends_on = [self]` isn't valid, and dependencies control ordering between different resources, not replacement behavior.\n\nC is wrong: `ignore_changes = all` tells Terraform to ignore changes to the resource's arguments, so the change you want would never be applied.",
+      "themes": {
+        "skills": [
+          "dependencies"
+        ]
+      }
+    },
+    {
+      "id": "37",
+      "question": "Which statement about `.terraform.lock.hcl` is correct?",
+      "options": [
+        "It contains machine-specific paths, so you should add it to `.gitignore`",
+        "It records the versions of every module the configuration uses",
+        "It records the exact provider versions and checksums selected by `terraform init`, and you should commit it to version control",
+        "`terraform apply` creates it to stop two people applying at the same time"
+      ],
+      "answers": "C",
+      "topic": "Terraform fundamentals",
+      "explanation": "The dependency lock file records which provider versions `terraform init` selected and the checksums of the packages. Committing it means everyone (and every CI run) uses exactly the same provider versions. To move to newer versions within your constraints, run `terraform init -upgrade`, review the change to the lock file, and commit it.\n\nA is wrong: it contains no machine-specific paths. HashiCorp recommends committing it.\n\nB is wrong: the lock file covers providers only. Module versions are not locked; you control them with `version` constraints or Git refs.\n\nD is wrong: concurrent-run protection is state locking, handled by the backend. The lock file has nothing to do with it.",
+      "themes": {
+        "skills": [
+          "provider-versions"
+        ]
+      }
+    },
+    {
+      "id": "38",
+      "question": "Your production configuration uses a module from the public Terraform Registry. What's the recommended practice?",
+      "options": [
+        "Point `source` at the module's GitHub repository's default branch",
+        "Set `version = \">= 0.0.0\"`",
+        "Leave out the `version` argument, so that you always get the latest improvements",
+        "Set a version constraint, such as `version = \"~> 5.1\"` or an exact version, and upgrade deliberately after testing"
+      ],
+      "answers": "D",
+      "topic": "Terraform modules",
+      "explanation": "Always constrain module versions in production. A new major version can change inputs, outputs or resource addresses, which could cause unexpected replacements. A pessimistic constraint (`~> 5.1`) accepts compatible updates; an exact version gives the most control. Either way, upgrade on purpose, read the changelog, and review the plan.\n\nA is wrong: a branch moves. Pointing at the default branch is the Git equivalent of having no version constraint.\n\nB is wrong: `>= 0.0.0` matches every version, so it's no constraint at all.\n\nC is wrong: without `version`, Terraform installs the newest version, and every new `terraform init` might bring a different one.",
+      "themes": {
+        "skills": [
+          "module-versions"
+        ]
+      }
+    },
+    {
+      "id": "39",
+      "question": "Which two of these keep a secret value out of both the plan and the state? (Choose two.)",
+      "options": [
+        "Passing the secret from an ephemeral input variable to a write-only argument, such as `password_wo` on `aws_db_instance`",
+        "Reading the secret from Vault with an ephemeral resource",
+        "Setting `sensitive = true` on the variable that holds the secret",
+        "Putting the secret in `terraform.tfvars`",
+        "Reading the secret with the `vault_kv_secret_v2` data source"
+      ],
+      "answers": [
+        "A",
+        "B"
+      ],
+      "topic": "Terraform configuration",
+      "explanation": "Ephemeral resources (Terraform 1.10 and later) fetch values, such as a secret from Vault, that exist only for the duration of the run; Terraform never writes them to the plan or state (B). Write-only arguments (Terraform 1.11 and later), usually named with a `_wo` suffix, accept a value, including an ephemeral one, and pass it to the provider without storing it in plan or state (A). Used together, a secret can flow from Vault to a database without ever landing in state.\n\nC is wrong: `sensitive` only hides the value in CLI output. It's still in state.\n\nD is wrong: a `.tfvars` file is just another way to supply a value. The value ends up in state if a resource uses it, and the file itself is a secret on disk (and often accidentally committed).\n\nE is wrong: a data source result is stored in state, so a secret read with a data source is in state in plain text.",
+      "themes": {
+        "skills": [
+          "sensitive-data"
+        ]
+      }
+    },
+    {
+      "id": "40",
+      "question": "Thirty HCP Terraform workspaces in your organization all need the same cloud credentials. You want to manage the credentials in one place. What should you use?",
+      "options": [
+        "A `terraform.tfvars` file committed to each repository",
+        "A variable set, with the credentials stored as sensitive environment variables, applied to the relevant workspaces or projects",
+        "The private registry",
+        "Workspace variables, copied into each workspace by hand"
+      ],
+      "answers": "B",
+      "topic": "HCP Terraform",
+      "explanation": "A variable set is a reusable group of variables that you apply to many workspaces at once, to whole projects, or to the entire organization. Mark cloud credentials as sensitive environment variables: they're then write-only (nobody can read them back in the UI or API) and they're exposed to runs as environment variables, where the provider picks them up. Rotate them once and every workspace gets the new value.\n\nA is wrong: never commit credentials to a repository.\n\nC is wrong: the private registry shares modules and providers, not variables or secrets.\n\nD is wrong: copying into 30 workspaces works, but it's exactly the duplication and rotation pain that variable sets solve.",
+      "themes": {
+        "skills": [
+          "hcp-governance"
+        ]
+      }
+    },
+    {
+      "id": "41",
+      "question": "An EC2 instance managed by Terraform is behaving badly, but its configuration hasn't changed. You want Terraform to destroy and recreate it during the next apply. What's the recommended approach in current Terraform versions?",
+      "options": [
+        "`terraform refresh`",
+        "`terraform taint aws_instance.web`, then `terraform apply`",
+        "`terraform apply -replace=\"aws_instance.web\"`",
+        "`terraform state rm aws_instance.web`, then `terraform apply`"
+      ],
+      "answers": "C",
+      "topic": "Terraform state management",
+      "explanation": "`terraform apply -replace=\"aws_instance.web\"` (or `terraform plan -replace=...` to preview it) plans the replacement of that one object as part of a normal, reviewable plan. It replaced `terraform taint` as the recommended way.\n\nA is wrong: `terraform refresh` (also deprecated) only updates state from the real world. It doesn't recreate anything.\n\nB is wrong: `terraform taint` still works, but it's deprecated. It modifies state immediately, before you've seen a plan, and could affect a teammate's run in between.\n\nD is wrong: `state rm` makes Terraform forget the instance. The next apply creates a second instance and leaves the original running and unmanaged.",
+      "themes": {
+        "skills": [
+          "drift"
+        ]
+      }
+    },
+    {
+      "id": "42",
+      "question": "Terraform's configuration language is declarative. What does that mean?",
+      "options": [
+        "You write the exact steps Terraform must perform, in order",
+        "You describe the end state you want, and Terraform works out which actions are needed, and in what order, to reach it",
+        "Terraform can only create new resources, never change existing ones",
+        "A configuration can only be applied once"
+      ],
+      "answers": "B",
+      "topic": "Infrastructure as Code (IaC) with Terraform",
+      "explanation": "In a declarative language you describe what you want, not how to get there. Terraform compares the desired state (your configuration) with the current state, works out the creates, updates and deletes needed, and orders them from the dependency graph. A direct benefit is idempotence: applying the same configuration again makes no changes, because the world already matches it.\n\nA is wrong: that describes an imperative script.\n\nC is wrong: Terraform updates and deletes as well as creates.\n\nD is wrong: you apply the same configuration as often as you like; each time Terraform only changes what differs.",
+      "themes": {
+        "skills": [
+          "iac-advantages"
+        ]
+      }
+    },
+    {
+      "id": "43",
+      "question": "A CI pipeline runs `terraform plan -detailed-exitcode`. The command exits with code `2`. What does that mean?",
+      "options": [
+        "The plan succeeded and there are no changes",
+        "The plan succeeded and there are changes to apply",
+        "The plan failed with an error",
+        "The plan found drift in data sources only"
+      ],
+      "answers": "B",
+      "topic": "Core Terraform workflow",
+      "explanation": "With `-detailed-exitcode`, `terraform plan` returns 0 when it succeeds with no changes, 1 when there's an error, and 2 when it succeeds and changes are present. Pipelines use it to detect pending changes or drift without parsing text.\n\nA is wrong: \"no changes\" returns 0.\n\nC is wrong: errors return 1.\n\nD is wrong: there's no special exit code for data sources.",
+      "themes": {
+        "skills": [
+          "plan"
+        ]
+      }
+    },
+    {
+      "id": "44",
+      "question": "You add a new `module` block to a configuration that was initialized last week. `terraform plan` fails with an error saying the module isn't installed. What should you run?",
+      "options": [
+        "`terraform init`",
+        "`terraform validate`",
+        "`terraform fmt`",
+        "`terraform apply -refresh-only`"
+      ],
+      "answers": "A",
+      "topic": "Terraform modules",
+      "explanation": "Modules are installed by `terraform init`, into `.terraform/modules`. Each time you add a `module` block or change a module's `source` or `version`, you must run `terraform init` again (or `terraform get`, which only installs modules). That applies even to local path modules, because Terraform needs to record the module in its manifest.\n\nB is wrong: `validate` would fail with the same \"module not installed\" message.\n\nC is wrong: `fmt` only formats files.\n\nD is wrong: a refresh-only apply updates state from real objects. It doesn't install anything.",
+      "themes": {
+        "skills": [
+          "module-usage"
+        ]
+      }
+    },
+    {
+      "id": "45",
+      "question": "What does `terraform login` do?",
+      "options": [
+        "It stores an API token in the state file",
+        "It sets `TF_LOG` so that HCP Terraform can collect logs",
+        "It writes an API token into the `main.tf` file",
+        "It obtains an API token for HCP Terraform (or Terraform Enterprise) and saves it in a credentials file in your home directory"
+      ],
+      "answers": "D",
+      "topic": "HCP Terraform",
+      "explanation": "`terraform login` opens a browser so you can generate a user API token for HCP Terraform (or a Terraform Enterprise hostname you specify), then stores it in `credentials.tfrc.json` under `~/.terraform.d/`. The CLI uses this token for `cloud` block operations and for downloading from the private registry. In CI you'd normally use the `TF_TOKEN_app_terraform_io` environment variable instead of an interactive login.\n\nA is wrong: the state file holds resource data, not CLI credentials.\n\nB is wrong: `TF_LOG` is for local debug logging and has nothing to do with authentication.\n\nC is wrong: tokens must never go into configuration files.",
+      "themes": {
+        "skills": [
+          "hcp-integration"
+        ]
+      }
+    },
+    {
+      "id": "46",
+      "question": "After `terraform init`, where are the downloaded providers stored by default?",
+      "options": [
+        "In the directory that contains the `terraform` binary",
+        "In the `.terraform/providers` directory inside the working directory",
+        "In `~/.terraform.d/plugins`, always",
+        "Inside the state file"
+      ],
+      "answers": "B",
+      "topic": "Terraform fundamentals",
+      "explanation": "`terraform init` downloads providers into `.terraform/providers` inside the working directory. Each working directory gets its own copy, unless you set up a shared plugin cache (`plugin_cache_dir` in the CLI configuration file or the `TF_PLUGIN_CACHE_DIR` environment variable), which saves disk space and download time.\n\nA is wrong: providers aren't installed next to the Terraform binary.\n\nC is wrong: `~/.terraform.d/plugins` is one of the locations Terraform can use for manually installed providers, but it isn't where `init` puts downloads by default.\n\nD is wrong: state never contains provider binaries.",
+      "themes": {
+        "skills": [
+          "providers"
+        ]
+      }
+    },
+    {
+      "id": "47",
+      "question": "`var.environment` must be one of `dev`, `staging` or `prod`. Any other value must be rejected, with a clear message, before Terraform plans any changes. What should you add?",
+      "options": [
+        "A `precondition` block inside the `provider` block",
+        "A `validation` block inside the `variable` block, with a `condition` such as `contains([\"dev\", \"staging\", \"prod\"], var.environment)` and an `error_message`",
+        "A `check` block inside the `variable` block",
+        "A `postcondition` on an output"
+      ],
+      "answers": "B",
+      "topic": "Terraform configuration",
+      "explanation": "Input validation belongs in the variable declaration:\n\n```hcl\nvariable \"environment\" {\n  type = string\n  validation {\n    condition     = contains([\"dev\", \"staging\", \"prod\"], var.environment)\n    error_message = \"environment must be dev, staging or prod.\"\n  }\n}\n```\n\nIf the condition is false, Terraform stops with your error message before it plans anything.\n\nA is wrong: provider blocks don't support preconditions. Preconditions belong in a resource's or data source's `lifecycle` block, or in an output.\n\nC is wrong: `check` blocks are top-level blocks, not nested in variables, and they only warn.\n\nD is wrong: outputs support preconditions, not postconditions, and they're evaluated far too late to reject an input.",
+      "themes": {
+        "skills": [
+          "custom-conditions"
+        ]
+      }
+    },
+    {
+      "id": "48",
+      "question": "You want to use a module stored in a Git repository and pin it to the tag `v1.2.0`. Which `source` value is correct?",
+      "options": [
+        "`source = \"git::https://example.com/acme/network.git\"` with `tag = \"v1.2.0\"`",
+        "`source = \"git::https://example.com/acme/network.git\"` with `version = \"1.2.0\"`",
+        "`source = \"git::https://example.com/acme/network.git?ref=v1.2.0\"`",
+        "`source = \"https://example.com/acme/network.git#v1.2.0\"`"
+      ],
+      "answers": "C",
+      "topic": "Terraform modules",
+      "explanation": "For Git sources, the version is chosen with the `ref` query parameter, which can be a tag, a branch or a commit SHA. The `git::` prefix forces Terraform to treat the URL as a Git repository. Pinning to a tag (or, for maximum safety, a commit SHA) keeps everyone on the same code.\n\nA is wrong: there's no `tag` argument in a `module` block.\n\nB is wrong: `version` is only supported for registry sources. Terraform rejects it here.\n\nD is wrong: `#v1.2.0` isn't how Terraform selects a Git ref, and without `git::` (or a recognized host) the URL isn't treated as a Git repository.",
+      "themes": {
+        "skills": [
+          "module-sources"
+        ]
+      }
+    },
+    {
+      "id": "49",
+      "question": "True or false? The `terraform import` CLI command writes the matching resource block into your configuration automatically.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answers": "B",
+      "topic": "Maintain infrastructure with Terraform",
+      "explanation": "The `terraform import ADDRESS ID` command only writes the object into state. You must write a matching `resource` block before running it (otherwise it fails), and then adjust the block until `terraform plan` shows no unwanted changes. Generating configuration is a feature of `import` blocks with `terraform plan -generate-config-out=FILE`.",
+      "themes": {
+        "skills": [
+          "import"
+        ]
+      }
+    },
+    {
+      "id": "50",
+      "question": "Your laptop lost its network connection during `terraform apply`. Now every run fails with \"Error acquiring the state lock\" and shows a lock ID. You've confirmed that nobody else is running Terraform against this state. What should you do?",
+      "options": [
+        "Run `terraform state rm` on the locked resources",
+        "Add `-lock=false` to every future command",
+        "Run `terraform force-unlock` with the lock ID",
+        "Delete the state file and run `terraform apply` again"
+      ],
+      "answers": "C",
+      "topic": "Terraform state management",
+      "explanation": "If a run is interrupted, the lock may never be released. Once you're sure no one else is running Terraform against this state, `terraform force-unlock LOCK_ID` removes the stale lock. It only removes the lock; it doesn't touch the state or infrastructure. It's then worth running a plan to check whether the interrupted apply left anything half-done.\n\nA is wrong: removing resources from state doesn't remove the lock, and makes Terraform forget those objects.\n\nB is wrong: disabling locking permanently removes the protection against concurrent runs and corrupted state.\n\nD is wrong: deleting state makes Terraform forget everything it manages. The next apply would try to create duplicates.",
+      "themes": {
+        "skills": [
+          "state-locking"
+        ]
+      }
+    },
+    {
+      "id": "51",
+      "question": "Which statement about Terraform state is correct?",
+      "options": [
+        "State is only needed for the first apply; after that Terraform reads everything from the provider",
+        "Terraform encrypts the local `terraform.tfstate` file by default",
+        "Editing the state file by hand is the recommended way to fix mistakes",
+        "State is stored as JSON and can contain sensitive values, such as passwords, in plain text, so it must be protected"
+      ],
+      "answers": "D",
+      "topic": "Terraform fundamentals",
+      "explanation": "State is a JSON document. It records resource attributes, which often include secrets such as database passwords, private keys or connection strings, in plain text. Treat state as sensitive: store it in a remote backend with encryption at rest and access control, restrict who can read it, and never commit it to version control.\n\nA is wrong: Terraform needs state on every run to know which real objects belong to which resources.\n\nB is wrong: Terraform doesn't encrypt local state. Some remote backends encrypt at rest (and HCP Terraform does), but that's the backend's job.\n\nC is wrong: hand-editing is error-prone and can corrupt state. Use `terraform state` commands, `moved`, `removed` and `import` blocks instead.",
+      "themes": {
+        "skills": [
+          "state-basics"
+        ]
+      }
+    },
+    {
+      "id": "52",
+      "question": "Which statement correctly compares Terraform CLI workspaces with HCP Terraform workspaces?",
+      "options": [
+        "CLI workspaces give each environment its own separate credentials and access controls",
+        "HCP Terraform workspaces can't store state; they only run plans",
+        "They're the same thing; HCP Terraform just shows CLI workspaces in a web interface",
+        "A CLI workspace is an extra state file for the same configuration in the same backend, while an HCP Terraform workspace has its own state, variables, permissions and run history"
+      ],
+      "answers": "D",
+      "topic": "HCP Terraform",
+      "explanation": "CLI workspaces (`terraform workspace new staging`) let one configuration have several state files in the same backend, with the same backend credentials and access. HCP Terraform workspaces are much more: each has its own state history, variables, permissions, run history, settings such as VCS connection and execution mode, and can be governed with policies. HashiCorp recommends separate HCP Terraform workspaces, rather than CLI workspaces, when environments need different credentials or access control.\n\nA is wrong: this is the main limitation of CLI workspaces. They share the backend and credentials, which is why they aren't a good boundary between, say, staging and production.\n\nB is wrong: storing state is one of an HCP Terraform workspace's core jobs.\n\nC is wrong: they share a name but are different concepts.",
+      "themes": {
+        "skills": [
+          "hcp-workspaces-projects"
+        ]
+      }
+    },
+    {
+      "id": "53",
+      "question": "A configuration has been using the local backend. You add a `backend \"s3\"` block and run `terraform init`. What happens?",
+      "options": [
+        "Terraform detects the backend change and offers to copy the existing state to the new backend",
+        "Terraform fails, because you must upload `terraform.tfstate` to the bucket by hand first",
+        "Terraform silently discards the local state and starts with an empty state in S3",
+        "Terraform fails, because a backend can't be changed after the first apply"
+      ],
+      "answers": "A",
+      "topic": "Core Terraform workflow",
+      "explanation": "`terraform init` notices that the backend configuration has changed. It asks whether you want to copy the existing state to the new backend (you can make that explicit with `terraform init -migrate-state`). If you instead want to ignore the old configuration and start fresh, use `-reconfigure`. Either way, take a backup of `terraform.tfstate` first.\n\nB is wrong: migration is built in. You don't need to copy files by hand.\n\nC is wrong: Terraform doesn't silently throw state away. It asks.\n\nD is wrong: you can change backends whenever you need to; `init` handles the move.",
+      "themes": {
+        "skills": [
+          "init"
+        ]
+      }
+    },
+    {
+      "id": "54",
+      "question": "A configuration declares `data \"aws_ami\" \"ubuntu\"`. Which expression returns the AMI's ID?",
+      "options": [
+        "`aws_ami.ubuntu.id`",
+        "`data.aws_ami.ubuntu.id`",
+        "`var.aws_ami.ubuntu.id`",
+        "`data.ubuntu.id`"
+      ],
+      "answers": "B",
+      "topic": "Terraform configuration",
+      "explanation": "Data source attributes are referred to as `data.<TYPE>.<NAME>.<ATTRIBUTE>`, so here `data.aws_ami.ubuntu.id`. The `data.` prefix is what tells Terraform that you mean the data source, not a managed resource.\n\nA is wrong: without `data.`, this refers to a resource of type `aws_ami`, which doesn't exist in this configuration.\n\nC is wrong: `var.` is for input variables.\n\nD is wrong: the type is required.",
+      "themes": {
+        "skills": [
+          "references"
+        ]
+      }
+    },
+    {
+      "id": "55",
+      "question": "An engineer wrote a Bash script that calls the AWS CLI to create a VPC. Running the script twice creates two VPCs. How would a Terraform configuration that defines the same VPC behave if you applied it twice?",
+      "options": [
+        "It would fail, unless you add a script that checks whether the VPC already exists",
+        "It would also create two VPCs, one per apply",
+        "The second apply would make no changes, because Terraform compares the configuration with its state and the VPC already matches",
+        "It would delete the VPC and recreate it on every apply"
+      ],
+      "answers": "C",
+      "topic": "Infrastructure as Code (IaC) with Terraform",
+      "explanation": "A script is imperative: it runs its steps every time, so \"create a VPC\" twice means two VPCs. Terraform is declarative: the configuration says \"one VPC like this should exist\". On each run Terraform compares that with its state and with the real world, and only acts on the differences. The second apply reports \"No changes\". This property, that repeating an operation gives the same result, is called idempotence, and it's one of the main reasons to use an IaC tool rather than scripts.\n\nA is wrong: the existence check is exactly what Terraform's state comparison does for you.\n\nB is wrong: that's the script's behavior, not Terraform's.\n\nD is wrong: Terraform only replaces objects when a change requires it.",
+      "themes": {
+        "skills": [
+          "iac-basics"
+        ]
+      }
+    },
+    {
+      "id": "56",
+      "question": "Which of these does `terraform init` not do?",
+      "options": [
+        "Initialize the backend",
+        "Download the providers the configuration requires",
+        "Download the modules the configuration calls",
+        "Create the resources defined in the configuration"
+      ],
+      "answers": "D",
+      "topic": "Core Terraform workflow",
+      "explanation": "`terraform init` prepares the working directory: it initializes the backend, installs providers (writing or checking `.terraform.lock.hcl`) and installs modules. It never creates, changes or destroys infrastructure; that's `terraform apply`'s job.\n\nA is wrong: init initializes the backend, including offering state migration when the backend changes.\n\nB is wrong: downloading providers is one of init's main jobs.\n\nC is wrong: init installs modules into `.terraform/modules`.",
+      "themes": {
+        "skills": [
+          "init"
+        ]
+      }
+    },
+    {
+      "id": "57",
+      "question": "Your team must use Terraform CLI version 1.12 or later, but not 2.0 or later. Where do you enforce this?",
+      "options": [
+        "A `version` argument in each `provider` block",
+        "A `.terraform-version` file, which Terraform reads and enforces on every command",
+        "`required_version = \">= 1.12.0, < 2.0.0\"` in the `terraform` block",
+        "A `terraform` entry inside `required_providers`"
+      ],
+      "answers": "C",
+      "topic": "Terraform fundamentals",
+      "explanation": "`required_version` in the `terraform` block constrains the version of Terraform CLI that may run the configuration. If someone runs an older or newer version outside the range, Terraform stops with an error before doing anything.\n\n```hcl\nterraform {\n  required_version = \">= 1.12.0, < 2.0.0\"\n}\n```\n\nA is wrong: a `version` argument in `provider` blocks is a legacy way to constrain provider versions (now deprecated in favor of `required_providers`), and it never applied to the CLI.\n\nB is wrong: `.terraform-version` files are used by third-party version managers such as tfenv. Terraform itself ignores them.\n\nD is wrong: `required_providers` is for providers. Terraform itself isn't a provider.",
+      "themes": {
+        "skills": [
+          "provider-versions"
+        ]
+      }
+    },
+    {
+      "id": "58",
+      "question": "The network team manages a VPC in a separate configuration. Your configuration must create subnets inside that VPC, and the network team must remain the only owner of the VPC. What should you do?",
+      "options": [
+        "Look the VPC up with a `data \"aws_vpc\"` block, for example by filtering on its tags, and use its ID for the subnets",
+        "Add a `moved` block that points at the network team's VPC",
+        "Add a `resource \"aws_vpc\"` block with the same CIDR block as the existing VPC",
+        "Add an `import` block for the VPC"
+      ],
+      "answers": "A",
+      "topic": "Terraform configuration",
+      "explanation": "A data source reads the existing VPC without managing it:\n\n```hcl\ndata \"aws_vpc\" \"shared\" {\n  tags = { Name = \"shared-vpc\" }\n}\n\nresource \"aws_subnet\" \"app\" {\n  vpc_id     = data.aws_vpc.shared.id\n  cidr_block = \"10.0.42.0/24\"\n}\n```\n\nThe network team keeps ownership; your configuration only depends on the VPC.\n\nB is wrong: `moved` blocks rename addresses within one configuration's state. They can't point at another configuration's objects.\n\nC is wrong: a `resource` block creates a new VPC. A matching CIDR doesn't link it to the existing one.\n\nD is wrong: importing makes your configuration manage the VPC too. Two configurations managing one object leads to each undoing the other's changes, and a `terraform destroy` in yours would delete the shared VPC.",
+      "themes": {
+        "skills": [
+          "resources-data-sources"
+        ]
+      }
+    },
+    {
+      "id": "59",
+      "question": "Which statement about the `terraform_remote_state` data source is correct?",
+      "options": [
+        "It writes values into another configuration's state",
+        "It can read any resource attribute from another configuration's state",
+        "It reads the root module outputs of another configuration's state, and the caller needs read access to that whole state snapshot",
+        "It only works with HCP Terraform"
+      ],
+      "answers": "C",
+      "topic": "Terraform state management",
+      "explanation": "`terraform_remote_state` reads another configuration's state through its backend and exposes that configuration's root module outputs, for example `data.terraform_remote_state.network.outputs.vpc_id`. Only outputs are available, but the reader needs access to the entire state snapshot, which may contain secrets. That's why HashiCorp suggests alternatives where possible, such as the `tfe_outputs` data source for HCP Terraform, or publishing values to a parameter store and reading them with a provider's data source.\n\nA is wrong: it's a data source: read-only.\n\nB is wrong: resource attributes are only reachable if the other configuration exposes them as root outputs.\n\nD is wrong: it works with any backend (S3, azurerm, gcs, local, and others) as well as HCP Terraform.",
+      "themes": {
+        "skills": [
+          "remote-state"
+        ]
+      }
+    },
+    {
+      "id": "60",
+      "question": "Which three workflows can you use to start runs in an HCP Terraform workspace? (Choose three.)",
+      "options": [
+        "Plugin-driven workflow",
+        "API-driven workflow",
+        "Console-script workflow",
+        "VCS-driven workflow",
+        "CLI-driven workflow"
+      ],
+      "answers": [
+        "B",
+        "D",
+        "E"
+      ],
+      "topic": "HCP Terraform",
+      "explanation": "HCP Terraform supports three ways to start runs. VCS-driven: the workspace is connected to a repository, and commits and pull requests trigger runs. CLI-driven: you run `terraform plan` or `apply` locally with a `cloud` block, and the run executes in HCP Terraform with output streamed back. API-driven: your own tooling uploads a configuration version and creates runs through the API, which is common for custom pipelines.\n\nA is wrong: there's no \"plugin-driven\" workflow. (HCP Terraform agents change where runs execute, not how they're started.)\n\nC is wrong: \"console-script workflow\" isn't a thing.",
+      "themes": {
+        "skills": [
+          "hcp-integration"
+        ]
+      }
+    },
+    {
+      "id": "61",
+      "question": "What does `terraform plan` do by default?",
+      "options": [
+        "It reads the current real-world values of managed objects from the providers, compares them and the configuration, and proposes the actions needed",
+        "It applies the changes inside a temporary sandbox, then reverts them",
+        "It compares the configuration with the state file only, without contacting any provider",
+        "It writes the proposed changes into the state so that apply can use them"
+      ],
+      "answers": "A",
+      "topic": "Core Terraform workflow",
+      "explanation": "By default, `terraform plan` first refreshes: it asks the providers for the current attributes of every managed object, so the plan is based on reality, not on a possibly out-of-date state file. It then compares the configuration with that refreshed view and proposes creates, updates and destroys. The plan itself changes nothing, neither the infrastructure nor the state. You can skip the refresh with `-refresh=false`, which is faster but riskier.\n\nB is wrong: Terraform has no sandbox; a plan simply doesn't make changes.\n\nC is wrong: that's what `-refresh=false` does, not the default.\n\nD is wrong: a plan doesn't write to state. You can save it to a separate file with `-out`.",
+      "themes": {
+        "skills": [
+          "plan"
+        ]
+      }
+    },
+    {
+      "id": "62",
+      "question": "A resource should have 3 instances when `var.environment` is `\"prod\"` and 1 instance otherwise. Which argument is correct?",
+      "options": [
+        "`count = lookup(var.environment, \"prod\", 3)`",
+        "`count = if var.environment == \"prod\" { 3 } else { 1 }`",
+        "`count = var.environment == \"prod\" ? 3 : 1`",
+        "`count = var.environment ? 3 : 1`"
+      ],
+      "answers": "C",
+      "topic": "Terraform configuration",
+      "explanation": "Terraform's conditional expression is `condition ? true_value : false_value`. `var.environment == \"prod\" ? 3 : 1` returns 3 for prod and 1 for everything else.\n\nA is wrong: `lookup()` needs a map as its first argument. `var.environment` is a string.\n\nB is wrong: HCL has no `if`/`else` statements. Conditional logic is written with expressions.\n\nD is wrong: a condition must be a boolean. A string such as `\"prod\"` isn't one, so this fails.",
+      "themes": {
+        "skills": [
+          "expressions-functions"
+        ]
+      }
+    },
+    {
+      "id": "63",
+      "question": "True or false? If you set only `TF_LOG_PATH=./tf.log` and don't set `TF_LOG`, Terraform writes INFO-level logs to `./tf.log`.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answers": "B",
+      "topic": "Maintain infrastructure with Terraform",
+      "explanation": "Logging is switched on only by `TF_LOG`. `TF_LOG_PATH` just says where the log should go when logging is on. With only `TF_LOG_PATH` set, nothing is logged. Set both, for example `TF_LOG=DEBUG` and `TF_LOG_PATH=./tf.log`. To log only Terraform Core or only providers, use `TF_LOG_CORE` or `TF_LOG_PROVIDER` instead.",
+      "themes": {
+        "skills": [
+          "logging"
+        ]
+      }
+    },
+    {
+      "id": "64",
+      "question": "A `module` block has `source = \"./modules/network\"`. Which statement is correct?",
+      "options": [
+        "It's a local path module: Terraform uses the files directly from that directory, and you can't use the `version` argument",
+        "The directory must be a Git repository",
+        "You must add a `version` argument",
+        "Terraform downloads the module from the public Terraform Registry"
+      ],
+      "answers": "A",
+      "topic": "Terraform modules",
+      "explanation": "A source that starts with `./` or `../` is a local path. Terraform reads the module directly from that directory; there's no download and no version, because the module is part of your repository and changes along with it. You still need `terraform init` after adding the block, so Terraform records the module.\n\nB is wrong: the directory can be any folder on disk.\n\nC is wrong: `version` isn't allowed with local paths.\n\nD is wrong: registry sources look like `namespace/name/provider`, not a path.",
+      "themes": {
+        "skills": [
+          "module-sources"
+        ]
+      }
+    },
+    {
+      "id": "65",
+      "question": "The root module defines a provider configuration `aws.ireland` (with `alias = \"ireland\"`). A child module must create its resources using that configuration as its default `aws` provider. What do you put in the `module` block?",
+      "options": [
+        "Nothing; the child module automatically uses every aliased provider in the root module",
+        "`providers = { aws = aws.ireland }`",
+        "`provider = aws.ireland`",
+        "`region = \"eu-west-1\"`"
+      ],
+      "answers": "B",
+      "topic": "Terraform fundamentals",
+      "explanation": "The `providers` meta-argument on a `module` block is a map. Each key is the provider name as the child module sees it, and each value is a provider configuration in the parent:\n\n```hcl\nmodule \"eu_app\" {\n  source    = \"./modules/app\"\n  providers = {\n    aws = aws.ireland\n  }\n}\n```\n\nInside the child, every `aws_*` resource then uses the Ireland configuration. A child module that needs several configurations of one provider declares them with `configuration_aliases` in its `required_providers`.\n\nA is wrong: by default a child module inherits only the default (un-aliased) provider configurations. Aliased ones must be passed explicitly.\n\nC is wrong: the singular `provider` argument is for resources and data sources, not module blocks.\n\nD is wrong: unless the module happens to declare a `region` variable, this does nothing, and it doesn't select a provider configuration.",
+      "themes": {
+        "skills": [
+          "multiple-providers"
+        ]
+      }
+    },
+    {
+      "id": "66",
+      "question": "You run `terraform apply` without a saved plan file and without any extra options. What happens?",
+      "options": [
+        "Terraform applies the last plan that was created with `-out`",
+        "Terraform applies the changes immediately, without showing them",
+        "Terraform fails, because `apply` needs a plan file",
+        "Terraform creates a new plan, shows it, and waits for you to type `yes`"
+      ],
+      "answers": "D",
+      "topic": "Core Terraform workflow",
+      "explanation": "Without a plan file, `terraform apply` runs a plan first, shows you exactly what it will do, and waits for you to type `yes`. Any other answer cancels the apply. Add `-auto-approve` to skip the prompt, or apply a saved plan file.\n\nA is wrong: a saved plan is only used if you give its file name as an argument.\n\nB is wrong: interactive apply always shows the plan and asks.\n\nC is wrong: a plan file is optional.",
+      "themes": {
+        "skills": [
+          "apply"
+        ]
+      }
+    },
+    {
+      "id": "67",
+      "question": "An EC2 instance runs an application that, on startup, uses permissions granted by an `aws_iam_role_policy`. The instance's configuration doesn't refer to the policy. How do you make sure the policy exists before the instance is created?",
+      "options": [
+        "Put the policy block above the instance block in the same file",
+        "Add `count = 1` to both resources",
+        "Add `lifecycle { create_before_destroy = true }` to the policy",
+        "Add `depends_on = [aws_iam_role_policy.app]` to the instance"
+      ],
+      "answers": "D",
+      "topic": "Terraform configuration",
+      "explanation": "This is the classic hidden dependency: the instance needs the policy at runtime, but nothing in its arguments refers to the policy, so Terraform can't infer the order and might create them in parallel. `depends_on` makes the dependency explicit. Use it sparingly, and add a comment explaining why, because explicit dependencies can make plans more conservative.\n\nA is wrong: block order in files is irrelevant to Terraform.\n\nB is wrong: `count` controls how many instances exist, not ordering.\n\nC is wrong: `create_before_destroy` changes how replacements happen, not creation order between resources.",
+      "themes": {
+        "skills": [
+          "dependencies"
+        ]
+      }
+    },
+    {
+      "id": "68",
+      "question": "A company runs VMware vSphere in its own datacenter and also uses AWS. Which statement about using Terraform in this hybrid environment is correct?",
+      "options": [
+        "Terraform can only manage public cloud platforms",
+        "One Terraform workflow can manage both, using the vSphere and AWS providers, and values can be passed between them",
+        "Hybrid environments require Terraform Enterprise",
+        "You must use a different infrastructure as code tool for each platform"
+      ],
+      "answers": "B",
+      "topic": "Infrastructure as Code (IaC) with Terraform",
+      "explanation": "Terraform isn't limited to public cloud. Anything with an API and a provider can be managed, including vSphere, Kubernetes, network appliances and more. One configuration (or several, linked by outputs) can create a VM on vSphere and a matching security group rule in AWS, all with the same workflow, state handling and review process.\n\nA is wrong: there are providers for many on-premises platforms.\n\nC is wrong: hybrid management works with the free CLI. Terraform Enterprise is the self-hosted distribution of HCP Terraform, not a hybrid requirement.\n\nD is wrong: a single tool across platforms is exactly Terraform's selling point.",
+      "themes": {
+        "skills": [
+          "multi-cloud"
+        ]
+      }
+    },
+    {
+      "id": "69",
+      "question": "True or false? `terraform fmt` checks that every variable referenced in the configuration is declared, and reports an error for any that aren't.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "answers": "B",
+      "topic": "Core Terraform workflow",
+      "explanation": "`terraform fmt` only rewrites layout and style: indentation, alignment of `=` signs, spacing. It doesn't check whether references are valid. Finding undeclared variables and other semantic errors is `terraform validate`'s job. (`fmt` will fail on files it can't parse at all, but that's a syntax problem, not a declaration check.)",
+      "themes": {
+        "skills": [
+          "formatting"
+        ]
+      }
+    },
+    {
+      "id": "70",
+      "question": "After an `aws_instance` is created, you want Terraform to report an error if the instance didn't receive a public DNS name. What should you add to the resource?",
+      "options": [
+        "A `postcondition` in the `lifecycle` block, with `condition = self.public_dns != \"\"`",
+        "A `check` block that blocks the apply when it fails",
+        "A `precondition` in the `lifecycle` block, with `condition = self.public_dns != \"\"`",
+        "`sensitive = true` on the `public_dns` attribute"
+      ],
+      "answers": "A",
+      "topic": "Terraform configuration",
+      "explanation": "A postcondition is evaluated after Terraform creates, updates or reads the object, so it can check the result. Inside it, `self` refers to the object's attributes:\n\n```hcl\nlifecycle {\n  postcondition {\n    condition     = self.public_dns != \"\"\n    error_message = \"The instance did not receive a public DNS name.\"\n  }\n}\n```\n\nIf it fails, Terraform reports an error and stops processing anything that depends on this resource.\n\nB is wrong: `check` blocks only produce warnings; they never block an apply.\n\nC is wrong: a precondition is evaluated before the change, so the DNS name doesn't exist yet, and `self` can't be used in preconditions.\n\nD is wrong: `sensitive` hides values in output. It doesn't validate anything, and you can't set it on a resource attribute like this.",
+      "themes": {
+        "skills": [
+          "custom-conditions"
+        ]
+      }
+    },
+    {
+      "id": "71",
+      "question": "Your security team wants a third-party scanning tool to inspect every plan in HCP Terraform and to be able to stop a run when it finds a problem. What should you configure?",
+      "options": [
+        "A variable set containing the scanner's settings",
+        "A Sentinel policy that downloads the scanner",
+        "A run task, set to mandatory, at the post-plan stage",
+        "Workspace notifications"
+      ],
+      "answers": "C",
+      "topic": "HCP Terraform",
+      "explanation": "Run tasks connect external services to the HCP Terraform run lifecycle. At the configured stage (pre-plan, post-plan, pre-apply or post-apply), HCP Terraform sends run details to the service and waits for a pass or fail result. With enforcement set to mandatory, a failure stops the run; with advisory, it only warns. Security scanners and cost tools are the typical examples.\n\nA is wrong: variable sets hold variables; they don't integrate tools.\n\nB is wrong: Sentinel policies evaluate the plan with Sentinel code. They don't run third-party scanners.\n\nD is wrong: notifications send messages about run events (to Slack or email, for example). They can't stop a run.",
+      "themes": {
+        "skills": [
+          "hcp-governance"
+        ]
+      }
+    },
+    {
+      "id": "72",
+      "question": "A provider in the Terraform Registry carries the Partner badge. What does that mean?",
+      "options": [
+        "It's published by an individual, and HashiCorp hasn't reviewed it",
+        "It's archived and no longer maintained",
+        "It's written and maintained by HashiCorp",
+        "It's written and maintained by a third-party technology company that participates in HashiCorp's partner program, and HashiCorp has verified the publisher"
+      ],
+      "answers": "D",
+      "topic": "Terraform fundamentals",
+      "explanation": "The Terraform Registry shows provider tiers. Official providers are owned and maintained by HashiCorp (such as `hashicorp/aws`). Partner providers are written and maintained by third-party technology companies against their own APIs, and the publisher has been verified through HashiCorp's partner program. Community providers are published by individuals or organizations without that review.\n\nA is wrong: that's the Community tier.\n\nB is wrong: Archived is a separate status for providers that are no longer maintained.\n\nC is wrong: that's the Official tier.",
+      "themes": {
+        "skills": [
+          "providers"
+        ]
+      }
+    },
+    {
+      "id": "73",
+      "question": "A variable must hold a list of services. Each service has a `name` (string) and a `port` (number). Which type constraint fits best?",
+      "options": [
+        "`list(object({ name = string, port = number }))`",
+        "`map(string)`",
+        "`object(list(string))`",
+        "`list(string)`"
+      ],
+      "answers": "A",
+      "topic": "Terraform configuration",
+      "explanation": "A list of structured items is `list(object({...}))`. Each element is an object with a string `name` and a numeric `port`, and you can iterate over it, for example in a `dynamic` block or a `for` expression.\n\nB is wrong: a single map of strings can't hold several services, and would turn the port into a string.\n\nC is wrong: `object()` takes a set of named attributes, not a list. This isn't a valid type constraint.\n\nD is wrong: a list of strings has no structure for name and port.",
+      "themes": {
+        "skills": [
+          "complex-types"
+        ]
+      }
+    },
+    {
+      "id": "74",
+      "question": "You want Terraform to stop managing `aws_s3_bucket.archive` without deleting the bucket, and you want this change to be declared in the configuration so that it goes through code review. What should you do?",
+      "options": [
+        "Add a `moved` block with `from = aws_s3_bucket.archive` and `to = null`",
+        "Replace the `resource` block with a `removed` block that has `from = aws_s3_bucket.archive` and `lifecycle { destroy = false }`",
+        "Add `lifecycle { prevent_destroy = true }` to the resource",
+        "Delete the `resource` block and run `terraform apply`"
+      ],
+      "answers": "B",
+      "topic": "Maintain infrastructure with Terraform",
+      "explanation": "The `removed` block (Terraform 1.7 and later) is the declarative way to stop managing a resource:\n\n```hcl\nremoved {\n  from = aws_s3_bucket.archive\n  lifecycle {\n    destroy = false\n  }\n}\n```\n\nThe plan shows that Terraform will forget the object, and the bucket keeps existing. Because it's in code, it's reviewed like any other change. The imperative equivalent is `terraform state rm`.\n\nA is wrong: `moved` blocks need a real destination address. They can't move a resource to \"nothing\".\n\nC is wrong: `prevent_destroy` would make the apply fail when you delete the block. It protects the bucket but doesn't let Terraform stop managing it.\n\nD is wrong: deleting the block makes Terraform plan to destroy the bucket.",
+      "themes": {
+        "skills": [
+          "state-inspection"
+        ]
+      }
+    },
+    {
+      "id": "75",
+      "question": "A module block has `version = \"~> 3.1\"`. The registry has versions 3.0.5, 3.1.0, 3.9.2 and 4.0.0. Which version does `terraform init` install?",
+      "options": [
+        "3.9.2",
+        "4.0.0",
+        "3.0.5",
+        "3.1.0"
+      ],
+      "answers": "A",
+      "topic": "Terraform modules",
+      "explanation": "`~> 3.1` means `>= 3.1, < 4.0`. Of the available versions, 3.1.0 and 3.9.2 match, and Terraform installs the newest matching version: 3.9.2.\n\nB is wrong: 4.0.0 is outside the upper bound.\n\nC is wrong: 3.0.5 is below the lower bound.\n\nD is wrong: 3.1.0 matches, but Terraform chooses the newest match, not the oldest.",
+      "themes": {
+        "skills": [
+          "module-versions"
+        ]
+      }
+    },
+    {
+      "id": "76",
+      "question": "A pipeline must run `terraform apply` with no human present, and without a saved plan file. Which option skips the interactive approval?",
+      "options": [
+        "`-auto-approve`",
+        "`-yes`",
+        "`-input=false` on its own",
+        "`-force`"
+      ],
+      "answers": "A",
+      "topic": "Core Terraform workflow",
+      "explanation": "`-auto-approve` skips the \"Enter a value: yes\" prompt. In pipelines, a common safer pattern is `terraform plan -out=tfplan`, a review or policy step, then `terraform apply tfplan`, which also doesn't prompt.\n\nB is wrong: there's no `-yes` option.\n\nC is wrong: `-input=false` stops Terraform asking for missing variable values. It doesn't approve the apply, so without `-auto-approve` the apply fails because it can't ask for approval.\n\nD is wrong: there's no `-force` option on `apply` (it existed for `destroy` in very old versions and was removed).",
+      "themes": {
+        "skills": [
+          "apply"
+        ]
+      }
+    },
+    {
+      "id": "77",
+      "question": "A configuration reads a database password with the `vault_generic_secret` data source and passes it to the `password` argument of an `aws_db_instance`. What is the main security concern?",
+      "options": [
+        "None, as long as `sensitive = true` is set on the variable",
+        "Terraform refuses to pass values from Vault to other providers",
+        "None; values read from Vault are stored encrypted in state",
+        "The password is stored in the state file in plain text, both in the data source's result and in the database resource's attributes"
+      ],
+      "answers": "D",
+      "topic": "Terraform configuration",
+      "explanation": "Values returned by data sources are stored in state, and so are resource arguments such as `password`. Reading the secret from Vault is better than hard-coding it, but it still ends up in state in plain text. Mitigations: use an ephemeral resource to read the secret (it never reaches state) and pass it to a write-only argument such as `password_wo`; or let the service manage the password itself; and in every case, protect state with an encrypted remote backend and strict access.\n\nA is wrong: `sensitive` only hides the value in CLI output.\n\nB is wrong: passing values between providers is completely normal.\n\nC is wrong: Vault encrypts secrets in Vault. Once Terraform reads them, Terraform stores them however it stores everything else.",
+      "themes": {
+        "skills": [
+          "sensitive-data"
+        ]
+      }
+    },
+    {
+      "id": "78",
+      "question": "A workspace in HCP Terraform uses remote execution, which is the default. Which two statements are correct? (Choose two.)",
+      "options": [
+        "The state is stored in a local `terraform.tfstate` file",
+        "Plans run on your laptop, and only the resulting state is uploaded",
+        "The state is stored in the workspace, which keeps previous state versions and locks the state during runs",
+        "Cloud credentials must be configured on every developer's laptop",
+        "Plans and applies run on infrastructure managed by HCP Terraform, and the logs are streamed back to your CLI"
+      ],
+      "answers": [
+        "C",
+        "E"
+      ],
+      "topic": "HCP Terraform",
+      "explanation": "With remote execution, HCP Terraform runs `plan` and `apply` on its own workers (or on your self-hosted agents if you configure them), and the CLI just streams the logs (E). State lives in the workspace: every apply creates a new state version you can inspect or roll back to, and the workspace locks state during runs (C). Credentials live in workspace variables or variable sets, not on laptops.\n\nA is wrong: with HCP Terraform, state isn't kept in a local file.\n\nB is wrong: that's local execution mode, an option you can choose, but not the default.\n\nD is wrong: one benefit of remote execution is that credentials stay in HCP Terraform.",
+      "themes": {
+        "skills": [
+          "hcp-infrastructure"
+        ]
+      }
+    },
+    {
+      "id": "79",
+      "question": "`aws_instance.web` has `count = 3`. Which expression returns a list of all three instance IDs?",
+      "options": [
+        "`aws_instance.web[*].id`",
+        "`aws_instance.*.web.id`",
+        "`aws_instance.web[3].id`",
+        "`aws_instance.web.id`"
+      ],
+      "answers": "A",
+      "topic": "Terraform configuration",
+      "explanation": "The splat expression `[*]` collects one attribute from every element of a list: `aws_instance.web[*].id` returns a list of three IDs. The equivalent `for` expression is `[for i in aws_instance.web : i.id]`.\n\nB is wrong: the splat goes after the resource name, not between the type and the name.\n\nC is wrong: indexes run from 0 to 2, so `[3]` is out of range.\n\nD is wrong: a resource with `count` must be indexed or splatted.",
+      "themes": {
+        "skills": [
+          "references"
+        ]
+      }
+    },
+    {
+      "id": "80",
+      "question": "You delete a `resource` block from a configuration and run `terraform plan`. How does Terraform know that it should destroy the real object?",
+      "options": [
+        "The provider scans the cloud account for objects that no configuration mentions",
+        "Terraform keeps a copy of the previous configuration in `.terraform/`",
+        "The object is still recorded in state; it's in state but no longer in the configuration, so Terraform plans to destroy it",
+        "It doesn't; the object stays running and is no longer tracked"
+      ],
+      "answers": "C",
+      "topic": "Terraform fundamentals",
+      "explanation": "This is one of the main reasons Terraform needs state. The state still records the resource address and the real object's ID. During planning, Terraform finds an object in state with no matching block in the configuration, and plans to destroy it (using the dependency information in state to order the destroy correctly).\n\nA is wrong: Terraform never scans accounts for unknown objects. Anything it doesn't have in state is invisible to it.\n\nB is wrong: Terraform doesn't keep old configuration. State is what remembers.\n\nD is wrong: that's what happens if you also remove it from state (with `state rm` or a `removed` block), not when you only delete the block.",
+      "themes": {
+        "skills": [
+          "state-basics"
+        ]
+      }
+    },
+    {
+      "id": "81",
+      "question": "Which practice best fits the core Terraform workflow in a team?",
+      "options": [
+        "Engineers fix problems by editing the state file directly, so the configuration doesn't need to change",
+        "Changes are written in a branch, a plan is produced and reviewed in a pull request, and the change is applied after approval",
+        "Engineers apply first and run `terraform plan` afterwards to confirm the result",
+        "Each engineer applies changes from their laptop, then commits the configuration afterwards"
+      ],
+      "answers": "B",
+      "topic": "Core Terraform workflow",
+      "explanation": "In a team, the write, plan, apply workflow becomes: write the change in a branch; produce a plan (in CI, or as a speculative plan in HCP Terraform) and review it in the pull request alongside the code; merge and apply after approval, ideally from automation rather than a laptop. The plan is the artifact reviewers care about, because it shows what will actually change.\n\nA is wrong: editing state by hand bypasses the configuration and is a common cause of corruption.\n\nC is wrong: planning after applying skips the safety check.\n\nD is wrong: applying from laptops before review is how teams end up with unreviewed changes and configuration that doesn't match reality.",
+      "themes": {
+        "skills": [
+          "workflow"
+        ]
+      }
+    },
+    {
+      "id": "82",
+      "question": "A security group needs one `ingress` nested block for each element of `var.ingress_rules`. What should you use?",
+      "options": [
+        "A `for` expression placed directly in the resource body to produce blocks",
+        "One security group resource per rule",
+        "A `count` argument inside the `ingress` block",
+        "A `dynamic \"ingress\"` block with `for_each = var.ingress_rules` and a `content` block"
+      ],
+      "answers": "D",
+      "topic": "Terraform configuration",
+      "explanation": "A `dynamic` block generates repeated nested blocks:\n\n```hcl\ndynamic \"ingress\" {\n  for_each = var.ingress_rules\n  content {\n    from_port   = ingress.value.port\n    to_port     = ingress.value.port\n    protocol    = \"tcp\"\n    cidr_blocks = ingress.value.cidrs\n  }\n}\n```\n\nInside `content`, the iterator is named after the block (`ingress`), with `.key` and `.value`.\n\nA is wrong: a `for` expression produces values (lists, maps), not blocks.\n\nB is wrong: that changes the design rather than solving the problem, and you'd have many security groups instead of one.\n\nC is wrong: `count` and `for_each` are meta-arguments for resources, data sources and modules, not nested blocks.",
+      "themes": {
+        "skills": [
+          "expressions-functions"
+        ]
+      }
+    },
+    {
+      "id": "83",
+      "question": "A configuration uses the local backend. You run `terraform workspace new staging` and then `terraform apply`. Where is the state for the `staging` workspace stored?",
+      "options": [
+        "In `terraform.tfstate`, under a key named `staging`",
+        "`terraform.tfstate.d/staging/terraform.tfstate`",
+        "`.terraform/staging.tfstate`",
+        "In an HCP Terraform workspace named `staging`"
+      ],
+      "answers": "B",
+      "topic": "Terraform state management",
+      "explanation": "With the local backend, the `default` workspace uses `terraform.tfstate` in the working directory, and every other workspace gets its own file under `terraform.tfstate.d/<workspace name>/terraform.tfstate`. The current workspace name is available in configuration as `terraform.workspace`.\n\nA is wrong: each workspace has its own state file; they aren't keys in one file.\n\nC is wrong: `.terraform/` holds providers, modules and backend metadata, including a file recording the selected workspace, but not workspace state.\n\nD is wrong: nothing here involves HCP Terraform.",
+      "themes": {
+        "skills": [
+          "local-backend"
+        ]
+      }
+    },
+    {
+      "id": "84",
+      "question": "The root module calls `module \"network\"`. Inside the child module there's a resource `aws_subnet.private`. The root module needs the subnet's ID. What's the correct approach?",
+      "options": [
+        "Use a `data \"aws_subnet\"` block, because child module resources can never be referenced",
+        "Refer to `var.network.private` in the root module",
+        "Refer to `module.network.aws_subnet.private.id` in the root module",
+        "Declare an output in the child module that returns the ID, and refer to `module.network.<output name>` in the root module"
+      ],
+      "answers": "D",
+      "topic": "Terraform modules",
+      "explanation": "A module's resources are encapsulated. The calling module can only see what the child exposes through outputs. Add to the child:\n\n```hcl\noutput \"private_subnet_id\" {\n  value = aws_subnet.private.id\n}\n```\n\nand use `module.network.private_subnet_id` in the root.\n\nA is wrong: you could look the subnet up, but it's roundabout and fragile. Outputs are the designed interface.\n\nB is wrong: `var.` refers to the root module's own variables.\n\nC is wrong: you can't reach inside a module to its resources from configuration. (Addresses such as `module.network.aws_subnet.private` exist in state and CLI commands, but not as expressions.)",
+      "themes": {
+        "skills": [
+          "module-scope"
+        ]
+      }
+    },
+    {
+      "id": "85",
+      "question": "Which two statements about `import` blocks are correct? (Choose two.)",
+      "options": [
+        "`import` blocks only work with HCP Terraform",
+        "An `import` block can only be used once per Terraform version",
+        "Running `terraform validate` writes the imported objects into state",
+        "Import is part of planning: `terraform plan` shows what will be imported before anything changes",
+        "With `terraform plan -generate-config-out=FILE`, Terraform can write HCL for import targets that don't have a resource block yet"
+      ],
+      "answers": [
+        "D",
+        "E"
+      ],
+      "topic": "Maintain infrastructure with Terraform",
+      "explanation": "Import blocks make import part of the normal plan and apply: `terraform plan` shows \"will be imported\" before anything changes, and the import happens during apply (D). If an import target has no resource block yet, `-generate-config-out` writes one for you to review (E). Import blocks also support `for_each` (Terraform 1.7 and later) for importing many objects at once.\n\nA is wrong: import blocks work with any backend.\n\nB is wrong: there's no such limit. You can leave import blocks in the configuration or remove them after the import.\n\nC is wrong: `validate` never touches state.",
+      "themes": {
+        "skills": [
+          "import"
+        ]
+      }
+    },
+    {
+      "id": "86",
+      "question": "A child module declares `output \"vpc_id\"`. After `terraform apply`, the value doesn't appear when you run `terraform output` in the root module. What should you do?",
+      "options": [
+        "Nothing; child module outputs only appear after a second apply",
+        "Set `sensitive = false` on the child module's output",
+        "Run `terraform output -module=network`",
+        "Declare an output in the root module with `value = module.network.vpc_id`"
+      ],
+      "answers": "D",
+      "topic": "Terraform modules",
+      "explanation": "`terraform output` (and the summary at the end of an apply) only shows root module outputs. To surface a child module's value, pass it through a root output:\n\n```hcl\noutput \"vpc_id\" {\n  value = module.network.vpc_id\n}\n```\n\nA is wrong: a second apply changes nothing; child outputs are never printed directly.\n\nB is wrong: outputs aren't sensitive by default, and sensitivity isn't the problem.\n\nC is wrong: current Terraform has no `-module` option for `terraform output`.",
+      "themes": {
+        "skills": [
+          "module-usage"
+        ]
+      }
+    },
+    {
+      "id": "87",
+      "question": "What does an HCP Terraform workspace contain?",
+      "options": [
+        "Only a state file",
+        "A full copy of the connected Git repository, which replaces it as the source of truth",
+        "Its own state versions, variables, run history and settings, such as the VCS connection and execution mode",
+        "A tag that is applied to every resource it manages"
+      ],
+      "answers": "C",
+      "topic": "HCP Terraform",
+      "explanation": "An HCP Terraform workspace is the unit of management: it holds its state (with every previous version), Terraform and environment variables, run history with plan and apply logs, and settings such as the VCS connection, working directory, Terraform version, execution mode and apply method. Team access is granted per workspace or per project.\n\nA is wrong: state is only one part of it.\n\nB is wrong: the workspace references a repository; the repository remains the source of truth for configuration.\n\nD is wrong: workspaces don't tag your cloud resources.",
+      "themes": {
+        "skills": [
+          "hcp-workspaces-projects"
+        ]
+      }
+    },
+    {
+      "id": "88",
+      "question": "You clone a repository and immediately run `terraform validate`. It fails, saying that providers are missing or the directory isn't initialized. Why?",
+      "options": [
+        "`validate` needs cloud credentials to check the configuration",
+        "`validate` needs an initialized working directory, so that it can load the provider schemas; run `terraform init` first",
+        "`validate` only works on saved plan files",
+        "`validate` can only run after a successful apply"
+      ],
+      "answers": "B",
+      "topic": "Core Terraform workflow",
+      "explanation": "`terraform validate` checks argument names and types against provider schemas, so the providers have to be installed first. Run `terraform init`. In CI, where you might not want to configure a backend just to validate, use `terraform init -backend=false` and then `terraform validate`.\n\nA is wrong: `validate` doesn't contact cloud APIs, so it needs no credentials.\n\nC is wrong: `validate` works on configuration files, not plans.\n\nD is wrong: you validate before planning and applying, not after.",
+      "themes": {
+        "skills": [
+          "validate"
+        ]
+      }
+    },
+    {
+      "id": "89",
+      "question": "In `required_providers`, the AWS provider has `source = \"hashicorp/aws\"`. What's the full source address?",
+      "options": [
+        "`app.terraform.io/hashicorp/aws`",
+        "`releases.hashicorp.com/aws`",
+        "`github.com/hashicorp/aws`",
+        "`registry.terraform.io/hashicorp/aws`"
+      ],
+      "answers": "D",
+      "topic": "Terraform fundamentals",
+      "explanation": "A provider source address has the form `[HOSTNAME/]NAMESPACE/TYPE`. When the hostname is omitted, it defaults to the public Terraform Registry, `registry.terraform.io`. So `hashicorp/aws` means `registry.terraform.io/hashicorp/aws`. Providers from a private registry include the hostname, such as `app.terraform.io/acme/internal`.\n\nA is wrong: `app.terraform.io` is HCP Terraform, used for private registry providers, not the default.\n\nB is wrong: releases.hashicorp.com hosts downloads, but it isn't a provider source address.\n\nC is wrong: Terraform doesn't install providers directly from GitHub.",
+      "themes": {
+        "skills": [
+          "provider-versions"
+        ]
+      }
+    },
+    {
+      "id": "90",
+      "question": "An Auto Scaling group's `desired_capacity` is changed constantly by scaling policies. Every `terraform apply` sets it back to the value in the configuration. What should you add?",
+      "options": [
+        "`lifecycle { replace_triggered_by = [desired_capacity] }`",
+        "`depends_on = [aws_autoscaling_policy.scale]`",
+        "`lifecycle { ignore_changes = [desired_capacity] }`",
+        "`lifecycle { prevent_destroy = true }`"
+      ],
+      "answers": "C",
+      "topic": "Terraform configuration",
+      "explanation": "`ignore_changes` tells Terraform to ignore differences in the listed arguments after the resource is created. Terraform still sets `desired_capacity` at creation, but won't try to reset it when the scaling policies change it. This is the standard fix when another process legitimately manages an attribute.\n\nA is wrong: `replace_triggered_by` forces replacement when other referenced objects change. It would make things worse, and it takes resource references rather than the resource's own arguments.\n\nB is wrong: a dependency doesn't stop Terraform from resetting the value.\n\nD is wrong: `prevent_destroy` stops destruction. It doesn't stop updates.",
+      "themes": {
+        "skills": [
+          "dependencies"
+        ]
+      }
+    },
+    {
+      "id": "91",
+      "question": "Which statement about state locking with the `s3` backend in current Terraform versions is correct?",
+      "options": [
+        "Setting `use_lockfile = true` enables locking with a lock file stored in the S3 bucket itself, and DynamoDB-based locking is deprecated",
+        "Locking always requires a DynamoDB table",
+        "Locking only works if the state is stored in HCP Terraform",
+        "The `s3` backend doesn't support locking"
+      ],
+      "answers": "A",
+      "topic": "Terraform state management",
+      "explanation": "Since Terraform 1.10, the `s3` backend can lock state natively using a lock file in the same bucket, enabled with `use_lockfile = true`. The older approach, a DynamoDB table set with `dynamodb_table`, is deprecated. You'll still see it in existing code, and you may see both during a migration.\n\nB is wrong: DynamoDB is no longer required.\n\nC is wrong: many backends support locking, including `s3`, `azurerm` (using blob leases), `gcs` and the local backend.\n\nD is wrong: the `s3` backend supports locking.",
+      "themes": {
+        "skills": [
+          "remote-state"
+        ]
+      }
+    },
+    {
+      "id": "92",
+      "question": "Which statement describes a write-only argument, such as `password_wo` on `aws_db_instance`?",
+      "options": [
+        "Terraform stores its value in the state in encrypted form",
+        "Its value can be exposed with an output block",
+        "Terraform sends its value to the provider during the apply, but never stores the value in the plan or the state",
+        "Its value can only be read back through a data source"
+      ],
+      "answers": "C",
+      "topic": "Terraform configuration",
+      "explanation": "Write-only arguments (Terraform 1.11 and later) accept a value, which can be ephemeral, and pass it to the provider during apply. Terraform doesn't record the value in the plan or state. Because Terraform can't compare a value it never stored, providers pair them with a version argument, such as `password_wo_version`; you increment it when you want the new value to be sent.\n\nA is wrong: the value isn't stored at all, encrypted or otherwise.\n\nB is wrong: there's nothing stored to output. Write-only arguments always read as null.\n\nD is wrong: write-only values can't be read back by anything in Terraform.",
+      "themes": {
+        "skills": [
+          "sensitive-data"
+        ]
+      }
+    },
+    {
+      "id": "93",
+      "question": "A configuration has used local state for months. You want to move the state into an HCP Terraform workspace without recreating any resources. What should you do?",
+      "options": [
+        "Add a `cloud` block, run `terraform login`, then run `terraform init` and accept the offer to migrate the state",
+        "Recreate every resource in the new workspace",
+        "Delete the local state file and run `terraform apply` against the new workspace",
+        "Email the state file to HCP Terraform support"
+      ],
+      "answers": "A",
+      "topic": "HCP Terraform",
+      "explanation": "The migration path is built into the CLI. Add the `cloud` block with your organization and workspace, authenticate with `terraform login`, and run `terraform init`. Terraform detects that you're moving from local state to HCP Terraform and offers to migrate it. After that, a plan should show no changes, which confirms the migration worked.\n\nB is wrong: recreating infrastructure is never needed just to move state.\n\nC is wrong: without the state, Terraform would try to create everything again, which would fail or create duplicates.\n\nD is wrong: no such process exists; migration is self-service.",
+      "themes": {
+        "skills": [
+          "hcp-integration"
+        ]
+      }
+    },
+    {
+      "id": "94",
+      "question": "Which two statements about destroying infrastructure are correct? (Choose two.)",
+      "options": [
+        "`terraform plan -destroy` shows what `terraform destroy` would remove, without changing anything",
+        "`terraform destroy` removes the resources from the cloud but keeps them in the state",
+        "`terraform destroy` deletes the configuration files",
+        "`terraform destroy` asks for confirmation unless you add `-auto-approve`",
+        "`terraform destroy` only removes the resources created by the most recent apply"
+      ],
+      "answers": [
+        "A",
+        "D"
+      ],
+      "topic": "Core Terraform workflow",
+      "explanation": "`terraform plan -destroy` is a safe preview of a destroy (A). `terraform destroy` shows the plan and asks you to type `yes` unless you pass `-auto-approve` (D).\n\nB is wrong: destroy removes the objects and removes them from state.\n\nC is wrong: your `.tf` files aren't touched.\n\nE is wrong: destroy removes everything the configuration manages in that state, not just the latest additions.",
+      "themes": {
+        "skills": [
+          "destroy"
+        ]
+      }
+    },
+    {
+      "id": "95",
+      "question": "You run `terraform state rm aws_instance.legacy`. What happens?",
+      "options": [
+        "Terraform marks the instance for replacement on the next apply",
+        "Terraform destroys the instance",
+        "Terraform stops tracking the instance, but the instance keeps running",
+        "Terraform moves the instance into `terraform.tfstate.backup`"
+      ],
+      "answers": "C",
+      "topic": "Maintain infrastructure with Terraform",
+      "explanation": "`terraform state rm` removes an address from state. Terraform forgets the object, but the object itself is untouched. If the resource block is still in the configuration, the next plan proposes creating a new instance, so normally you also delete the block (or use a `removed` block instead, which does both in a reviewable way).\n\nA is wrong: that's `-replace`.\n\nB is wrong: no cloud API is called.\n\nD is wrong: the backup file holds the previous state snapshot, not individual removed resources.",
+      "themes": {
+        "skills": [
+          "state-inspection"
+        ]
+      }
+    },
+    {
+      "id": "96",
+      "question": "You need three identical copies of the infrastructure defined in a module, one for each team. What's the best approach?",
+      "options": [
+        "Use `for_each` (or `count`) on the `module` block",
+        "Use a `dynamic` block around the `module` block",
+        "Copy the `module` block three times; modules don't support `count` or `for_each`",
+        "Run `terraform apply` three times with different workspaces"
+      ],
+      "answers": "A",
+      "topic": "Terraform modules",
+      "explanation": "Since Terraform 0.13, `module` blocks support `count` and `for_each`, exactly like resources:\n\n```hcl\nmodule \"team_env\" {\n  source   = \"./modules/env\"\n  for_each = toset([\"alpha\", \"beta\", \"gamma\"])\n  name     = each.key\n}\n```\n\nEach instance is addressed as `module.team_env[\"alpha\"]`.\n\nB is wrong: `dynamic` blocks generate nested blocks inside resources, not modules.\n\nC is wrong: it was true before 0.13, which is why you'll still see it claimed in old blog posts.\n\nD is wrong: workspaces give separate state for one configuration, but don't create three copies in one apply, and they'd be a clumsy fit here.",
+      "themes": {
+        "skills": [
+          "module-usage"
+        ]
+      }
+    },
+    {
+      "id": "97",
+      "question": "You suspect that people have changed resources outside Terraform. You want to see what has changed, without proposing any changes to bring the infrastructure back into line with the configuration. Which command should you run?",
+      "options": [
+        "`terraform refresh`",
+        "`terraform validate`",
+        "`terraform plan -refresh-only`",
+        "`terraform show`"
+      ],
+      "answers": "C",
+      "topic": "Terraform state management",
+      "explanation": "`terraform plan -refresh-only` compares state with the real world and shows any changes made outside Terraform, without proposing changes to match the configuration. If you then want to record those values in state, run `terraform apply -refresh-only`.\n\nA is wrong: `terraform refresh` is deprecated. It updates state immediately, with no chance to review, which can silently hide problems (for example, if credentials point at the wrong account, objects look deleted).\n\nB is wrong: `validate` doesn't look at real infrastructure at all.\n\nD is wrong: `terraform show` prints the current state as stored. It doesn't check the real world.",
+      "themes": {
+        "skills": [
+          "drift"
+        ]
+      }
+    },
+    {
+      "id": "98",
+      "question": "What is the private registry in HCP Terraform used for?",
+      "options": [
+        "Sharing modules and providers inside the organization, with versions, so that teams can consume approved code",
+        "Storing state files for workspaces",
+        "Writing Sentinel policies",
+        "Publishing modules to the public Terraform Registry"
+      ],
+      "answers": "A",
+      "topic": "HCP Terraform",
+      "explanation": "The HCP Terraform private registry lets an organization publish its own modules (and providers), usually straight from version-tagged repositories. Teams consume them with sources such as `app.terraform.io/acme/vpc/aws` and normal `version` constraints. It's a key part of governance: platform teams publish approved building blocks, and application teams use them. You can also add selected public modules to it.\n\nB is wrong: state is stored in workspaces.\n\nC is wrong: Sentinel policies are managed in policy sets.\n\nD is wrong: the public registry is separate. The private registry keeps modules inside your organization.",
+      "themes": {
+        "skills": [
+          "hcp-governance"
+        ]
+      }
+    },
+    {
+      "id": "99",
+      "question": "Which statement about how Terraform runs providers is correct?",
+      "options": [
+        "Providers are compiled into the Terraform binary",
+        "Providers are HCL modules that wrap the cloud's REST API",
+        "Each provider is a separate binary that Terraform runs as a plugin process and communicates with over RPC; providers are released independently of Terraform",
+        "Providers run on the cloud platform's side, not on the machine running Terraform"
+      ],
+      "answers": "C",
+      "topic": "Terraform fundamentals",
+      "explanation": "Terraform has a plugin architecture. Terraform Core handles configuration, state, the dependency graph and planning. Each provider is a separate executable that Core starts as a child process and talks to over RPC (gRPC). Providers have their own release cycles, so the AWS provider can ship support for a new service on the day it launches.\n\nA is wrong: since Terraform 0.10, providers haven't been bundled with the core binary.\n\nB is wrong: providers are compiled programs (usually written in Go), not HCL modules.\n\nD is wrong: providers run on the same machine as Terraform and call the platform's API over the network.",
+      "themes": {
+        "skills": [
+          "providers"
+        ]
+      }
+    },
+    {
+      "id": "100",
+      "question": "A `required_providers` entry has a `source` but no `version`. You run `terraform init` for the first time. What happens?",
+      "options": [
+        "Terraform downloads the newest version again on every plan",
+        "Terraform fails, because every provider must have a version constraint",
+        "Terraform installs the newest available version and records it in `.terraform.lock.hcl`; later runs of `init` reuse that version until you run `terraform init -upgrade`",
+        "Terraform installs the oldest available version, for maximum compatibility"
+      ],
+      "answers": "C",
+      "topic": "Terraform fundamentals",
+      "explanation": "With no constraint, any version is acceptable, so `terraform init` picks the newest one and records the exact version and checksums in `.terraform.lock.hcl`. Later runs of `init` honor the lock file, so you stay on that version until you run `terraform init -upgrade`. It works, but it's bad practice in shared code: always set a version constraint, so an upgrade is a deliberate decision.\n\nA is wrong: providers are only installed during `init`, and the lock file keeps the selection stable.\n\nB is wrong: a version constraint is strongly recommended but not required.\n\nD is wrong: Terraform always prefers the newest version that meets the constraints.",
+      "themes": {
+        "skills": [
+          "provider-versions"
+        ]
+      }
+    },
+    {
+      "id": "101",
+      "question": "Which statement about the `-target` option is correct?",
+      "options": [
+        "It's the recommended way to apply changes in day-to-day work",
+        "It permanently excludes all other resources from future plans",
+        "It limits the plan to the named resources and the resources they depend on, and is intended for exceptional situations such as recovering from errors",
+        "It ignores dependencies, so only the named resource is touched"
+      ],
+      "answers": "C",
+      "topic": "Core Terraform workflow",
+      "explanation": "`-target=ADDRESS` (on `plan`, `apply` and `destroy`) focuses Terraform on specific resources plus everything they depend on. Terraform prints a warning that the result may be incomplete. Use it for exceptional cases, such as working around an error or recovering from a partial failure, and follow up with a full plan.\n\nA is wrong: routine use leaves the configuration and the real world out of step and hides problems.\n\nB is wrong: it only affects that one command.\n\nD is wrong: dependencies are included automatically.",
+      "themes": {
+        "skills": [
+          "plan"
+        ]
+      }
+    },
+    {
+      "id": "102",
+      "question": "Which of these is not a valid value for `TF_LOG`?",
+      "options": [
+        "`TRACE`",
+        "`JSON`",
+        "`WARN`",
+        "`VERBOSE`"
+      ],
+      "answers": "D",
+      "topic": "Maintain infrastructure with Terraform",
+      "explanation": "Valid `TF_LOG` levels are `TRACE`, `DEBUG`, `INFO`, `WARN` and `ERROR`, plus `JSON`, which outputs trace-level logs in JSON format. (`OFF` also disables logging.) `VERBOSE` isn't a level; an unrecognized value is treated as `TRACE` by current versions, but the exam expects you to know the real levels.\n\nA is wrong: `TRACE` is the most detailed level.\n\nB is wrong: `JSON` is valid.\n\nC is wrong: `WARN` is valid.",
+      "themes": {
+        "skills": [
+          "logging"
+        ]
+      }
+    },
+    {
+      "id": "103",
+      "question": "Which statement about state locking is correct?",
+      "options": [
+        "You must lock the state manually with `terraform lock` before each apply",
+        "Terraform only locks state during `terraform destroy`",
+        "Locking the state also encrypts it",
+        "If the backend supports locking, Terraform locks the state automatically for every operation that could write it"
+      ],
+      "answers": "D",
+      "topic": "Terraform state management",
+      "explanation": "Locking is automatic: Terraform acquires the lock before an operation that could write state, and releases it afterwards. You don't do anything, as long as the backend supports locking. The local backend locks too (using the operating system's file locking). You can turn it off with `-lock=false`, but that's risky, and you can wait for a lock with `-lock-timeout`.\n\nA is wrong: there's no `terraform lock` command. (`terraform force-unlock` exists, to remove a stuck lock.)\n\nB is wrong: plan, apply, destroy, import, state commands and others all lock.\n\nC is wrong: locking and encryption are unrelated.",
+      "themes": {
+        "skills": [
+          "state-locking"
+        ]
+      }
+    },
+    {
+      "id": "104",
+      "question": "The payments team has 12 HCP Terraform workspaces and will create more. They need admin access to all of them, and new workspaces should get the same access automatically. What should the platform team do?",
+      "options": [
+        "Merge the 12 workspaces into one CLI workspace",
+        "Add the payments team to each workspace's team access settings, one by one",
+        "Put the payments workspaces in a project and grant the payments team access at the project level",
+        "Add a `payments` tag to each workspace"
+      ],
+      "answers": "C",
+      "topic": "HCP Terraform",
+      "explanation": "Projects group workspaces inside an organization. Granting a team access at project level gives it that access to every workspace in the project, including workspaces created later. Variable sets can also be scoped to a project. This is the standard way to organize workspaces by team or business unit.\n\nA is wrong: CLI workspaces are a different concept, and combining 12 configurations into one isn't possible or sensible.\n\nB is wrong: per-workspace access works, but it's manual and easy to forget for new workspaces.\n\nD is wrong: tags help with filtering and with selecting workspaces in a `cloud` block, but they don't grant permissions.",
+      "themes": {
+        "skills": [
+          "hcp-workspaces-projects"
+        ]
+      }
+    },
+    {
+      "id": "105",
+      "question": "Which of these is a valid source for a module from the public Terraform Registry?",
+      "options": [
+        "`terraform-aws-modules/vpc/aws`",
+        "`terraform-aws-modules/aws/vpc`",
+        "`aws/vpc`",
+        "`registry://vpc/aws`"
+      ],
+      "answers": "A",
+      "topic": "Terraform modules",
+      "explanation": "Public registry modules use the address `<NAMESPACE>/<NAME>/<PROVIDER>`, for example `terraform-aws-modules/vpc/aws`: namespace `terraform-aws-modules`, module name `vpc`, provider `aws`. For a private registry, add the hostname in front: `app.terraform.io/acme/vpc/aws`.\n\nB is wrong: the name and provider are the wrong way round.\n\nC is wrong: this has only two parts; Terraform would not treat it as a registry address.\n\nD is wrong: there's no `registry://` scheme.",
+      "themes": {
+        "skills": [
+          "module-sources"
+        ]
+      }
+    },
+    {
+      "id": "106",
+      "question": "Where can you declare `precondition` blocks? (Choose two.)",
+      "options": [
+        "In the `lifecycle` block of a resource",
+        "In a `provider` block",
+        "In a `variable` block",
+        "In the `terraform` block",
+        "In an `output` block"
+      ],
+      "answers": [
+        "A",
+        "E"
+      ],
+      "topic": "Terraform configuration",
+      "explanation": "`precondition` blocks go in the `lifecycle` block of a resource or a data source (A), and directly inside an output block (E), where they check assumptions before the output's value is used. Postconditions are only allowed on resources and data sources.\n\nB is wrong: provider blocks don't support custom conditions.\n\nC is wrong: variables use `validation` blocks, not preconditions.\n\nD is wrong: the `terraform` block holds settings (required versions, providers, backend), not conditions.",
+      "themes": {
+        "skills": [
+          "custom-conditions"
+        ]
+      }
+    },
+    {
+      "id": "107",
+      "question": "A team already manages AWS with Terraform. It now wants to manage GitHub repository settings and monitoring alerts in a SaaS monitoring tool in the same way. What should it do?",
+      "options": [
+        "Nothing; Terraform only handles compute, network and storage",
+        "Write `local-exec` provisioners that call each service's API with `curl`",
+        "Use a separate tool, because Terraform can only manage cloud infrastructure",
+        "Use the providers for those services in Terraform, and manage them with the same write, plan and apply workflow"
+      ],
+      "answers": "D",
+      "topic": "Infrastructure as Code (IaC) with Terraform",
+      "explanation": "Terraform is service-agnostic: anything with an API and a provider can be managed the same way. There are providers for GitHub, DNS services, monitoring and incident tools, identity providers, and many more. The team gets the same write, plan, apply workflow, the same review process and the same state, so a new service and its monitoring and repository settings can even be created in one change.\n\nA is wrong: for the same reason.\n\nB is wrong: provisioners such as `local-exec` are a last resort. They aren't tracked in state, so Terraform can't detect drift or plan changes to what they create.\n\nC is wrong: Terraform isn't limited to cloud infrastructure.",
+      "themes": {
+        "skills": [
+          "multi-cloud"
+        ]
+      }
+    }
+  ]
+}

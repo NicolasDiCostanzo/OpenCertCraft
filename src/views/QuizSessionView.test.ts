@@ -187,6 +187,20 @@ describe('QuizSessionView', () => {
     expect(progressStore.byExamCode['TEST']?.q1?.attempts).toBe(firstAttemptCount)
   })
 
+  it.each([
+    { case: 'skipped', clicks: [] },
+    { case: 'cleared', clicks: [true, false] },
+  ])('counts a $case question as wrong in the score and in progress', async ({ clicks }) => {
+    const multiAnswer: Question = { ...questions[0], answers: ['A', 'B'] }
+    store.startSession('TEST', { certCode: 'TEST', mode: 'preparation', includeMatchMode: 'or', replayMode: 'all', count: 'all' }, [multiAnswer], undefined)
+    const wrapper = mount(QuizSessionView, { global: { plugins: [pinia, router] } })
+    for (const checked of clicks) await wrapper.find('input').setValue(checked)
+    await wrapper.findAll('button')[3].trigger('click')
+
+    expect(store.currentSession?.result).toMatchObject({ timesCorrect: 0, totalAnswered: 1 })
+    expect(progressStore.byExamCode['TEST']?.q1).toMatchObject({ attempts: 1, timesCorrect: 0, timesWrong: 1 })
+  })
+
   it('gives each finished session a unique history entry id even when startedAt collides', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000)
 

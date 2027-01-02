@@ -1,0 +1,5 @@
+[
+  { "name": "long attributes", "open": "<nav class=\"", "close": "\"></nav>" },
+  { "name": "long inline scripts", "open": "<script>", "close": "</script>" },
+  { "name": "long inline styles", "open": "<style>", "close": "</style>" }
+]

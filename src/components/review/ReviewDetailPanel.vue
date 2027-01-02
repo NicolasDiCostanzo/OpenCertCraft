@@ -55,7 +55,7 @@ const given = computed(() => props.answer?.selected.length ? props.answer : null
         </Badge>
         <p v-if="given">{{ texts.yourAnswer }}: {{ given.selected.join(', ') }}</p>
         <p v-else>{{ texts.noAnswer }}</p>
-        <p v-if="given && !given.correct">
+        <p v-if="!answer?.correct">
           {{ texts.correctAnswer }}: {{ Array.isArray(question.answers) ? question.answers.join(', ') : question.answers }}
         </p>
       </div>

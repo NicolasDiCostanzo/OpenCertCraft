@@ -121,7 +121,7 @@ describe('router', () => {
       undefined,
     )
 
-    await router.push('/certs/SAA-C03/quiz')
+    await router.push('/certs/NOT-A-CERT/quiz')
     expect(router.currentRoute.value.name).toBe('cert-selector')
   })
 
