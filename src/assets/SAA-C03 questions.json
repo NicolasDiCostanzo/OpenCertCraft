@@ -912,7 +912,7 @@
     },
     {
       "id": "28",
-      "question": "A payments company exposes its HTTPS API to business partners through a Network Load Balancer with Elastic IP addresses in front of EC2 web servers. The partners allow-list those addresses in their firewalls and will only accept a small, fixed set of IP addresses. The security team now requires that every request is inspected for SQL injection patterns before it reaches the web servers, and the fixed addresses given to the partners must keep working across future infrastructure changes. Which solution meets these requirements?",
+      "question": "A payments company exposes its HTTPS API to business partners through a Network Load Balancer with Elastic IP addresses in front of EC2 web servers. The partners allow-list those addresses in their firewalls and will only accept a small, fixed set of IP addresses. The security team now requires that every request is inspected for SQL injection patterns before it reaches the web servers, and the partners agree to update their allow-lists once. After that, the fixed addresses must keep working across future infrastructure changes. Which solution meets these requirements?",
       "options": [
         "Create a standard AWS Global Accelerator accelerator with the Network Load Balancer as the endpoint and associate the web ACL with the accelerator.",
         "Put the web servers behind an Application Load Balancer and attach the web ACL to it. Create a standard Global Accelerator accelerator with the Application Load Balancer as its endpoint, and give the partners the accelerator's static IP addresses.",
@@ -1176,7 +1176,7 @@
       "question": "A software company keeps its back-end servers in private subnets of a VPC. Those subnets have no internet gateway route and no NAT gateway, and the company wants to keep it that way. Administrators must be able to open a shell on these servers, but the security team will not accept any open inbound port, any SSH key pair to manage, or any bastion host. Access must be granted through IAM, and the commands run in each session must be recorded. Which solution meets these requirements?",
       "options": [
         "Launch a bastion host in a public subnet, allow SSH to it from the office IP range, allow SSH to the servers only from the bastion's security group, and store the key pair in AWS Secrets Manager.",
-        "Attach an instance profile that includes the AmazonSSMManagedInstanceCore managed policy, make sure SSM Agent is running, create interface VPC endpoints for Systems Manager (ssm and ssmmessages, plus ec2messages), allow HTTPS 443 from the instances on the endpoints' security group, and let administrators start Session Manager sessions with session logging sent to S3 or CloudWatch Logs.",
+        "Attach an instance profile that includes the AmazonSSMManagedInstanceCore managed policy, make sure SSM Agent is running, create interface VPC endpoints for Systems Manager (ssm and ssmmessages, plus ec2messages) and a VPC endpoint for the session log destination (S3 or CloudWatch Logs), allow HTTPS 443 from the instances on the interface endpoints' security group, and let administrators start Session Manager sessions with session logging sent to S3 or CloudWatch Logs.",
         "Attach the instance profile with the AmazonSSMManagedInstanceCore policy and install SSM Agent, then start sessions from the console. No other network setup is needed because the agent talks to Systems Manager over the AWS internal network automatically.",
         "Use the same instance profile and agent setup, but create gateway VPC endpoints for Systems Manager and add the routes to the private route tables."
       ],
@@ -1315,7 +1315,7 @@
     },
     {
       "id": "42",
-      "question": "A company runs workloads in eu-west-1 and eu-central-1. Its policy says every new Amazon EBS volume, including the root volumes created when instances launch and volumes created from copied snapshots, must be encrypted with a customer managed KMS key. Teams should not need to remember to tick an encryption box, and launches must still succeed. Which solution meets these requirements?",
+      "question": "A company runs workloads in eu-west-1 and eu-central-1. Its policy says every new Amazon EBS volume, including the root volumes created when instances launch and volumes created from copied snapshots, must be encrypted with a customer managed KMS key. All existing AMIs and snapshots are unencrypted. Teams should not need to remember to tick an encryption box, and launches must still succeed. Which solution meets these requirements?",
       "options": [
         "Add a service control policy that denies launching instances and creating volumes when the volume is not encrypted.",
         "Deploy an AWS Config rule that flags unencrypted EBS volumes in both Regions.",
@@ -2016,7 +2016,7 @@
     },
     {
       "id": "67",
-      "question": "A bank's ledger service receives account transactions (deposits, withdrawals, transfers) from several channel gateways. Transactions for the same account must be applied in the order they were submitted, while transactions for different accounts are independent. The bank wants a fleet of many consumer instances working in parallel. The gateways retry SendMessage after network timeouts, and a retried transaction must never end up in the queue twice. Which two actions meet these requirements? Choose two.",
+      "question": "A bank's ledger service receives account transactions (deposits, withdrawals, transfers) from several channel gateways. Transactions for the same account must be applied in the order they were submitted, while transactions for different accounts are independent. The bank wants a fleet of many consumer instances working in parallel. The gateways retry SendMessage for up to two minutes after a network timeout, and a retried transaction must never end up in the queue twice. Which two actions meet these requirements? Choose two.",
       "options": [
         "Use an SQS standard queue and have the consumers sort transactions by timestamp before applying them.",
         "Use an SQS FIFO queue and set the MessageGroupId of every message to the account number.",
@@ -3181,7 +3181,7 @@
       "id": "108",
       "question": "A company runs a job scheduler that must run as a single copy, because two copies would run every job twice. The scheduler is stateless: its configuration comes from user data and its job state is kept in a separate database. It runs on one EC2 instance in one Availability Zone, and a recent zone outage left it down for hours. The company wants the scheduler to start again automatically in another zone if its zone fails, at the lowest cost. What should a solutions architect do?",
       "options": [
-        "Create an Auto Scaling group with minimum, maximum and desired capacity of 1, using a launch template and subnets in at least two Availability Zones.",
+        "Create an Auto Scaling group with minimum, maximum and desired capacity of 1, using a launch template and subnets in at least two Availability Zones, and suspend the AZRebalance process.",
         "Keep the instance and take a daily EBS snapshot that an operator restores in another zone when needed.",
         "Move the scheduler to a larger instance type in the same zone.",
         "Add a CloudWatch alarm on the StatusCheckFailed_System metric with the EC2 recover action."

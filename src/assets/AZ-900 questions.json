@@ -70,7 +70,6 @@
       "role-based-access-control",
       "savings-plan-for-compute",
       "service-health",
-      "service-trust-portal",
       "spot-virtual-machines",
       "status",
       "storage",
@@ -7990,7 +7989,7 @@
           "governance-compliance"
         ],
         "services": [
-          "service-trust-portal"
+          "purview"
         ]
       }
     },
@@ -8733,8 +8732,7 @@
           "governance-compliance"
         ],
         "services": [
-          "purview",
-          "service-trust-portal"
+          "purview"
         ]
       }
     },
@@ -8873,7 +8871,6 @@
           "monitoring"
         ],
         "services": [
-          "entra-id",
           "log-analytics",
           "monitor"
         ]

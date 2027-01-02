@@ -759,7 +759,7 @@
       "id": "39",
       "question": "Which two of these keep a secret value out of both the plan and the state? (Choose two.)",
       "options": [
-        "Passing the secret to a write-only argument, such as `password_wo` on `aws_db_instance`",
+        "Passing the secret from an ephemeral input variable to a write-only argument, such as `password_wo` on `aws_db_instance`",
         "Reading the secret from Vault with an ephemeral resource",
         "Setting `sensitive = true` on the variable that holds the secret",
         "Putting the secret in `terraform.tfvars`",

@@ -1539,7 +1539,7 @@
           "storage-accounts"
         ],
         "services": [
-          "site-recovery"
+          "storage"
         ]
       }
     },
@@ -2116,7 +2116,7 @@
     },
     {
       "id": "95",
-      "question": "Blob versioning is enabled on storage account sa1, and old versions are increasing costs. Previous versions must be deleted 90 days after they become previous versions, while current versions stay untouched. What should you configure?",
+      "question": "Blob versioning is enabled on storage account sa1, and old versions are increasing costs. Previous versions must be deleted once 90 days have passed since they were created, while current versions stay untouched. What should you configure?",
       "options": [
         "A lifecycle management rule with a delete action for previous versions after 90 days",
         "A stored access policy that expires after 90 days",
@@ -2468,7 +2468,7 @@
           "storage-accounts"
         ],
         "services": [
-          "site-recovery"
+          "storage"
         ]
       }
     },
@@ -3424,7 +3424,7 @@
           "storage-accounts"
         ],
         "services": [
-          "site-recovery"
+          "storage"
         ]
       }
     },
@@ -7496,7 +7496,7 @@
           "storage-accounts"
         ],
         "services": [
-          "site-recovery"
+          "storage"
         ]
       }
     },
@@ -8782,7 +8782,7 @@
       "options": [
         "Restore the whole share from soft delete",
         "Create a new share and ask users to upload again",
-        "Copy the file from the last snapshot",
+        "Copy the file from the most recent snapshot taken before the deletion",
         "Fail over the storage account to the other region"
       ],
       "answers": "C",
