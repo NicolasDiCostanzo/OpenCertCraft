@@ -108,7 +108,7 @@
       "overview": "For people in a solutions architect role, with at least a year of hands-on experience designing on AWS. Covers designing secure, resilient, high-performing and cost-optimized architectures based on the AWS Well-Architected Framework, and reviewing existing solutions to improve them.",
       "officialUrl": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html"
     },
-    "questionCount": 199
+    "questionCount": 196
   },
   {
     "file": "CCA-F questions.json",
@@ -252,7 +252,7 @@
       "overview": "For Azure administrators who implement, manage and monitor an organization's Azure environment. Covers identities and governance, storage, compute, virtual networking, and monitoring and maintaining resources, with experience expected in PowerShell, the Azure CLI, the portal and ARM or Bicep templates.",
       "officialUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104"
     },
-    "questionCount": 500
+    "questionCount": 498
   },
   {
     "file": "TA-004 questions.json",

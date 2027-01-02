@@ -674,29 +674,6 @@
       }
     },
     {
-      "id": "29",
-      "question": "A Bicep file must create a blob container in a storage account that already exists and is not deployed by this file. How should you declare the storage account in the file?",
-      "options": [
-        "Declare it as a resource with the existing keyword, then use it as the container's parent",
-        "Declare it as a parameter of type object",
-        "Declare it as a module",
-        "Declare it as a new resource with the same name and location, so that the deployment overwrites the account"
-      ],
-      "answers": "A",
-      "topic": "Deploy and manage Azure compute resources",
-      "explanation": "The existing keyword (A) references a deployed resource without redeploying it, so the container can use it as its parent. Redeclaring it as a new resource (D) makes the deployment manage the account's properties and can change them. The parameter (B) passes values in. It does not give a resource reference to use as a parent. The module (C) deploys another Bicep file. It does not reference an existing resource.",
-      "themes": {
-        "skills": [
-          "arm-bicep"
-        ],
-        "services": [
-          "bicep",
-          "blob-storage",
-          "storage"
-        ]
-      }
-    },
-    {
       "id": "30",
       "question": "You tried to set a container to public read access, but the option is greyed out. Why?",
       "options": [
@@ -4140,24 +4117,6 @@
           "storage",
           "virtual-machines",
           "virtual-network"
-        ]
-      }
-    },
-    {
-      "id": "191",
-      "question": "The finance team must be able to add, change and remove tags on all resources in a subscription. They must not be able to change the resources themselves or read their data. Which built-in role should you assign?",
-      "options": [
-        "Cost Management Contributor",
-        "Reader",
-        "Contributor",
-        "Tag Contributor"
-      ],
-      "answers": "D",
-      "topic": "Manage Azure identities and governance",
-      "explanation": "Tag Contributor (D) manages tags on resources without access to the resources themselves. Contributor (C) can change and delete every resource. Reader (B) can see tags but cannot change them. Cost Management Contributor (A) manages budgets and cost views, not resource tags.",
-      "themes": {
-        "skills": [
-          "subscriptions-governance"
         ]
       }
     },

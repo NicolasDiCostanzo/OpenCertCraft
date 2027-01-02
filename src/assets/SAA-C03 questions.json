@@ -59,11 +59,9 @@
       "eventbridge",
       "fargate",
       "firehose",
-      "firewall-manager",
       "fsx",
       "global-accelerator",
       "glue",
-      "guardduty",
       "iam",
       "iam-identity-center",
       "inspector",
@@ -857,34 +855,6 @@
       }
     },
     {
-      "id": "26",
-      "question": "A company uses AWS Organizations with about 60 member accounts. A new security standard says that every Application Load Balancer and every CloudFront distribution in the organization must be protected by a web ACL that includes the AWS managed SQL database rule group. The standard must also apply automatically to accounts that join the organization later and to load balancers and distributions that teams create later, without the security team touching each account. What is the approach that needs the LEAST ongoing operational work?",
-      "options": [
-        "Attach a service control policy to the organization root that prevents creating load balancers and distributions unless a web ACL is present.",
-        "Create the web ACL once in the management account and publish a runbook that asks every application team to associate it with their load balancers and distributions.",
-        "Designate a Firewall Manager administrator account, make sure AWS Config is enabled in the member accounts, and create a Firewall Manager AWS WAF policy that includes the managed rule group and covers Application Load Balancers and CloudFront distributions across the organization.",
-        "Subscribe every member account to AWS Shield Advanced and add protections to the load balancers and distributions."
-      ],
-      "answers": "C",
-      "topic": "Design Secure Architectures",
-      "explanation": "C: Firewall Manager is built for this: a WAF policy applies the chosen rule groups to all in-scope resources across the organization's accounts, and it automatically protects new accounts and resources that come into scope. It relies on AWS Config being enabled to track the resources.\n\nA: SCPs only set the maximum permissions available to IAM principals in member accounts. They never grant permissions and do not create web ACLs or associate rule groups with resources, and they do not affect the management account.\n\nB: This depends on people following a procedure. Nothing enforces it, nothing automatically covers accounts and resources created later, and it adds ongoing work, which is exactly what the requirement rules out.\n\nD: Shield Advanced provides DDoS protection and only protects resources that have been explicitly added (or added through a Firewall Manager policy). It does not by itself deploy a chosen set of WAF managed rule groups, such as the SQL database group, across all accounts.",
-      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/fms-chapter.html",
-      "themes": {
-        "services": [
-          "firewall-manager",
-          "organizations",
-          "waf"
-        ],
-        "concepts": [
-          "security",
-          "compliance"
-        ],
-        "questionTypes": [
-          "least-operational-overhead"
-        ]
-      }
-    },
-    {
       "id": "27",
       "question": "A company hosts a public website on an EC2 instance (10.0.1.10) in a subnet associated with a custom network ACL. The instance's security group allows inbound TCP 443 from 0.0.0.0/0 and has the default allow-all outbound rule. The network ACL has an inbound rule allowing TCP 443 from 0.0.0.0/0 and an outbound rule allowing only TCP 443 to 0.0.0.0/0. Users report that connections time out. A VPC Flow Log on the instance's network interface shows two records for one client, 203.0.113.25. The first is 203.0.113.25 to 10.0.1.10 with destination port 443, action ACCEPT. The second is 10.0.1.10 to 203.0.113.25 with source port 443 and destination port 49321, action REJECT. What should a solutions architect do to fix the problem?",
       "options": [
@@ -932,36 +902,6 @@
         "concepts": [
           "networking",
           "security"
-        ],
-        "questionTypes": [
-          "architecture-decision"
-        ]
-      }
-    },
-    {
-      "id": "29",
-      "question": "A software company runs a fleet of EC2 instances in a single account. The security team is worried about instances being hijacked for cryptocurrency mining, for example instances that start resolving cryptocurrency-related domain names. They want a compromised instance to be cut off from the network automatically within minutes of detection. The account has no VPC flow logs or DNS query logging configured, and the team does not want to build or operate its own log analysis. Which solution meets these requirements?",
-      "options": [
-        "Enable VPC Flow Logs and Route 53 Resolver query logging to Amazon S3, and run a scheduled Amazon Athena query that searches for cryptocurrency domains and addresses, then invoke a Lambda function with the results.",
-        "Enable Amazon Inspector for the instances and create an EventBridge rule on Inspector findings that invokes a Lambda function to isolate the instance.",
-        "Enable Amazon GuardDuty, create an EventBridge rule that matches GuardDuty finding events for the CryptoCurrency finding types, and target a Lambda function that replaces the instance's security groups with an isolation security group.",
-        "Create a CloudWatch alarm on the CPUUtilization metric of the instances that notifies an SNS topic subscribed by the security team's mailbox."
-      ],
-      "answers": "C",
-      "topic": "Design Secure Architectures",
-      "explanation": "C: GuardDuty analyzes VPC flow logs and DNS logs through its own independent streams once enabled, so nothing else needs to be configured. Findings such as CryptoCurrency:EC2/BitcoinTool.B!DNS are published to EventBridge in near real time, and a rule can invoke Lambda, which can move the instance into an isolation security group as recommended for a potentially compromised instance.\n\nA: This works only as custom log analysis that the team would have to build, maintain and keep current with threat intelligence, which the requirement rules out. It is also scheduled rather than event-driven, so detection is slower.\n\nB: Inspector scans for software vulnerabilities and unintended network exposure. It does not watch runtime behavior such as an instance querying cryptocurrency-related domains, so it would not raise the needed finding.\n\nD: High CPU is a weak and noisy signal: legitimate workloads also use the CPU heavily and a miner can be throttled. It does not identify cryptocurrency activity, and an email notification does not isolate anything automatically.",
-      "url": "https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings_cloudwatch.html",
-      "themes": {
-        "services": [
-          "ec2",
-          "eventbridge",
-          "guardduty",
-          "lambda"
-        ],
-        "concepts": [
-          "security",
-          "event-driven",
-          "monitoring"
         ],
         "questionTypes": [
           "architecture-decision"
@@ -1965,7 +1905,7 @@
         "C",
         "D"
       ],
-      "topic": "Design Resilient Architectures",
+      "topic": "Design Secure Architectures",
       "explanation": "C: The role is shared by all signed-in users, but the policy variable is replaced at runtime with the identity ID of the caller, so each user can reach only the objects under their own prefix.\n\nD: The identity pool turns the token of the signed-in user into short-lived credentials tied to an IAM role, so no permanent keys are needed on the device and the app can call S3 directly.\n\nA: Long-lived keys shipped in the app can be extracted, and the prefix rule would be enforced only by client code that a user can bypass; the bucket would be exposed to every user.\n\nB: Hiding names is not access control; anyone who learns or guesses a prefix, or lists the public bucket, can read and overwrite other users' data.\n\nE: A user pool token is not an AWS credential. It has to be exchanged through an identity pool for temporary credentials tied to an IAM role, which is where the permissions are defined.\n\nF: The access keys would be long-lived credentials on the devices, which the requirements forbid, and creating and rotating an IAM user per customer does not scale.",
       "url": "https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html",
       "themes": {
@@ -2074,33 +2014,6 @@
       }
     },
     {
-      "id": "69",
-      "question": "An insurance company runs a claims-enrichment AWS Lambda function that other services invoke asynchronously. When the function keeps failing, Lambda eventually discards the event and the team loses it. The operations team wants every discarded event to be kept in a queue for later reprocessing, and each saved record must also include the details of the function's error response, not only the original payload, so engineers can diagnose the failure without searching logs. Which configuration meets these requirements with the least effort?",
-      "options": [
-        "Configure an Amazon SQS standard queue as a dead-letter queue on the Lambda function.",
-        "Set the function's reserved concurrency to zero so that failed events are held until the bug is fixed.",
-        "Configure an on-failure destination that points to an Amazon SQS FIFO queue so that failed events stay in order.",
-        "Configure an on-failure destination on the function that points to an Amazon SQS standard queue."
-      ],
-      "answers": "D",
-      "topic": "Design Resilient Architectures",
-      "explanation": "D: An on-failure destination receives a JSON invocation record when the event fails all processing attempts or exceeds its maximum age. The record contains the request payload and response details such as the function error, and SQS standard queues are a supported destination.\n\nA: A dead-letter queue keeps the discarded events, but Lambda sends only the content of the event to it, without details about the response. The error details requirement is missed.\n\nB: Setting reserved concurrency to zero stops the function from processing and sends new events straight to the configured dead-letter queue or destination without retries. It does not capture events that fail while the function runs, and it takes the function offline.\n\nC: A FIFO queue is not a supported destination for asynchronous invocation records. Lambda would fail to deliver the record and emit a DestinationDeliveryFailures metric.",
-      "url": "https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html",
-      "themes": {
-        "services": [
-          "lambda",
-          "sqs"
-        ],
-        "concepts": [
-          "event-driven",
-          "serverless"
-        ],
-        "questionTypes": [
-          "least-operational-overhead"
-        ]
-      }
-    },
-    {
       "id": "70",
       "question": "A mobile app lets users submit high-resolution photos, often 30 MB to 80 MB each. Its serverless back end is an Amazon API Gateway REST API that invokes AWS Lambda. Uploads sent through the API are failing because of the size of the files. The company wants the photo bytes to stay out of the API, and a Lambda function must start processing each photo automatically as soon as it is stored. Which approach needs the least operational overhead?",
       "options": [
@@ -2196,7 +2109,7 @@
         "Create an IAM user for every customer, set the methods to IAM authorization, and have the apps sign requests with the IAM user's access keys."
       ],
       "answers": "A",
-      "topic": "Design Resilient Architectures",
+      "topic": "Design Secure Architectures",
       "explanation": "A: API Gateway validates the token against the user pool and rejects calls with a missing or invalid token before the backend is invoked, using only configuration.\n\nB: API keys identify clients for throttling and quotas; the documentation says not to use them for authentication or authorization. They also do not tie the call to a signed-in user.\n\nC: It would work, but it is custom code to write, test and maintain, and the Cognito user pool authorizer already does this check without code.\n\nD: Managing an IAM user and long-lived keys per customer does not scale and ignores the user pool the customers already sign in with.",
       "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html",
       "themes": {
@@ -4450,7 +4363,7 @@
         "Register the data location in AWS Lake Formation, create data filters on the table (a row filter on country and a column exclusion for card_number), and grant each group SELECT on the table through the right filter."
       ],
       "answers": "D",
-      "topic": "Design High-Performing Architectures",
+      "topic": "Design Secure Architectures",
       "explanation": "D: Lake Formation data filters give column-level, row-level and cell-level security on Data Catalog tables, enforced in integrated engines such as Athena. A filter is chosen when SELECT is granted, so one copy of the data and one central place for permissions serve every team, and the fraud team can be granted without the column exclusion.\n\nA: IAM and S3 permissions work on objects and API actions, not on the rows and columns inside a data file. They cannot return only one country's rows or hide a single column from a table query.\n\nB: It duplicates the data, which the security team wants to avoid, and the copies must be kept in sync. The fraud team also needs a further copy that keeps the column.\n\nC: Workgroups separate query settings, result locations and cost controls. They do not filter what data a query can read, so every team would still see all rows and columns.",
       "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/data-filtering.html",
       "themes": {
