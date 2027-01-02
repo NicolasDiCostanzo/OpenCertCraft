@@ -30,6 +30,17 @@ describe('QuestionCard', () => {
     expect(wrapper.find('input').attributes('type')).toBe('checkbox')
   })
 
+  it('uses checkbox inputs when a single answer is stored as a list', () => {
+    const wrapper = mountCard(makeQuestion({ answers: ['A'] }))
+    expect(wrapper.find('input').attributes('type')).toBe('checkbox')
+  })
+
+  it('adds to the selection when a single answer is stored as a list', async () => {
+    const wrapper = mountCard(makeQuestion({ answers: ['A'] }), ['B'])
+    await wrapper.findAll('input')[0].trigger('change')
+    expect(wrapper.emitted('select')?.[0]).toEqual(['q1', ['B', 'A']])
+  })
+
   it('emits select with a single letter on radio change', async () => {
     const wrapper = mountCard(makeQuestion())
     await wrapper.findAll('input')[0].setValue(true)

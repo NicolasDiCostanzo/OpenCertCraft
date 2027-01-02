@@ -16,7 +16,7 @@ const emit = defineEmits<{
   select: [questionId: string, selected: string[]]
 }>()
 
-const isMultiAnswer = computed(() => Array.isArray(props.question.answers) && props.question.answers.length > 1)
+const isMultiAnswer = computed(() => Array.isArray(props.question.answers))
 
 function toggle(letter: string) {
   if (props.disabled) return

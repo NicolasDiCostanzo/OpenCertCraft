@@ -66,6 +66,28 @@
     "questionCount": 716
   },
   {
+    "file": "SAA-C03 questions.json",
+    "exam": {
+      "name": "AWS Certified Solutions Architect - Associate",
+      "code": "SAA-C03",
+      "totalQuestions": 65,
+      "timeLimitMinutes": 130,
+      "passingScore": {
+        "passingScore": 720,
+        "scale": 1000
+      },
+      "weights": {
+        "Design Secure Architectures": 30,
+        "Design Resilient Architectures": 26,
+        "Design High-Performing Architectures": 24,
+        "Design Cost-Optimized Architectures": 20
+      },
+      "overview": "For people in a solutions architect role, with at least a year of hands-on experience designing on AWS. Covers designing secure, resilient, high-performing and cost-optimized architectures based on the AWS Well-Architected Framework, and reviewing existing solutions to improve them.",
+      "officialUrl": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html"
+    },
+    "questionCount": 199
+  },
+  {
     "file": "CCA-F questions.json",
     "displayCode": "CCA-F-legacy",
     "exam": {
@@ -164,6 +186,75 @@
       "officialUrl": "https://anthropic-partners.skilljar.com/page/partner-certifications"
     },
     "questionCount": 143
+  },
+  {
+    "file": "AZ-900 questions.json",
+    "exam": {
+      "name": "Microsoft Azure Fundamentals",
+      "code": "AZ-900",
+      "totalQuestions": 40,
+      "timeLimitMinutes": 45,
+      "passingScore": {
+        "passingScore": 700,
+        "scale": 1000
+      },
+      "weights": {
+        "Describe cloud concepts": 28.21,
+        "Describe Azure architecture and services": 38.46,
+        "Describe Azure management and governance": 33.33
+      },
+      "overview": "For technology professionals who want to show foundational knowledge of cloud concepts and Microsoft Azure. Covers cloud concepts, Azure architecture and services (compute, networking, storage, identity and security), and the tools used to manage and govern Azure.",
+      "officialUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900"
+    },
+    "questionCount": 408
+  },
+  {
+    "file": "AZ-104 questions.json",
+    "exam": {
+      "name": "Microsoft Azure Administrator",
+      "code": "AZ-104",
+      "totalQuestions": 50,
+      "timeLimitMinutes": 100,
+      "passingScore": {
+        "passingScore": 700,
+        "scale": 1000
+      },
+      "weights": {
+        "Manage Azure identities and governance": 24.32,
+        "Implement and manage storage": 18.92,
+        "Deploy and manage Azure compute resources": 24.32,
+        "Implement and manage virtual networking": 18.92,
+        "Monitor and maintain Azure resources": 13.51
+      },
+      "overview": "For Azure administrators who implement, manage and monitor an organization's Azure environment. Covers identities and governance, storage, compute, virtual networking, and monitoring and maintaining resources, with experience expected in PowerShell, the Azure CLI, the portal and ARM or Bicep templates.",
+      "officialUrl": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-104"
+    },
+    "questionCount": 500
+  },
+  {
+    "file": "TA-004 questions.json",
+    "exam": {
+      "name": "HashiCorp Certified: Terraform Associate (004)",
+      "code": "TA-004",
+      "totalQuestions": 57,
+      "timeLimitMinutes": 60,
+      "passingScore": {
+        "passingScore": 70
+      },
+      "weights": {
+        "Infrastructure as Code (IaC) with Terraform": 12.5,
+        "Terraform fundamentals": 12.5,
+        "Core Terraform workflow": 12.5,
+        "Terraform configuration": 12.5,
+        "Terraform modules": 12.5,
+        "Terraform state management": 12.5,
+        "Maintain infrastructure with Terraform": 12.5,
+        "HCP Terraform": 12.5
+      },
+      "overview": "For people who want to show foundational Terraform knowledge and skills, tested on Terraform 1.12. Covers infrastructure as code concepts, providers and state, the core workflow, configuration, modules, state management, maintaining infrastructure and HCP Terraform.",
+      "officialUrl": "https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004"
+    },
+    "questionCount": 107
   },
   {
     "file": "GCP-ACE questions.json",
